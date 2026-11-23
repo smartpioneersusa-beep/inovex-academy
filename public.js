@@ -53,6 +53,11 @@
     h3d: L('Theory and practice at INOVEX Academy or at your factory, in Arabic or English.', 'نظري وعملي في أكاديمية INOVEX أو في مصنعك، بالعربية أو الإنجليزية.', 'INOVEX اکیڈمی یا آپ کی فیکٹری میں نظری و عملی، عربی یا انگریزی میں۔', 'INOVEX अकादमी या आपकी फ़ैक्टरी में सिद्धांत और अभ्यास, अरबी या अंग्रेज़ी में।'),
     h4t: L('Assess and certify', 'تقييم وشهادة', 'جائزہ اور سرٹیفکیٹ', 'मूल्यांकन और प्रमाणपत्र'),
     h4d: L('Online course book, presentation and assessment on this portal, then a verifiable certificate.', 'كتاب الدورة والعرض والتقييم على هذه المنصة، ثم شهادة قابلة للتحقق.', 'اس پورٹل پر کورس بک، پریزنٹیشن اور جائزہ، پھر قابلِ تصدیق سرٹیفکیٹ۔', 'इस पोर्टल पर कोर्स बुक, प्रस्तुति और मूल्यांकन, फिर सत्यापन योग्य प्रमाणपत्र।'),
+    promoT: L('Meet INOVEX Academy', 'تعرّف على أكاديمية INOVEX', 'INOVEX اکیڈمی سے ملیں', 'INOVEX अकादमी से मिलिए'),
+    promoD: L('A one-minute introduction: real production lines, the online portal in four languages, assessments and verifiable certificates.',
+      'مقدمة في دقيقة: خطوط إنتاج حقيقية، والمنصة الإلكترونية بأربع لغات، والاختبارات، والشهادات القابلة للتحقق.',
+      'ایک منٹ کا تعارف: حقیقی پروڈکشن لائنز، چار زبانوں میں آن لائن پورٹل، جائزے اور قابلِ تصدیق سرٹیفکیٹس۔',
+      'एक मिनट का परिचय: असली उत्पादन लाइनें, चार भाषाओं में ऑनलाइन पोर्टल, मूल्यांकन और सत्यापन योग्य प्रमाणपत्र।'),
     videosT: L('See the Academy in action', 'شاهد الأكاديمية أثناء العمل', 'اکیڈمی کو عمل میں دیکھیں', 'अकादमी को काम करते देखें'),
     soon: L('Video coming soon', 'الفيديو قريباً', 'ویڈیو جلد آ رہی ہے', 'वीडियो जल्द आ रहा है'),
     onlineT: L('Online courses', 'الدورات الإلكترونية', 'آن لائن کورس', 'ऑनलाइन कोर्स'),
@@ -241,6 +246,9 @@
       ? `<iframe src="https://www.youtube-nocookie.com/embed/${ESC(v.youtube)}?rel=0" title="${ESC(g(v.title))}" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
       : `<video src="${ESC(v.src)}" ${v.poster ? `poster="${ESC(v.poster)}"` : ''} controls preload="none" playsinline></video>`}<figcaption>${ESC(g(v.title))}</figcaption></figure>`).join('')
       : [1, 2, 3].map(i => `<figure class="vid soon"><div><span>▶</span>${g(P.soon)}</div><figcaption>&nbsp;</figcaption></figure>`).join('');
+    const PR = window.ACADEMY_PROMO || {}, promo = PR[h.lang() === 'ar' ? 'ar' : 'en'];
+    const promoBlock = promo ? `<section class="lp-sec lp-promo"><div class="lp-promo-in"><div class="lp-promo-copy"><h2>${g(P.promoT)}</h2><p>${g(P.promoD)}</p></div>
+      <figure class="promo"><video src="${ESC(promo.src)}" poster="${ESC(promo.poster)}" controls preload="none" playsinline title="${ESC(g(P.promoT))}"></video></figure></div></section>` : '';
     const once = P.ticker.map(x => `<span>${ESC(g(x))}</span><i aria-hidden="true">◆</i>`).join('');
     const tick = once + once;   // each half must be wider than the widest screen for a seamless loop
     h.view(`
@@ -262,6 +270,7 @@
           </aside>
         </div>
       </section>
+      ${promoBlock}
       <section class="lp-stats">
         <div><b>14+</b><span>${g(P.s1)}</span></div><div><b>3</b><span>${g(P.s2)}</span></div>
         <div><b>4</b><span>${g(P.s3)}</span></div><div><b>3,500+</b><span>${g(P.s4)}</span></div>

@@ -150,7 +150,9 @@
       if (S.user.manager && !S.user.access && !S.user.admin) return viewManager('');
       if ((p[0] === 'access' && !S.user.access) || (!S.user.access && !S.user.admin)) return viewAccess();
       if (p[0] === 'access') return viewHome();
-      if (p[0] === 'admin' && S.user.admin) return viewAdmin();
+      if (p[0] === 'admin' && S.user.admin) return viewAdmin(p[1] || '');
+      if (p[0] === 'admin-group' && S.user.admin && p[1]) return viewGroup(decodeURIComponent(p[1]));
+      if (p[0] === 'admin-att' && S.user.admin && p[1]) return viewRegister(decodeURIComponent(p[1]));
       if (p[0] === 'c' && p[1]) {
         if (p[2] === 'm') return viewModule(p[1], Number(p[3] || 1));
         if (p[2] === 'slides') return viewSlides(p[1], Number(p[3] || 1));
@@ -165,7 +167,7 @@
   }
   async function loadMe() {
     const r = await api('me');
-    S.user = r.user; S.results = r.results || []; S.progress = r.progress || [];
+    S.user = r.user; S.results = r.results || []; S.progress = r.progress || []; S.training = r.training || null; S.certOk = r.certOk !== false; S.attendance = r.attendance || null;
     renderNav();
   }
   async function loadCatalog() {
@@ -300,23 +302,40 @@
         <a class="btn dark" href="#/c/${encodeURIComponent(c.id)}">${t('open')}</a></div></article>`;
     }).join('');
     view(`${msgBox()}<div class="dash-head"><div><h1>${t('welcome', { name: esc(S.user.name) })}</h1></div><div>${pill}</div></div>
-      <h2 class="section-t">${t('myCourses')}</h2><div class="grid">${cards}</div>
+      ${S.user.traineeNo ? `<p class="hint">${t('traineeNo')}: <b class="mono">${esc(S.user.traineeNo)}</b></p>` : ''}
+      <h2 class="section-t">${t('myCourses')}</h2><div class="grid">${cards}</div>${myTrainingBlock()}
       <h2 class="section-t">${t('myResults')}</h2>${resultsTable(S.results, courses)}`);
     bindCertButtons(courses);
+  }
+  function myTrainingBlock() {
+    const tr = S.training;
+    if (!tr || !tr.sessions.length) return '';
+    const a = S.attendance;
+    return `<h2 class="section-t">${t('mySchedule')}</h2><p class="hint">${esc(tr.name)} · ${t('theoretical')} ${tr.hoursTheory} h · ${t('practical')} ${tr.hoursPractical} h${a && a.pct !== null ? ` · ${t('attendance')}: <b dir="ltr">${a.pct}%</b>` : ''}</p>
+      <div class="tablewrap">${scheduleTable(tr.sessions, true)}</div>`;
+  }
+  function scheduleTable(ss, withStatus) {
+    const stPill = s => s ? `<span class="pill ${s === 'present' ? 'ok' : s === 'late' ? 'gold' : 'bad'}">${t('att_' + s)}</span>` : '<span class="hint">—</span>';
+    return `<table class="table"><tr><th>${t('certDate')}</th><th>${t('time')}</th><th>${t('sessionType')}</th><th>${t('topic')}</th><th>${t('location')}</th><th>${t('trainer')}</th>${withStatus ? `<th>${t('attendance')}</th>` : ''}</tr>` +
+      ss.map(x => `<tr><td>${fmtDate(x.date)}</td><td class="mono" dir="ltr">${esc(x.start)}–${esc(x.end)}</td><td><span class="pill ${x.type === 'practical' ? 'gold' : ''}">${t(x.type === 'practical' ? 'practical' : 'theoretical')}</span></td>
+        <td>${esc(x.topic || '')}</td><td>${esc(x.location || '')}</td><td>${esc(x.trainer || '')}</td>${withStatus ? `<td>${stPill(x.status)}</td>` : ''}</tr>`).join('') + `</table>`;
   }
   function resultsTable(rows, courses) {
     if (!rows.length) return `<p class="hint">${t('noResults')}</p>`;
     return `<div class="tablewrap"><table class="table"><tr><th>${t('certDate')}</th><th>${t('assessment')}</th><th>${t('yourScore')}</th><th>${t('status')}</th><th>${t('certificate')}</th></tr>` +
       rows.slice().reverse().map(r => `<tr><td>${fmtDate(r.time)}</td><td class="mono">${esc(r.course)}</td><td class="mono">${r.score} / ${r.total}</td>
       <td><span class="pill ${r.passed ? 'ok' : 'bad'}">${r.passed ? t('passed') : t('notPassed')}</span></td>
-      <td>${r.certificateId ? `<button class="btn small gold" data-cert="${esc(r.certificateId)}">${t('downloadCert')}</button>` : ''}</td></tr>`).join('') + `</table></div>`;
+      <td>${r.certificateId ? (S.certOk ? `<button class="btn small gold" data-cert="${esc(r.certificateId)}">${t('downloadCert')}</button>` : `<span class="pill bad" title="${esc(t('certPendingD'))}">${t('certPending')}</span>`) : ''}</td></tr>`).join('') + `</table></div>`;
   }
   function bindCertButtons(courses) {
     app.querySelectorAll('[data-cert]').forEach(b => b.onclick = async () => {
       const r = S.results.filter(x => x.certificateId === b.getAttribute('data-cert'))[0];
       const c = (courses || []).filter(x => x.id === r.course)[0] || { title: r.course };
       busy(b, true);
-      try { await certificatePdf({ name: S.user.name, courseId: r.course, courseTitle: c.title, percent: r.percent, score: r.score, total: r.total, date: r.time, certificateId: r.certificateId }); }
+      try {
+        const x = await api('certificate', { certificateId: r.certificateId });
+        await certificatePdf(Object.assign({ name: S.user.name, courseId: r.course, courseTitle: c.title, percent: r.percent, score: r.score, total: r.total, date: r.time, certificateId: r.certificateId }, x.extras || {}));
+      } catch (e) { alertless(errText(e)); }
       finally { busy(b, false); }
     });
   }
@@ -493,11 +512,12 @@
       <div class="qcard"><div class="score"><div class="ring" style="--p:${pct}"><div><span><b>${r.score}/${r.total}</b><span class="hint">${pct}%</span></span></div></div>
       <div><span class="pill ${r.passed ? 'ok' : 'bad'}">${r.passed ? t('passed') : t('notPassed')}</span><h2 style="margin-top:10px">${r.passed ? t('passedMsg') : t('failedMsg')}</h2>
       <p class="hint">${t('passMark', { p: r.passMark, t: r.total })}${r.certificateId ? ` · ${t('certId')}: <span class="mono">${esc(r.certificateId)}</span>` : ''}</p></div></div>
-      <div class="actions">${r.passed ? `<button class="btn gold" id="dc">${t('downloadCert')}</button>` : ''}<button class="btn dark" id="dr">${t('downloadResults')}</button>
+      ${r.passed && r.blocked ? `<p class="msg err">${t('certPendingD')}</p>` : ''}
+      <div class="actions">${r.passed && !r.blocked ? `<button class="btn gold" id="dc">${t('downloadCert')}</button>` : ''}<button class="btn dark" id="dr">${t('downloadResults')}</button>
         <a class="btn ghost" href="#/c/${id}/quiz">${t('retake')}</a><a class="btn ghost" href="#/c/${id}">${t('back')}</a></div>
       <h3>${t('byModule')}</h3>${mods}</div>
       <h2 class="section-t">${t('review')}</h2>${rv}</div>`);
-    const payload = { name: S.user.name, email: S.user.email, courseId: id, courseTitle: c.title, score: r.score, total: r.total, percent: pct, passed: r.passed, date: r.date, certificateId: r.certificateId, mods: mods, review: rv };
+    const payload = Object.assign({ name: S.user.name, email: S.user.email, courseId: id, courseTitle: c.title, score: r.score, total: r.total, percent: pct, passed: r.passed, date: r.date, certificateId: r.certificateId, mods: mods, review: rv }, r.extras || {});
     if ($('#dc')) $('#dc').onclick = async e => { busy(e.target, true); await certificatePdf(payload); busy(e.target, false); };
     $('#dr').onclick = async e => { busy(e.target, true); await resultsPdf(payload); busy(e.target, false); };
   }
@@ -527,6 +547,14 @@
     fr.onload = () => { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) { window.open(url, '_blank'); } };
     fr.src = url; document.body.appendChild(fr);
   }
+  function certFacts(d) {
+    const f = [];
+    if (d.traineeNo) f.push(`<span>Trainee No.<b>${esc(d.traineeNo)}</b></span>`);
+    if (d.from || d.to) f.push(`<span>Training period<b>${d.from ? fmtDate(d.from, 'en') : '—'} – ${d.to ? fmtDate(d.to, 'en') : '—'}</b></span>`);
+    const ht = Number(d.hoursTheory) || 0, hp = Number(d.hoursPractical) || 0;
+    if (ht || hp) f.push(`<span>Course hours<b>Theoretical ${ht} h · Practical ${hp} h · Total ${ht + hp} h</b></span>`);
+    return f.length ? `<div class="cfacts">${f.join('')}</div>` : '';
+  }
   async function certCanvas(d) {
     const off = $('#offscreen');
     const local = S.lang !== 'en' && !d.manual;
@@ -544,9 +572,10 @@
       <div class="nm">${esc(d.name)}</div>
       <div style="font-size:18px;color:#444">${verb}</div>${local ? `<div dir="${I18N[S.lang]._dir}" style="font-size:16px;color:#777">${esc(t('certCompleted'))}</div>` : ''}
       <div class="cr">${courseLine}</div>${local ? `<div class="crl" dir="${I18N[S.lang]._dir}">${esc(d.courseTitle)}</div>` : ''}
+      ${certFacts(d)}
       <div class="partners">${wag(d.courseId) ? '<span>Authorised by</span><img src="/img/wagner.jpg" alt="WAGNER" class="w">' : ''}<span>In association with</span><img src="/img/alqemma.png" alt="Al Qemma" class="q"><b>Al Qemma Training Institute</b></div>
       <div class="row">${scoreCell}<div>Date<b>${fmtDate(d.date, 'en')}</b></div>
-        <div>Certificate ID<b>${esc(d.certificateId)}</b></div><div class="sig">Academy Director<br><span style="font-size:12px;color:#666">INOVEX Group LLC · Riyadh</span></div></div>
+        <div>Certificate ID<b>${esc(d.certificateId)}</b></div><div class="sig"><img src="/img/stamp.png" alt="" class="stamp">Academy Director<br><span style="font-size:12px;color:#666">INOVEX Group LLC · Riyadh</span></div></div>
       <div style="position:absolute;left:0;right:0;bottom:16px;font-size:11px;color:#888">Verify: academy.inovex-group.com/#/cert/${esc(d.certificateId)}</div>
     </div></div></div>`;
     const dir = document.documentElement.dir;
@@ -668,18 +697,21 @@
   const courseOpts = () => [['*', t('allCourses')], ['PC-101', 'PC-101'], ['SS-101', 'SS-101']];
   const dateIn = d => d ? new Date(d).toISOString().slice(0, 10) : '';
   function certData(x) {
-    if (x.source === 'online') { const sc = String(x.score).indexOf('/') > 0 ? String(x.score).split('/') : [x.score, x.total]; return { manual: true, name: x.name, courseId: x.course, courseTitle: x.course, type: x.type || 'Completion', date: x.date, score: sc[0], total: sc[1], percent: x.percent, certificateId: x.certificateId }; }
-    return { manual: true, name: x.name, courseTitle: x.course, courseTitleEn: x.course, type: x.type, date: x.date, score: x.score, company: x.company, certificateId: x.certificateId };
+    const facts = { traineeNo: x.traineeNo, from: x.from, to: x.to, hoursTheory: x.hoursTheory, hoursPractical: x.hoursPractical };
+    if (x.source === 'online') { const sc = String(x.score).indexOf('/') > 0 ? String(x.score).split('/') : [x.score, x.total]; return Object.assign({ manual: true, name: x.name, courseId: x.course, courseTitle: x.course, type: x.type || 'Completion', date: x.date, score: sc[0], total: sc[1], percent: x.percent, certificateId: x.certificateId }, facts); }
+    return Object.assign({ manual: true, name: x.name, courseTitle: x.course, courseTitleEn: x.course, type: x.type, date: x.date, score: x.score, company: x.company, certificateId: x.certificateId }, facts);
   }
+  const attCell = a => !a ? '<span class="hint">—</span>' : a.pct === null ? `<span class="hint">${t('noSessionsYet')}</span>`
+    : `<span class="pill ${a.ok ? 'ok' : 'bad'}" dir="ltr">${a.pct}%</span> <span class="hint" dir="ltr">${a.present + a.late}/${a.taken}</span>${a.override ? ` <span class="pill gold" title="${esc(a.override)}">${t('overridden')}</span>` : ''}`;
 
   /* ---------------------------------------------------------------- admin */
   async function viewAdmin(tab) {
     tab = tab || 'trainees';
     view(`<p>${t('loading')}</p>`);
     const need = (n, call, empty) => tab === n ? call() : Promise.resolve(empty);
-    const [u, r, a, cz, kz, co, ad] = await Promise.all([api('adminUsers'), api('adminResults'), api('adminApplications').catch(() => ({ applications: [] })),
+    const [u, r, a, cz, kz, co, ad, gz] = await Promise.all([api('adminUsers'), api('adminResults'), api('adminApplications').catch(() => ({ applications: [] })),
       need('certs', () => api('adminCerts'), { certificates: [] }), need('codes', () => api('adminCodes'), { codes: [] }),
-      need('companies', () => api('adminCompanies'), { companies: [] }), need('admins', () => api('adminAdmins'), { admins: [] })]);
+      need('companies', () => api('adminCompanies'), { companies: [] }), need('admins', () => api('adminAdmins'), { admins: [] }), need('training', () => api('adminGroups'), { groups: [], companies: [] })]);
     const users = u.users, results = r.results, apps = a.applications || [], certs = cz.certificates || [], codes = kz.codes || [], comps = co.companies || [], admins = ad.admins || [];
     const now = Date.now();
     const state = x => x.status === 'disabled' ? 'disabled' : !x.verified ? 'pending' : x.status === 'awaiting' ? 'awaiting' : (x.expires && new Date(x.expires) < now ? 'expired' : 'active');
@@ -689,7 +721,7 @@
       <div class="kpi"><b>${users.filter(x => state(x) === 'active').length}</b><span>${t('active')}</span></div>
       <div class="kpi"><b>${passedSet.size}</b><span>${t('passed')}</span></div>
       <div class="kpi"><b>${results.length}</b><span>${t('attempts')}</span></div></div>`;
-    const TABS = [['trainees', t('trainees')], ['results', t('results')], ['requests', t('requests') + (newReq ? ` (${newReq})` : '')], ['companies', t('companiesTab')], ['certs', t('certificates')], ['codes', t('codesTab')], ['admins', t('admins')]];
+    const TABS = [['trainees', t('trainees')], ['results', t('results')], ['requests', t('requests') + (newReq ? ` (${newReq})` : '')], ['companies', t('companiesTab')], ['training', t('trainingTab')], ['certs', t('certificates')], ['codes', t('codesTab')], ['admins', t('admins')]];
     view(`${msgBox()}<h1>${t('admin')}</h1>${kpi}<div class="tabs">${TABS.map(x => `<button data-tab="${x[0]}" class="${tab === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
       <div class="toolbar"><input id="q" placeholder="${t('search')}"><button class="btn small dark" id="csv">${t('exportCsv')}</button></div><div class="tablewrap" id="tb"></div>`);
     app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => viewAdmin(b.getAttribute('data-tab')));
@@ -701,11 +733,11 @@
       const q = ($('#q').value || '').toLowerCase();
       const has = s => !q || String(s).toLowerCase().indexOf(q) >= 0;
       if (tab === 'trainees') {
-        const rows = users.filter(x => has(x.name + ' ' + x.email + ' ' + x.company)).sort((a, b) => String(b.created).localeCompare(String(a.created)));
-        $('#tb').innerHTML = `<table class="table"><tr><th>${t('fullName')}</th><th>${t('email')}</th><th>${coName()}</th><th>${t('created')}</th><th>${t('expires')}</th><th>${t('status')}</th><th>${t('progress')}</th><th>${t('best')}</th><th></th></tr>` +
+        const rows = users.filter(x => has(x.name + ' ' + x.email + ' ' + x.company + ' ' + x.traineeNo)).sort((a, b) => String(b.created).localeCompare(String(a.created)));
+        $('#tb').innerHTML = `<table class="table"><tr><th>${t('traineeNo')}</th><th>${t('fullName')}</th><th>${t('email')}</th><th>${coName()}</th><th>${t('created')}</th><th>${t('expires')}</th><th>${t('status')}</th><th>${t('progress')}</th><th>${t('best')}</th><th></th></tr>` +
           rows.map((x, i) => {
             const s = state(x);
-            return `<tr><td>${esc(x.name)}</td><td class="mono">${esc(x.email)}</td><td>${esc(x.company)}</td><td>${fmtDate(x.created)}</td>
+            return `<tr><td class="mono">${esc(x.traineeNo || '—')}${x.groupName ? `<div class="hint">${esc(x.groupName)}</div>` : ''}${x.attendance && x.attendance.pct !== null ? `<div>${attCell(x.attendance)}</div>` : ''}</td><td>${esc(x.name)}</td><td class="mono">${esc(x.email)}</td><td>${esc(x.company)}</td><td>${fmtDate(x.created)}</td>
             <td>${x.expires ? fmtDate(x.expires) + ` <span class="hint">(${daysLeft(x.expires)})</span>` : '—'}</td>
             <td><span class="pill ${s === 'active' ? 'ok' : s === 'pending' ? '' : 'bad'}">${t(s)}</span></td>
             <td class="mono">${x.modulesOpened}/8 ${x.presentation ? '▶' : ''}</td><td class="mono">${x.best ? x.best.score + ' (' + x.best.percent + '%)' + (x.best.passed ? ' ✓' : '') : '—'} <span class="hint">×${x.attempts}</span></td>
@@ -720,6 +752,7 @@
             { name: 'name', label: t('fullName'), value: x.name, required: true }, { name: 'company', label: coName(), value: x.company },
             { name: 'phone', label: t('phone').replace(/\s*\(.*\)/, ''), value: x.phone, ltr: true },
             { name: 'expires', label: t('expires'), type: 'date', value: dateIn(x.expires) },
+            { name: 'trainFrom', label: t('periodFrom'), type: 'date', value: dateIn(x.trainFrom), hint: t('periodHint') }, { name: 'trainTo', label: t('periodTo'), type: 'date', value: dateIn(x.trainTo) },
             { name: 'courses', label: t('courses'), type: 'select', value: x.courses || '*', options: courseOpts() },
             { name: 'status', label: t('status'), type: 'select', value: x.status === 'disabled' ? 'disabled' : x.status === 'awaiting' ? 'awaiting' : 'active', options: [['active', t('active')], ['awaiting', t('awaiting')], ['disabled', t('disabled')]] }
           ], { submit: v => api('adminEditUser', Object.assign({ email: x.email }, v)) });
@@ -772,7 +805,7 @@
         });
         on('[data-del]', async b => { const x = rows[b.dataset.del]; if (await confirmDel(`${t('confirmDel')} ${x.code}`)) act(b, 'adminDeleteCode', { code: x.code }); });
       } else if (tab === 'certs') {
-        const rows = certs.filter(x => has(x.name + ' ' + x.email + ' ' + x.company + ' ' + x.certificateId + ' ' + x.course));
+        const rows = certs.filter(x => has(x.name + ' ' + x.email + ' ' + x.company + ' ' + x.certificateId + ' ' + x.course + ' ' + x.traineeNo));
         $('#tb').innerHTML = `<details class="issue" ${certs.length ? '' : 'open'}><summary class="btn small gold">＋ ${t('issueCert')}</summary>
           <form id="icf" class="issue-grid"><label class="field"><span>${t('fullName')}</span><input name="name" required maxlength="100"></label>
           <label class="field"><span>${coName()}</span><input name="company" maxlength="120"></label>
@@ -781,18 +814,23 @@
           <label class="field"><span>${t('certKind')}</span><select name="type" class="sel"><option value="Completion">${t('kCompletion')}</option><option value="Attendance">${t('kAttendance')}</option><option value="Qualification">${t('kQualification')}</option></select></label>
           <label class="field"><span>${t('certDate')}</span><input name="date" type="date" value="${new Date().toISOString().slice(0, 10)}"></label>
           <label class="field"><span>${t('yourScore')} (${t('optional')})</span><input name="score" maxlength="20" placeholder="e.g. 92%"></label>
+          <label class="field"><span>${t('periodFrom')} (${t('optional')})</span><input name="from" type="date"></label>
+          <label class="field"><span>${t('periodTo')} (${t('optional')})</span><input name="to" type="date"></label>
+          <label class="field"><span>${t('theoretical')} (h)</span><input name="hoursTheory" type="number" min="0" max="999" value="12"></label>
+          <label class="field"><span>${t('practical')} (h)</span><input name="hoursPractical" type="number" min="0" max="999" value="10"></label>
           <label class="field"><span>${t('notesLabel')}</span><input name="note" maxlength="300"></label>
-          <div><button class="btn dark">${t('issueCert')}</button></div></form></details>
+          <div><button class="btn dark">${t('issueCert')}</button></div></form><p class="hint">${t('issueHint')}</p></details>
           <table class="table"><tr><th>${t('certId')}</th><th>${t('fullName')}</th><th>${t('courseName')}</th><th>${t('certKind')}</th><th>${t('certDate')}</th><th>${t('yourScore')}</th><th>${t('status')}</th><th></th></tr>` +
-          rows.map((x, i) => `<tr><td class="mono">${esc(x.certificateId)}</td><td>${esc(x.name)}${x.company ? `<div class="hint">${esc(x.company)}</div>` : ''}</td><td>${esc(x.course)}<div class="hint">${x.source === 'online' ? 'online' : t('issuedManually')}</div></td>
+          rows.map((x, i) => `<tr><td class="mono">${esc(x.certificateId)}${x.traineeNo ? `<div class="hint">${esc(x.traineeNo)}</div>` : ''}</td><td>${esc(x.name)}${x.company ? `<div class="hint">${esc(x.company)}</div>` : ''}</td><td>${esc(x.course)}<div class="hint">${x.source === 'online' ? 'online' : t('issuedManually')}</div></td>
             <td>${esc(x.type)}</td><td>${fmtDate(x.date)}</td><td class="mono">${esc(x.score || '')}</td>
-            <td><span class="pill ${x.status === 'revoked' ? 'bad' : 'ok'}">${x.status === 'revoked' ? t('revoked') : t('valid')}</span></td>
-            <td class="acts"><button class="btn small gold" data-cpdf="${i}">PDF</button> <button ${ED} data-cprint="${i}">${t('print')}</button> <button ${ED} data-cst="${i}">${x.status === 'revoked' ? t('reinstate') : t('revoke')}</button>
+            <td><span class="pill ${x.status === 'revoked' || x.blocked ? 'bad' : 'ok'}">${x.status === 'revoked' ? t('revoked') : x.blocked ? t('certPending') : t('valid')}</span>${x.blocked && x.attendance ? `<div class="hint" dir="ltr">${t('attendance')} ${x.attendance.pct}% / ${x.attendance.min}%</div>` : ''}</td>
+            <td class="acts">${x.blocked ? `<button class="btn small gold" data-ovr="${i}">${t('override')}</button> ` : ''}<button class="btn small gold" data-cpdf="${i}">PDF</button> <button ${ED} data-cprint="${i}">${t('print')}</button> <button ${ED} data-cst="${i}">${x.status === 'revoked' ? t('reinstate') : t('revoke')}</button>
             <button ${ED} data-ed="${i}">${t('edit')}</button> <button ${DL} data-del="${i}">${t('del')}</button></td></tr>`).join('') + `</table>`;
         $('#icf').onsubmit = async e => {
           e.preventDefault(); const f = e.target, b = f.querySelector('button'); busy(b, true);
           try {
-            const res = await api('adminIssueCert', { name: f.name.value, company: f.company.value, email: f.email.value, course: f.course.value, type: f.type.value, date: f.date.value, score: f.score.value, note: f.note.value });
+            const res = await api('adminIssueCert', { name: f.name.value, company: f.company.value, email: f.email.value, course: f.course.value, type: f.type.value, date: f.date.value, score: f.score.value, note: f.note.value,
+              from: f.from.value, to: f.to.value, hoursTheory: f.hoursTheory.value, hoursPractical: f.hoursPractical.value });
             const c = res.certificate;
             await certificatePdf(certData(Object.assign({ source: 'manual' }, c)));
             reload();
@@ -800,6 +838,7 @@
         };
         const pdfBtn = mode => async b => { const x = rows[Number(b.dataset.cpdf != null ? b.dataset.cpdf : b.dataset.cprint)]; busy(b, true); try { await certificatePdf(certData(x), mode); } finally { busy(b, false); } };
         on('[data-cpdf]', pdfBtn()); on('[data-cprint]', pdfBtn('print'));
+        on('[data-ovr]', async b => { const x = rows[b.dataset.ovr]; if (await dialog(t('override') + ' — ' + x.name, [], { text: t('overrideD'), ok: t('override') })) act(b, 'adminOverride', { email: x.email, on: true }, t('saved')); });
         on('[data-cst]', b => { const x = rows[b.dataset.cst]; act(b, 'adminCertStatus', { id: x.certificateId, status: x.status === 'revoked' ? 'valid' : 'revoked' }); });
         on('[data-ed]', async b => {
           const x = rows[b.dataset.ed];
@@ -807,7 +846,9 @@
             { name: 'name', label: t('fullName'), value: x.name, required: true }, { name: 'company', label: coName(), value: x.company },
             { name: 'course', label: t('courseName'), value: x.course, required: true },
             { name: 'type', label: t('certKind'), type: 'select', value: x.type, options: [['Completion', t('kCompletion')], ['Attendance', t('kAttendance')], ['Qualification', t('kQualification')]] },
-            { name: 'date', label: t('certDate'), type: 'date', value: dateIn(x.date) }
+            { name: 'date', label: t('certDate'), type: 'date', value: dateIn(x.date) }, { name: 'traineeNo', label: t('traineeNo'), value: x.traineeNo, ltr: true },
+            { name: 'from', label: t('periodFrom'), type: 'date', value: dateIn(x.from) }, { name: 'to', label: t('periodTo'), type: 'date', value: dateIn(x.to) },
+            { name: 'hoursTheory', label: t('theoretical') + ' (h)', type: 'number', min: 0, max: 999, value: x.hoursTheory }, { name: 'hoursPractical', label: t('practical') + ' (h)', type: 'number', min: 0, max: 999, value: x.hoursPractical }
           ].concat(x.source === 'online' ? [] : [{ name: 'score', label: t('yourScore'), value: x.score }]), { submit: v => api('adminEditCert', Object.assign({ id: x.certificateId }, v)) });
           if (v) reload(t('saved'));
         });
@@ -865,6 +906,18 @@
         $('#addco').onclick = async () => { const v = await dialog(t('addCompany'), form({}), { submit: v => api('adminSaveCompany', v) }); if (v) reload(t('saved')); };
         on('[data-ed]', async b => { const x = rows[b.dataset.ed]; const v = await dialog(t('edit') + ' — ' + x.company, form(x), { submit: v => api('adminSaveCompany', Object.assign({ original: x.company }, v)) }); if (v) reload(t('saved')); });
         on('[data-del]', async b => { const x = rows[b.dataset.del]; if (await confirmDel(`${t('confirmDel')} ${x.company}`)) act(b, 'adminDeleteCompany', { company: x.company }); });
+      } else if (tab === 'training') {
+        const groups = (gz.groups || []).filter(x => has(x.name + ' ' + x.company + ' ' + x.id));
+        $('#tb').innerHTML = `<p><button class="btn small gold" id="addgr">＋ ${t('newGroup')}</button> <span class="hint">${t('trainingD')}</span></p>
+          <table class="table"><tr><th>${t('groupName')}</th><th>${coName()}</th><th>${t('periodFrom')} – ${t('periodTo')}</th><th>${t('courseHours')}</th><th>${t('sessions')}</th><th>${t('trainees')}</th><th>${t('status')}</th><th></th></tr>` +
+          groups.map(x => `<tr><td><b>${esc(x.name)}</b><div class="hint mono">${esc(x.id)} · ${esc(x.course)}</div></td><td>${esc(x.company)}</td><td>${x.from ? fmtDate(x.from) + ' – ' + fmtDate(x.to) : '—'}</td>
+            <td class="mono" dir="ltr">${x.hoursTheory} + ${x.hoursPractical} h</td><td class="mono">${x.taken}/${x.sessions}</td><td class="mono">${x.members}</td>
+            <td><span class="pill ${x.status === 'closed' ? '' : 'ok'}">${x.status === 'closed' ? t('closed') : t('active')}</span></td>
+            <td class="acts"><a class="btn small gold" href="#/admin-group/${encodeURIComponent(x.id)}">${t('open')}</a></td></tr>`).join('') + `</table>`;
+        $('#addgr').onclick = async () => {
+          const v = await dialog(t('newGroup'), groupForm({}, gz.companies), { submit: v => api('adminSaveGroup', v) });
+          if (v && v.id) go('/admin-group/' + encodeURIComponent(v.id));
+        };
       } else if (tab === 'admins') {
         $('#tb').innerHTML = `<form id="aaf" class="toolbar" style="margin:0 0 12px"><input name="email" type="email" required dir="ltr" placeholder="name@inovex-group.com" pattern=".+@inovex-group\\.com$" title="${esc(t('adminDomain'))}"><button class="btn small gold">＋ ${t('addAdmin')}</button></form>
           <p class="hint">${t('adminDomain')}</p><table class="table"><tr><th>${t('email')}</th><th></th><th></th></tr>` +
@@ -906,11 +959,113 @@
     a.download = name; a.click();
   }
 
+  /* ---------------------------------------------------------------- training groups: schedule + attendance (admin) */
+  function groupForm(g, companies) {
+    return [
+      { name: 'name', label: t('groupName'), value: g.name || '', required: true, placeholder: 'Gulf Profiles — Dec 2026' },
+      { name: 'company', label: t('company').replace(/\s*\(.*\)/, ''), type: 'select', value: g.company || '', options: (companies || []).map(c => [c, c]).concat(g.company && (companies || []).indexOf(g.company) < 0 ? [[g.company, g.company]] : []) },
+      { name: 'course', label: t('courses'), type: 'select', value: g.course || 'PC-101', options: [['PC-101', 'PC-101 — Powder Coating Fundamentals'], ['SS-101', 'SS-101 — Professional Sales Skills']] },
+      { name: 'minAttendance', label: t('minAttendance') + ' (%)', type: 'number', min: 0, max: 100, value: g.minAttendance || 80 },
+      { name: 'hoursTheory', label: t('theoretical') + ' (h)', type: 'number', min: 0, max: 999, value: g.hoursTheory !== undefined && g.hoursTheory !== '' ? g.hoursTheory : 12 },
+      { name: 'hoursPractical', label: t('practical') + ' (h)', type: 'number', min: 0, max: 999, value: g.hoursPractical !== undefined && g.hoursPractical !== '' ? g.hoursPractical : 10 },
+      { name: 'status', label: t('status'), type: 'select', value: g.status || 'open', options: [['open', t('active')], ['closed', t('closed')]] },
+      { name: 'note', label: t('notesLabel'), value: g.note || '' }
+    ];
+  }
+  const sessionForm = x => [
+    { name: 'date', label: t('certDate'), type: 'date', value: x.date ? new Date(x.date).toISOString().slice(0, 10) : '', required: true },
+    { name: 'until', label: t('repeatUntil'), type: 'date', value: '', hint: t('repeatHint') },
+    { name: 'start', label: t('startTime'), type: 'time', value: x.start || '08:00' }, { name: 'end', label: t('endTime'), type: 'time', value: x.end || '14:00' },
+    { name: 'type', label: t('sessionType'), type: 'select', value: x.type || 'theory', options: [['theory', t('theoretical')], ['practical', t('practical')]] },
+    { name: 'topic', label: t('topic'), value: x.topic || '' }, { name: 'location', label: t('location'), value: x.location || '' }, { name: 'trainer', label: t('trainer'), value: x.trainer || '' }
+  ];
+  async function viewGroup(id) {
+    view(`<p>${t('loading')}</p>`);
+    const [d, gl] = await Promise.all([api('adminGroup', { id: id }), api('adminGroups')]);
+    const g = d.group, ss = d.sessions, ms = d.members;
+    const ht = Number(g.hoursTheory) || 0, hp = Number(g.hoursPractical) || 0;
+    const reload = msg => { if (msg) S.flash = { ok: msg }; viewGroup(id); };
+    view(`${msgBox()}<div class="crumbs"><a href="#/admin/training">${t('trainingTab')}</a> / ${esc(g.id)}</div>
+      <div class="toolbar"><div style="flex:1"><h1 style="margin:0">${esc(g.name)}</h1><p class="hint" style="margin:4px 0 0">${esc(g.company)} · ${esc(g.course)} · ${t('theoretical')} ${ht} h · ${t('practical')} ${hp} h · ${t('minAttendance')} ${g.minAttendance}%</p></div>
+        <button class="btn small ghost" id="ged">${t('edit')}</button> <button class="btn small danger" id="gdel">${t('del')}</button></div>
+      <div class="toolbar" style="margin-top:18px"><h2 style="margin:0;flex:1">${t('schedule')}</h2><button class="btn small gold" id="sadd">＋ ${t('addSession')}</button></div>
+      <div class="tablewrap">${ss.length ? `<table class="table"><tr><th>${t('certDate')}</th><th>${t('time')}</th><th>${t('sessionType')}</th><th>${t('topic')}</th><th>${t('location')} / ${t('trainer')}</th><th>${t('attendance')}</th><th></th></tr>` +
+        ss.map((x, i) => `<tr><td>${fmtDate(x.date)}</td><td class="mono" dir="ltr">${esc(x.start)}–${esc(x.end)}</td><td><span class="pill ${x.type === 'practical' ? 'gold' : ''}">${t(x.type === 'practical' ? 'practical' : 'theoretical')}</span></td>
+          <td>${esc(x.topic || '')}</td><td>${esc(x.location || '')}${x.trainer ? `<div class="hint">${esc(x.trainer)}</div>` : ''}</td>
+          <td>${x.taken ? `<span class="pill ok" dir="ltr">${x.present + x.late}/${ms.length}</span>` : `<span class="hint">${t('notTaken')}</span>`}</td>
+          <td class="acts"><a class="btn small gold" href="#/admin-att/${encodeURIComponent(x.id)}">${t('takeAttendance')}</a> <button class="btn small ghost" data-sed="${i}">${t('edit')}</button> <button class="btn small danger" data-sdel="${i}">${t('del')}</button></td></tr>`).join('') + `</table>` : `<p class="hint">${t('noSessions')}</p>`}</div>
+      <div class="toolbar" style="margin-top:22px"><h2 style="margin:0;flex:1">${t('trainees')} (${ms.length})</h2><button class="btn small gold" id="madd">＋ ${t('addMembers')}</button> <button class="btn small dark" id="gcsv">${t('exportCsv')}</button></div>
+      <div class="tablewrap">${ms.length ? `<table class="table"><tr><th>${t('traineeNo')}</th><th>${t('fullName')}</th><th>${t('attendance')}</th><th>${t('periodFrom')} – ${t('periodTo')}</th><th></th></tr>` +
+        ms.map((x, i) => { const a = x.attendance || {}; return `<tr><td class="mono">${esc(x.traineeNo || '—')}</td><td>${esc(x.name)}<div class="hint mono">${esc(x.email)}</div></td>
+          <td>${attCell(a)}${a.taken ? `<div class="hint">${t('att_present')} ${a.present} · ${t('att_late')} ${a.late} · ${t('att_absent')} ${a.absent}</div>` : ''}</td>
+          <td>${x.trainFrom || x.trainTo ? `${fmtDate(x.trainFrom)} – ${fmtDate(x.trainTo)} <span class="pill gold">${t('custom')}</span>` : `<span class="hint">${t('fromSchedule')}</span>`}</td>
+          <td class="acts">${a.override ? `<button class="btn small ghost" data-ovoff="${i}">${t('removeOverride')}</button>` : (a.pct !== null && a.pct !== undefined && !a.ok ? `<button class="btn small gold" data-ovon="${i}">${t('override')}</button>` : '')}
+            <button class="btn small ghost" data-dates="${i}">${t('dates')}</button> <button class="btn small danger" data-mrm="${i}">${t('remove')}</button></td></tr>`; }).join('') + `</table>` : `<p class="hint">${t('noMembers')}</p>`}</div>`);
+    const act = async (b, action, data, msg) => { busy(b, true); try { await api(action, data); reload(msg); } catch (e) { alertless(errText(e)); busy(b, false); } };
+    $('#ged').onclick = async () => { const v = await dialog(t('edit') + ' — ' + g.name, groupForm(g, gl.companies), { submit: v => api('adminSaveGroup', Object.assign({ id: g.id }, v)) }); if (v) reload(t('saved')); };
+    $('#gdel').onclick = async () => { if (await confirmDel(`${t('confirmDel')} ${g.name} — ${t('groupDelD')}`)) { await api('adminDeleteGroup', { id: g.id }); S.flash = { ok: t('saved') }; go('/admin/training'); } };
+    const saveSessions = async v => {
+      const days = [], start = new Date(v.date + 'T12:00:00Z'), end = v.until ? new Date(v.until + 'T12:00:00Z') : start;
+      for (let d = new Date(start); d <= end && days.length < 60; d.setUTCDate(d.getUTCDate() + 1)) { const wd = d.getUTCDay(); if (d.getTime() === start.getTime() || (wd !== 5 && wd !== 6)) days.push(d.toISOString().slice(0, 10)); }
+      for (const day of days) await api('adminSaveSession', { group: g.id, date: day, start: v.start, end: v.end, type: v.type, topic: v.topic, location: v.location, trainer: v.trainer });
+      return { n: days.length };
+    };
+    $('#sadd').onclick = async () => { const v = await dialog(t('addSession'), sessionForm({}), { submit: saveSessions }); if (v) reload(t('sessionsAdded', { n: v.n })); };
+    app.querySelectorAll('[data-sed]').forEach(b => b.onclick = async () => {
+      const x = ss[b.dataset.sed];
+      const v = await dialog(t('edit') + ' — ' + fmtDate(x.date), sessionForm(x).filter(f => f.name !== 'until'), { submit: v => api('adminSaveSession', Object.assign({ id: x.id, group: g.id }, v)) });
+      if (v) reload(t('saved'));
+    });
+    app.querySelectorAll('[data-sdel]').forEach(b => b.onclick = async () => { const x = ss[b.dataset.sdel]; if (await confirmDel(`${t('confirmDel')} ${fmtDate(x.date)} ${x.topic || ''}`)) act(b, 'adminDeleteSession', { id: x.id }, t('saved')); });
+    $('#madd').onclick = async () => {
+      if (!d.candidates.length) return alertless(t('noCandidates'));
+      const v = await dialog(t('addMembers'), d.candidates.map(c => ({ name: 'm_' + c.email, type: 'checkbox', label: `${c.traineeNo} · ${c.name} · ${c.email}${c.company ? ' · ' + c.company : ''}${c.group ? ' (' + t('otherGroup') + ')' : ''}`, value: !c.group })), { ok: t('addMembers') });
+      if (v) { const add = Object.keys(v).filter(k => v[k]).map(k => k.slice(2)); if (add.length) { await api('adminGroupMembers', { id: g.id, add: add }); reload(t('saved')); } }
+    };
+    app.querySelectorAll('[data-mrm]').forEach(b => b.onclick = async () => { const x = ms[b.dataset.mrm]; if (await confirmDel(`${t('remove')} ${x.name} — ${t('removeFromGroupD')}`)) act(b, 'adminGroupMembers', { id: g.id, remove: [x.email] }, t('saved')); });
+    app.querySelectorAll('[data-ovon]').forEach(b => b.onclick = async () => { const x = ms[b.dataset.ovon]; if (await dialog(t('override') + ' — ' + x.name, [], { text: t('overrideD'), ok: t('override') })) act(b, 'adminOverride', { email: x.email, on: true }, t('saved')); });
+    app.querySelectorAll('[data-ovoff]').forEach(b => b.onclick = () => { const x = ms[b.dataset.ovoff]; act(b, 'adminOverride', { email: x.email, on: false }, t('saved')); });
+    app.querySelectorAll('[data-dates]').forEach(b => b.onclick = async () => {
+      const x = ms[b.dataset.dates];
+      const v = await dialog(t('dates') + ' — ' + x.name, [{ name: 'trainFrom', label: t('periodFrom'), type: 'date', value: x.trainFrom ? x.trainFrom.slice(0, 10) : '' }, { name: 'trainTo', label: t('periodTo'), type: 'date', value: x.trainTo ? x.trainTo.slice(0, 10) : '' }],
+        { text: t('periodHint'), submit: v => api('adminEditUser', Object.assign({ email: x.email }, v)) });
+      if (v) reload(t('saved'));
+    });
+    $('#gcsv').onclick = () => downloadCsv([['traineeNo', 'name', 'email', 'attendancePercent', 'present', 'late', 'absent', 'sessionsTaken', 'eligible', 'override']]
+      .concat(ms.map(x => { const a = x.attendance || {}; return [x.traineeNo, x.name, x.email, a.pct, a.present, a.late, a.absent, a.taken, a.ok, a.override]; })),
+      `INOVEX_Academy_${g.id}_attendance.csv`);
+  }
+  async function viewRegister(sid) {
+    view(`<p>${t('loading')}</p>`);
+    const d = await api('adminAttendance', { session: sid }), x = d.session;
+    const opts = ['present', 'late', 'absent'];
+    view(`${msgBox()}<div class="crumbs"><a href="#/admin/training">${t('trainingTab')}</a> / <a href="#/admin-group/${encodeURIComponent(x.group)}">${t('schedule')}</a> / ${t('takeAttendance')}</div>
+      <h1 style="margin-bottom:4px">${t('takeAttendance')} — ${fmtDate(x.date)}</h1>
+      <p class="hint" style="margin-top:0"><span dir="ltr">${esc(x.start)}–${esc(x.end)}</span> · ${t(x.type === 'practical' ? 'practical' : 'theoretical')}${x.topic ? ' · ' + esc(x.topic) : ''}${x.trainer ? ' · ' + esc(x.trainer) : ''}</p>
+      ${d.members.length ? `<p><button class="btn small ghost" id="allp">${t('allPresent')}</button></p>
+      <form id="regf"><div class="tablewrap"><table class="table reg"><tr><th>${t('traineeNo')}</th><th>${t('fullName')}</th><th>${t('attendance')}</th><th>${t('notesLabel')}</th></tr>` +
+        d.members.map((m, i) => `<tr><td class="mono">${esc(m.traineeNo || '—')}</td><td>${esc(m.name)}</td>
+          <td class="regopts">${opts.map(o => `<label class="ro ${o}"><input type="radio" name="s${i}" value="${o}" ${m.status === o ? 'checked' : ''}><span>${t('att_' + o)}</span></label>`).join('')}</td>
+          <td><input name="n${i}" value="${esc(m.note || '')}" maxlength="200" class="regnote"></td></tr>`).join('') + `</table></div>
+      <p class="hint">${t('registerHint')}</p><button class="btn gold">${t('saveAttendance')}</button></form>` : `<p class="hint">${t('noMembers')}</p>`}`);
+    if (!d.members.length) return;
+    $('#allp').onclick = () => d.members.forEach((m, i) => { const r = $(`#regf [name=s${i}][value=present]`); if (!document.querySelector(`#regf [name=s${i}]:checked`)) r.checked = true; });
+    $('#regf').onsubmit = async e => {
+      e.preventDefault(); const f = e.target, b = f.querySelector('button.gold');
+      const marks = d.members.map((m, i) => ({ email: m.email, status: (f.querySelector(`[name=s${i}]:checked`) || {}).value || '', note: f.elements['n' + i].value }));
+      const missing = marks.filter(m => !m.status).length;
+      if (missing) return alertless(t('registerMissing', { n: missing }));
+      busy(b, true);
+      try { await api('adminSaveAttendance', { session: sid, marks: marks }); S.flash = { ok: t('attendanceSaved') }; go('/admin-group/' + encodeURIComponent(x.group)); }
+      catch (err) { alertless(errText(err)); busy(b, false); }
+    };
+  }
+
   /* ---------------------------------------------------------------- company manager dashboard */
   async function viewManager(company) {
     view(`<p>${t('loading')}</p>`);
     const d = await api('managerDashboard', company ? { company: company } : {});
-    const tr = d.trainees, certs = d.certificates, codes = d.codes, M = d.modulesTotal || 8, now = Date.now();
+    const tr = d.trainees, certs = d.certificates.filter(c => !c.blocked), codes = d.codes, M = d.modulesTotal || 8, now = Date.now();
     const seats = d.seats ? d.seats.total : codes.reduce((a, k) => a + k.seats, 0), used = d.seats ? d.seats.used : codes.reduce((a, k) => a + k.used, 0), free = d.seats ? d.seats.free : seats - used;
     const coArg = S.user.admin || d.companies.length > 1 ? { company: d.company.company } : {};
     const pct = x => Math.round(((x.modulesOpened + (x.presentation ? 1 : 0) + (x.best && x.best.passed ? 1 : 0)) / (M + 2)) * 100);
@@ -931,18 +1086,20 @@
       <div class="kpi"><b>${certs.length}</b><span>${t('certificates')}</span></div></div>
       ${addCard}
       <div class="toolbar"><h2 style="margin:0;flex:1">${t('teamProgress')}</h2><button class="btn small dark" id="mcsv">${t('exportCsv')}</button></div>
-      <div class="tablewrap">${tr.length ? `<table class="table"><tr><th>${t('fullName')}</th><th>${t('status')}</th><th>${t('progress')}</th><th>${t('best')}</th><th>${t('lastActivity')}</th><th>${t('certificates')}</th></tr>` +
-        tr.map(x => { const s = st(x); return `<tr><td>${esc(x.name || '—')}<div class="mono hint">${esc(x.email)}</div></td>
+      <div class="tablewrap">${tr.length ? `<table class="table"><tr><th>${t('fullName')}</th><th>${t('status')}</th><th>${t('progress')}</th><th>${t('attendance')}</th><th>${t('best')}</th><th>${t('lastActivity')}</th><th>${t('certificates')}</th></tr>` +
+        tr.map(x => { const s = st(x); return `<tr><td>${esc(x.name || '—')}${x.traineeNo ? ` <span class="pill mono">${esc(x.traineeNo)}</span>` : ''}<div class="mono hint">${esc(x.email)}</div></td>
           <td><span class="pill ${s === 'active' ? 'ok' : s === 'invited' ? 'gold' : 'bad'}">${t(s)}</span>${x.expires ? `<div class="hint">${t('expires')}: ${fmtDate(x.expires)}</div>` : ''}
             ${x.invited ? `<div class="acts" style="margin-top:6px"><button class="btn small ghost" data-resend="${esc(x.email)}">${t('resend')}</button> <button class="btn small danger" data-rmt="${esc(x.email)}">${t('remove')}</button></div>` : ''}</td>
           <td style="min-width:170px"><div class="bar"><i style="width:${pct(x)}%"></i></div><div class="hint">${t('modules')} <span class="mono" dir="ltr">${x.modulesOpened}/${M}</span>${x.presentation ? ' · ▶' : ''} · <span class="mono" dir="ltr">${pct(x)}%</span></div></td>
+          <td>${attCell(x.attendance)}</td>
           <td class="mono">${x.best ? `${x.best.score}/${x.best.total} (${x.best.percent}%) ${x.best.passed ? '✓' : ''}` : '—'} <span class="hint">×${x.attempts}</span></td>
           <td>${x.lastActivity ? fmtDate(x.lastActivity) : '—'}</td>
-          <td class="acts">${x.certificates.map(id => `<button class="btn small gold" data-mpdf="${esc(id)}">PDF</button> <button class="btn small ghost" data-mprint="${esc(id)}">${t('print')}</button>`).join('<br>') || '—'}</td></tr>`; }).join('') + `</table>` : `<p class="hint">${t('noTrainees')}</p>`}</div>
+          <td class="acts">${x.certificates.map(id => `<button class="btn small gold" data-mpdf="${esc(id)}">PDF</button> <button class="btn small ghost" data-mprint="${esc(id)}">${t('print')}</button>`).join('<br>') || (x.certBlocked ? `<span class="pill bad" title="${esc(t('certPendingD'))}">${t('certPending')}</span>` : '—')}</td></tr>`; }).join('') + `</table>` : `<p class="hint">${t('noTrainees')}</p>`}</div>
       <div class="toolbar" style="margin-top:22px"><h2 style="margin:0;flex:1">${t('certificates')}</h2>${certs.length ? `<button class="btn small gold" id="mall">${t('downloadAll')}</button> <button class="btn small ghost" id="mallp">${t('print')}</button>` : ''}</div>
       <div class="tablewrap">${certs.length ? `<table class="table"><tr><th>${t('certId')}</th><th>${t('fullName')}</th><th>${t('courseName')}</th><th>${t('certKind')}</th><th>${t('certDate')}</th><th></th></tr>` +
         certs.map(c => `<tr><td class="mono">${esc(c.certificateId)}</td><td>${esc(c.name)}</td><td>${esc(c.course)}</td><td>${esc(c.type)}</td><td>${fmtDate(c.date)}</td>
           <td class="acts"><button class="btn small gold" data-mpdf="${esc(c.certificateId)}">PDF</button> <button class="btn small ghost" data-mprint="${esc(c.certificateId)}">${t('print')}</button> <a class="btn small ghost" href="#/cert/${esc(c.certificateId)}">${t('check')}</a></td></tr>`).join('') + `</table>` : `<p class="hint">${t('noCerts')}</p>`}</div>
+      ${(d.schedule || []).filter(g => g.sessions.length).map(g => `<h2 style="margin-top:22px">${t('schedule')} — ${esc(g.name)}</h2><p class="hint">${t('theoretical')} ${g.hoursTheory} h · ${t('practical')} ${g.hoursPractical} h</p><div class="tablewrap">${scheduleTable(g.sessions, false)}</div>`).join('')}
       <h2 style="margin-top:22px">${t('codesTab')}</h2><div class="tablewrap"><table class="table"><tr><th>${t('accessCode')}</th><th>${t('seatsUsed')}</th><th>${t('days')}</th><th>${t('deadline')}</th><th>${t('status')}</th></tr>` +
         codes.map(k => `<tr><td class="mono"><b>${esc(k.code)}</b></td><td class="mono">${k.used}/${k.seats}</td><td class="mono">${esc(k.days)}</td><td>${k.validUntil ? fmtDate(k.validUntil) : '—'}</td>
           <td><span class="pill ${k.status === 'active' && k.used < k.seats ? 'ok' : 'bad'}">${k.status !== 'active' ? t('disabled') : k.used >= k.seats ? t('usedUp') : t('active')}</span></td></tr>`).join('') + `</table></div>`);
@@ -971,8 +1128,8 @@
       busy(b, true); try { await api('managerRemoveTrainee', Object.assign({ email: b.dataset.rmt }, coArg)); S.flash = { ok: t('saved') }; viewManager(company); } catch (e) { alertless(errText(e)); busy(b, false); }
     });
     const sel = $('#cosel'); if (sel) sel.onchange = () => go('/manager/' + encodeURIComponent(sel.value));
-    $('#mcsv').onclick = () => downloadCsv([['name', 'email', 'status', 'expires', 'modulesOpened', 'presentation', 'progressPercent', 'attempts', 'bestScore', 'bestPercent', 'passed', 'lastActivity', 'certificates']]
-      .concat(tr.map(x => [x.name, x.email, st(x), x.expires, x.modulesOpened, x.presentation, pct(x), x.attempts, x.best ? x.best.score + '/' + x.best.total : '', x.best ? x.best.percent : '', x.best ? x.best.passed : '', x.lastActivity, x.certificates.join(' ')])),
+    $('#mcsv').onclick = () => downloadCsv([['traineeNo', 'name', 'email', 'status', 'expires', 'modulesOpened', 'presentation', 'progressPercent', 'attempts', 'bestScore', 'bestPercent', 'passed', 'lastActivity', 'certificates', 'attendancePercent']]
+      .concat(tr.map(x => [x.traineeNo, x.name, x.email, st(x), x.expires, x.modulesOpened, x.presentation, pct(x), x.attempts, x.best ? x.best.score + '/' + x.best.total : '', x.best ? x.best.percent : '', x.best ? x.best.passed : '', x.lastActivity, x.certificates.join(' '), x.attendance && x.attendance.pct !== null ? x.attendance.pct : ''])),
       `INOVEX_Academy_${d.company.company.replace(/[^\w]+/g, '_')}_${new Date().toISOString().slice(0, 10)}.csv`);
   }
 

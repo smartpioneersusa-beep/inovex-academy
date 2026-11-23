@@ -11,3 +11,9 @@ window.ACADEMY_VIDEOS = [
   { src: '/videos/academy-4.mp4', poster: '/videos/academy-4.jpg',
     title: { en: 'Automatic guns spraying inside the booth', ar: 'المسدسات الآلية أثناء الرش داخل الكابينة', ur: 'بوتھ کے اندر خودکار گنز اسپرے کرتی ہوئیں', hi: 'बूथ के अंदर स्प्रे करती स्वचालित गन' } }
 ];
+
+/* Featured promo film on the home page — Arabic page shows the Arabic film, all other languages the English one. */
+window.ACADEMY_PROMO = {
+  en: { src: '/videos/promo-en.mp4', poster: '/videos/promo-en.jpg', duration: 'PT1M5S', uploaded: '2026-11-23' },
+  ar: { src: '/videos/promo-ar.mp4', poster: '/videos/promo-ar.jpg', duration: 'PT1M5S', uploaded: '2026-11-23' }
+};
