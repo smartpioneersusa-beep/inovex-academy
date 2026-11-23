@@ -50,7 +50,13 @@
     }
     return res;
   }
-  function errText(e) { const k = 'e_' + (e && e.message); return I18N.en[k] ? t(k) : t('error'); }
+  function errText(e) {
+    const m = String(e && e.message || ''), base = m.split(':')[0], det = m.slice(base.length + 1), k = 'e_' + base;
+    if (!I18N.en[k]) return t('error');
+    let s = t(k, { n: det });
+    if (base === 'missing_fields' && det) s += ' (' + det.split(',').map(x => (I18N[S.lang] || {})['f_' + x] || I18N.en['f_' + x] || x).join(', ') + ')';
+    return s;
+  }
 
   /* ---------------------------------------------------------------- language + chrome */
   function applyLang() {
@@ -134,6 +140,7 @@
       const H = { lang: () => S.lang, signedIn: () => !!S.token, view: view, api: api, t: t };
       if (!p.length) return IA_PUBLIC.landing(H);
       if (p[0] === 'request') return IA_PUBLIC.request(H);
+      if (p[0] === 'register' && p[1] && p[2]) return viewCompanyReg(decodeURIComponent(p[1]), p[2]);
       if (p[0] === 'admin-login') return viewAdminLogin();
       if (p[0] === 'manager-login') return viewAdminLogin(true);
       if (!S.token) {
@@ -153,6 +160,7 @@
       if (p[0] === 'admin' && S.user.admin) return viewAdmin(p[1] || '');
       if (p[0] === 'admin-group' && S.user.admin && p[1]) return viewGroup(decodeURIComponent(p[1]));
       if (p[0] === 'admin-att' && S.user.admin && p[1]) return viewRegister(decodeURIComponent(p[1]));
+      if (p[0] === 'admin-req' && S.user.admin && p[1]) return viewRequest(decodeURIComponent(p[1]));
       if (p[0] === 'c' && p[1]) {
         if (p[2] === 'm') return viewModule(p[1], Number(p[3] || 1));
         if (p[2] === 'slides') return viewSlides(p[1], Number(p[3] || 1));
@@ -167,7 +175,7 @@
   }
   async function loadMe() {
     const r = await api('me');
-    S.user = r.user; S.results = r.results || []; S.progress = r.progress || []; S.training = r.training || null; S.certOk = r.certOk !== false; S.attendance = r.attendance || null;
+    S.user = r.user; S.results = r.results || []; S.progress = r.progress || []; S.training = r.training || null; S.certOk = r.certOk !== false; S.attendance = r.attendance || null; S.feedback = r.feedback || {};
     renderNav();
   }
   async function loadCatalog() {
@@ -333,7 +341,7 @@
       const c = (courses || []).filter(x => x.id === r.course)[0] || { title: r.course };
       busy(b, true);
       try {
-        const x = await api('certificate', { certificateId: r.certificateId });
+        const x = await withFeedback(r.course, () => api('certificate', { certificateId: r.certificateId }));
         await certificatePdf(Object.assign({ name: S.user.name, courseId: r.course, courseTitle: c.title, percent: r.percent, score: r.score, total: r.total, date: r.time, certificateId: r.certificateId }, x.extras || {}));
       } catch (e) { alertless(errText(e)); }
       finally { busy(b, false); }
@@ -512,13 +520,16 @@
       <div class="qcard"><div class="score"><div class="ring" style="--p:${pct}"><div><span><b>${r.score}/${r.total}</b><span class="hint">${pct}%</span></span></div></div>
       <div><span class="pill ${r.passed ? 'ok' : 'bad'}">${r.passed ? t('passed') : t('notPassed')}</span><h2 style="margin-top:10px">${r.passed ? t('passedMsg') : t('failedMsg')}</h2>
       <p class="hint">${t('passMark', { p: r.passMark, t: r.total })}${r.certificateId ? ` · ${t('certId')}: <span class="mono">${esc(r.certificateId)}</span>` : ''}</p></div></div>
-      ${r.passed && r.blocked ? `<p class="msg err">${t('certPendingD')}</p>` : ''}
+      ${r.passed && r.blocked ? `<p class="msg err">${t('certPendingD')}</p>` : ''}${r.passed && !r.blocked && r.needFeedback ? `<p class="hint">${t('fb_before')}</p>` : ''}
       <div class="actions">${r.passed && !r.blocked ? `<button class="btn gold" id="dc">${t('downloadCert')}</button>` : ''}<button class="btn dark" id="dr">${t('downloadResults')}</button>
         <a class="btn ghost" href="#/c/${id}/quiz">${t('retake')}</a><a class="btn ghost" href="#/c/${id}">${t('back')}</a></div>
       <h3>${t('byModule')}</h3>${mods}</div>
       <h2 class="section-t">${t('review')}</h2>${rv}</div>`);
     const payload = Object.assign({ name: S.user.name, email: S.user.email, courseId: id, courseTitle: c.title, score: r.score, total: r.total, percent: pct, passed: r.passed, date: r.date, certificateId: r.certificateId, mods: mods, review: rv }, r.extras || {});
-    if ($('#dc')) $('#dc').onclick = async e => { busy(e.target, true); await certificatePdf(payload); busy(e.target, false); };
+    if ($('#dc')) $('#dc').onclick = async e => {
+      if (r.needFeedback && !(S.feedback || {})[id] && !(await feedbackDialog(id))) return;
+      busy(e.target, true); try { await certificatePdf(payload); } finally { busy(e.target, false); }
+    };
     $('#dr').onclick = async e => { busy(e.target, true); await resultsPdf(payload); busy(e.target, false); };
   }
 
@@ -563,10 +574,11 @@
     const verb = { Completion: 'has successfully completed the course', Attendance: 'has attended the training program', Qualification: 'has been qualified in' }[type] || 'has successfully completed the course';
     const enTitle = d.courseTitleEn || ({ 'PC-101': 'Powder Coating Fundamentals', 'SS-101': 'Professional Sales Skills' }[d.courseId] || d.courseTitle);
     const courseLine = d.courseId && d.courseId !== enTitle ? `${esc(d.courseId)} — ${esc(enTitle)}` : esc(enTitle);
+    const qr = d.certificateId ? await qrData('https://academy.inovex-group.com/#/cert/' + d.certificateId) : '';
     const scoreCell = d.score !== undefined && d.score !== '' && d.score !== null
       ? `<div>Assessment score<b>${d.total ? `${d.score} / ${d.total} (${d.percent}%)` : esc(d.score)}</b></div>` : (d.company ? `<div>Company<b style="font-family:Inter,sans-serif">${esc(d.company)}</b></div>` : '<div></div>');
     off.innerHTML = `<div class="certpage" id="cp"><div class="cert"><div class="in">
-      <div class="clogos"><img src="/img/inovex.png" alt=""><span>ACADEMY</span></div>
+      ${qr ? `<div class="cqr"><img src="${qr}" alt=""><span>Scan to verify</span></div>` : ''}<div class="clogos"><img src="/img/inovex.png" alt=""><span>ACADEMY</span></div>
       <h1>${head}</h1>${local ? `<div class="tl">${esc(t('certTitle'))}</div>` : '<div class="tl">&nbsp;</div>'}
       <div style="font-size:18px;color:#444">This certifies that</div>${local ? `<div dir="${I18N[S.lang]._dir}" style="font-size:16px;color:#777">${esc(t('certBody'))}</div>` : ''}
       <div class="nm">${esc(d.name)}</div>
@@ -667,6 +679,7 @@
         const v = f.value == null ? '' : f.value;
         if (f.type === 'select') return `<label class="field"><span>${esc(f.label)}</span><select name="${f.name}" class="sel">${f.options.map(o => `<option value="${esc(o[0])}" ${String(o[0]) === String(v) ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select></label>`;
         if (f.type === 'checkbox') return `<label class="check"><input type="checkbox" name="${f.name}" ${v ? 'checked' : ''}> <span>${esc(f.label)}</span></label>`;
+        if (f.type === 'rating') return `<div class="field wide rate"><span>${esc(f.label)}</span><div class="rateopts">${[1, 2, 3, 4, 5].map(n => `<label class="rt"><input type="radio" name="${f.name}" value="${n}"><span>${n}<i>★</i></span></label>`).join('')}${f.na ? `<label class="rt na"><input type="radio" name="${f.name}" value="na"><span>${esc(t('na'))}</span></label>` : ''}</div></div>`;
         if (f.type === 'textarea') return `<label class="field wide"><span>${esc(f.label)}</span><textarea name="${f.name}" rows="3" maxlength="${f.max || 500}">${esc(v)}</textarea></label>`;
         return `<label class="field"><span>${esc(f.label)}</span><input name="${f.name}" type="${f.type || 'text'}" value="${esc(v)}" ${f.required ? 'required' : ''} ${f.min != null ? `min="${f.min}"` : ''} ${f.max ? `max="${f.max}"` : ''} ${f.ltr ? 'dir="ltr"' : ''} ${f.placeholder ? `placeholder="${esc(f.placeholder)}"` : ''}>${f.hint ? `<small class="hint">${esc(f.hint)}</small>` : ''}</label>`;
       };
@@ -683,7 +696,7 @@
       form.onsubmit = async e => {
         e.preventDefault();
         const out = {};
-        fields.forEach(f => { const el = form.elements[f.name]; out[f.name] = f.type === 'checkbox' ? el.checked : el.value; });
+        fields.forEach(f => { const el = form.elements[f.name]; out[f.name] = f.type === 'checkbox' ? el.checked : f.type === 'rating' ? (el.value || '') : el.value; });
         if (!opts.submit) return close(out);
         const b = form.querySelector('button:not([data-x])'); busy(b, true);
         try { close(await opts.submit(out) || out); }
@@ -709,19 +722,20 @@
     tab = tab || 'trainees';
     view(`<p>${t('loading')}</p>`);
     const need = (n, call, empty) => tab === n ? call() : Promise.resolve(empty);
-    const [u, r, a, cz, kz, co, ad, gz] = await Promise.all([api('adminUsers'), api('adminResults'), api('adminApplications').catch(() => ({ applications: [] })),
+    const [u, r, a, cz, kz, co, ad, gz, sz, fz] = await Promise.all([api('adminUsers'), api('adminResults'), api('adminApplications').catch(() => ({ applications: [] })),
       need('certs', () => api('adminCerts'), { certificates: [] }), need('codes', () => api('adminCodes'), { codes: [] }),
-      need('companies', () => api('adminCompanies'), { companies: [] }), need('admins', () => api('adminAdmins'), { admins: [] }), need('training', () => api('adminGroups'), { groups: [], companies: [] })]);
+      need('companies', () => api('adminCompanies'), { companies: [] }), need('admins', () => api('adminAdmins'), { admins: [] }), need('training', () => api('adminGroups'), { groups: [], companies: [] }),
+      need('settings', () => api('adminSettings'), {}), need('feedback', () => api('adminFeedback'), { summary: [], feedback: [] })]);
     const users = u.users, results = r.results, apps = a.applications || [], certs = cz.certificates || [], codes = kz.codes || [], comps = co.companies || [], admins = ad.admins || [];
     const now = Date.now();
     const state = x => x.status === 'disabled' ? 'disabled' : !x.verified ? 'pending' : x.status === 'awaiting' ? 'awaiting' : (x.expires && new Date(x.expires) < now ? 'expired' : 'active');
     const passedSet = new Set(results.filter(x => x.passed).map(x => x.email));
-    const newReq = apps.filter(x => x.status === 'new').length;
+    const newReq = apps.filter(x => x.status === 'new' && (x.stage || 'rfq') === 'rfq').length;
     const kpi = `<div class="kpis"><div class="kpi"><b>${users.length}</b><span>${t('trainees')}</span></div>
       <div class="kpi"><b>${users.filter(x => state(x) === 'active').length}</b><span>${t('active')}</span></div>
       <div class="kpi"><b>${passedSet.size}</b><span>${t('passed')}</span></div>
       <div class="kpi"><b>${results.length}</b><span>${t('attempts')}</span></div></div>`;
-    const TABS = [['trainees', t('trainees')], ['results', t('results')], ['requests', t('requests') + (newReq ? ` (${newReq})` : '')], ['companies', t('companiesTab')], ['training', t('trainingTab')], ['certs', t('certificates')], ['codes', t('codesTab')], ['admins', t('admins')]];
+    const TABS = [['trainees', t('trainees')], ['results', t('results')], ['requests', t('requests') + (newReq ? ` (${newReq})` : '')], ['companies', t('companiesTab')], ['training', t('trainingTab')], ['certs', t('certificates')], ['codes', t('codesTab')], ['feedback', t('feedbackTab')], ['settings', t('settingsTab')], ['admins', t('admins')]];
     view(`${msgBox()}<h1>${t('admin')}</h1>${kpi}<div class="tabs">${TABS.map(x => `<button data-tab="${x[0]}" class="${tab === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
       <div class="toolbar"><input id="q" placeholder="${t('search')}"><button class="btn small dark" id="csv">${t('exportCsv')}</button></div><div class="tablewrap" id="tb"></div>`);
     app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => viewAdmin(b.getAttribute('data-tab')));
@@ -854,23 +868,14 @@
         });
         on('[data-del]', async b => { const x = rows[b.dataset.del]; if (await confirmDel(`${t('confirmDel')} ${x.certificateId} · ${x.name}`)) act(b, 'adminDeleteCert', { id: x.certificateId }); });
       } else if (tab === 'requests') {
-        const rows = apps.filter(x => has(x.company + ' ' + x.contact + ' ' + x.email + ' ' + x.ref));
+        const rows = apps.filter(x => has(x.company + ' ' + x.contact + ' ' + x.email + ' ' + x.ref + ' ' + (x.poNo || '') + ' ' + (x.invNo || '') + ' ' + (x.quoteNo || '')));
         const stPill = s => `<span class="pill ${s === 'approved' ? 'ok' : s === 'rejected' ? 'bad' : s === 'new' ? 'gold' : ''}">${t({ new: 'rNew', approved: 'approved', rejected: 'rejected', closed: 'closed' }[s] || 'rNew')}</span>`;
-        $('#tb').innerHTML = `<table class="table"><tr><th>${t('certDate')}</th><th>Ref</th><th>${coName()}</th><th>${t('fullName')}</th><th>${t('email')}</th><th>${t('phone').replace(/\s*\(.*\)/, '')}</th><th>${t('trainees')}</th><th>${t('status')}</th><th></th></tr>` +
-          rows.map((x, i) => `<tr><td>${fmtDate(x.time)}</td><td class="mono">${esc(x.ref)}${x.pdf ? `<div><a href="${esc(x.pdf)}" target="_blank" rel="noopener">PDF</a></div>` : ''}</td><td>${esc(x.company)}${x.note ? `<div class="hint">${esc(x.note)}</div>` : ''}</td><td>${esc(x.contact)}</td><td class="mono">${esc(x.email)}</td><td class="mono">${esc(x.phone)}</td><td class="mono">${esc(x.trainees)}</td>
-            <td>${stPill(x.status)}</td><td class="acts">${x.status !== 'approved' ? `<button class="btn small gold" data-ap="${i}">${t('approve')}</button> ` : ''}<button ${ED} data-ed="${i}">${t('edit')}</button> <button ${DL} data-del="${i}">${t('del')}</button></td></tr>`).join('') + `</table>`;
-        on('[data-ap]', async b => {
-          const x = rows[b.dataset.ap];
-          const v = await dialog(t('approveT') + ' — ' + x.ref, [
-            { name: 'company', label: coName(), value: x.company, required: true },
-            { name: 'managerName', label: t('managerName'), value: x.contact }, { name: 'managerEmail', label: t('managerEmail'), type: 'email', value: x.email, required: true, ltr: true },
-            { name: 'mode', label: t('codeKind'), type: 'select', value: 'shared', options: [['shared', t('codeShared')], ['single', t('codeSingle')]] },
-            { name: 'seats', label: t('seats'), type: 'number', min: 0, max: 500, value: parseInt(x.trainees, 10) || 5 },
-            { name: 'days', label: t('days'), type: 'number', min: 1, max: 365, value: 30 }, { name: 'courses', label: t('courses'), type: 'select', value: '*', options: courseOpts() },
-            { name: 'notify', label: t('notify'), type: 'checkbox', value: true }
-          ], { text: t('approveD'), ok: t('approve'), submit: v => api('adminApprove', { ref: x.ref, company: v.company, managerName: v.managerName, managerEmail: v.managerEmail, single: v.mode === 'single', seats: v.seats, days: v.days, courses: v.courses, notify: v.notify }) });
-          if (v && v.ref) reload(t('approvedOk', { codes: (v.codes || []).map(c => c.code).join('  ') || '—' }));
-        });
+        $('#tb').innerHTML = `<p><button class="btn small gold" id="addreq">＋ ${t('rg_adminNew')}</button> <span class="hint">${t('rq_flowD')}</span></p><table class="table"><tr><th>${t('certDate')}</th><th>Ref</th><th>${coName()}</th><th>${t('fullName')}</th><th>${t('trainees')}</th><th>${t('rq_stage')}</th><th>${t('status')}</th><th></th></tr>` +
+          rows.map((x, i) => `<tr><td>${fmtDate(x.time)}</td><td class="mono"><a href="#/admin-req/${encodeURIComponent(x.ref)}">${esc(x.ref)}</a>${x.pdf ? `<div><a href="${esc(x.pdf)}" target="_blank" rel="noopener">PDF</a></div>` : ''}</td><td>${esc(x.company)}${x.note ? `<div class="hint">${esc(x.note)}</div>` : ''}</td>
+            <td>${esc(x.contact)}<div class="mono hint">${esc(x.email)}</div></td><td class="mono">${esc(x.trainees)}${x.released ? `<div class="hint">${t('rq_releasedShort', { n: x.released, m: x.seats || '—' })}</div>` : ''}</td>
+            <td>${stagePill(x.stage)}${x.invNo && x.wmsStatus && x.wmsStatus !== 'posted' ? ` <span class="pill gold" title="${esc(x.wmsStatus)}">WMS</span>` : ''}${[x.quoteNo, x.poNo, x.invNo].filter(Boolean).length ? `<div class="hint mono">${[x.quoteNo, x.poNo, x.invNo].filter(Boolean).map(esc).join(' · ')}</div>` : ''}</td>
+            <td>${stPill(x.status)}</td><td class="acts"><a class="btn small gold" href="#/admin-req/${encodeURIComponent(x.ref)}">${t('openLink')}</a> <button ${ED} data-ed="${i}">${t('edit')}</button> <button ${DL} data-del="${i}">${t('del')}</button></td></tr>`).join('') + `</table>`;
+        $('#addreq').onclick = () => go('/admin-req/new');
         on('[data-ed]', async b => {
           const x = rows[b.dataset.ed];
           const v = await dialog(t('edit') + ' — ' + x.ref, [
@@ -918,6 +923,41 @@
           const v = await dialog(t('newGroup'), groupForm({}, gz.companies), { submit: v => api('adminSaveGroup', v) });
           if (v && v.id) go('/admin-group/' + encodeURIComponent(v.id));
         };
+      } else if (tab === 'feedback') {
+        const sm = fz.summary || [], fl = (fz.feedback || []).filter(x => has(x.name + ' ' + x.email + ' ' + x.company + ' ' + x.course + ' ' + x.comment));
+        const sc = v => v === null || v === undefined || v === '' || v === 0 ? '—' : `<span class="mono">${v}</span>`;
+        $('#tb').innerHTML = `<p class="hint">${t('fb_adminD')}</p><table class="table"><tr><th>${t('courses')}</th><th>${t('fb_answers')}</th>${FB.map(k => `<th>${t('fb_' + k + 'S')}</th>`).join('')}</tr>` +
+          sm.map(x => `<tr><td class="mono"><b>${esc(x.course)}</b></td><td class="mono">${x.n}</td>${FB.map(k => `<td>${sc(x[k])}</td>`).join('')}</tr>`).join('') + `</table>
+          <table class="table" style="margin-top:16px"><tr><th>${t('certDate')}</th><th>${t('fullName')}</th><th>${coName()}</th><th>${t('courses')}</th>${FB.map(k => `<th>${t('fb_' + k + 'S')}</th>`).join('')}<th>${t('fb_comment')}</th></tr>` +
+          fl.map(x => `<tr><td>${fmtDate(x.time)}</td><td>${esc(x.name)}<div class="hint mono">${esc(x.email)}</div></td><td>${esc(x.company || '')}</td><td class="mono">${esc(x.course)}</td>${FB.map(k => `<td>${sc(x[k])}</td>`).join('')}<td dir="auto">${esc(x.comment || '')}</td></tr>`).join('') + `</table>`;
+      } else if (tab === 'settings') {
+        const w = sz.wms || {}, cs = sz.courses || ['PC-101'], pend = sz.pending || [];
+        $('#tb').innerHTML = `<div class="card setcard"><h2 style="margin-top:0">${t('wmsLink')}</h2><p class="hint">${t('wmsLinkD')}</p>
+          <form id="wmsf" class="stepform"><label class="field wide"><span>${t('wmsUrl')}</span><input name="url" dir="ltr" value="${esc(w.url || '')}" placeholder="https://script.google.com/macros/s/…/exec"></label>
+          <label class="field"><span>${t('wmsKey')} · <i class="hint">${w.keySet ? t('wmsKeySet') : t('wmsKeyNone')}</i></span><input name="key" dir="ltr" autocomplete="off" placeholder="${w.keySet ? '••••••••' : ''}"><small class="hint">${t('wmsKeyD')}</small></label>
+          <div class="field"><span>&nbsp;</span><button type="button" class="btn small ghost" id="wmsgen">${t('wmsGen')}</button></div>
+          ${cs.map(c => `<label class="field"><span>${t('wmsCode')} · <b class="mono">${esc(c)}</b></span><input name="code_${esc(c)}" dir="ltr" value="${esc((w.codes || {})[c] || '')}" placeholder="${esc(t('wmsCodeLater'))}"></label>`).join('')}
+          <div class="actions wide"><button class="btn gold small">${t('save')}</button> <button type="button" class="btn small ghost" id="wmst">${t('wmsTest')}</button></div></form><div id="wmsout"></div></div>
+          <h2>${t('wmsPending')} (${pend.length})</h2>${pend.length ? `<table class="table"><tr><th>Ref</th><th>${coName()}</th><th>${t('rq_invNo')}</th><th>${t('seats')}</th><th>${t('courses')}</th><th>WMS</th><th></th></tr>` +
+          pend.map(x => `<tr><td class="mono"><a href="#/admin-req/${encodeURIComponent(x.ref)}">${esc(x.ref)}</a></td><td>${esc(x.company)}</td><td class="mono">${esc(x.invNo)}</td><td class="mono">${esc(x.invSeats)}</td><td class="mono">${esc(x.course)}</td><td class="hint">${esc(x.wmsStatus)}</td>
+            <td class="acts"><button class="btn small ghost" data-retry="${esc(x.ref)}">${t('wmsRetry')}</button></td></tr>`).join('') + `</table>` : `<p class="hint">${t('wmsNonePending')}</p>`}`;
+        $('#wmsgen').onclick = () => { const a = new Uint8Array(24); crypto.getRandomValues(a); const k = Array.from(a, b => ('0' + b.toString(16)).slice(-2)).join(''); const i = $('#wmsf').elements.key; i.value = k; i.select(); };
+        $('#wmsf').onsubmit = async e => {
+          e.preventDefault(); const f = e.target, b = f.querySelector('button.gold'), codes = {};
+          cs.forEach(c => { codes[c] = f.elements['code_' + c].value.trim(); });
+          busy(b, true);
+          try { const r = await api('adminSaveSettings', { wms: { url: f.elements.url.value.trim(), key: f.elements.key.value.trim(), codes: codes } }); reload(t('saved') + (r.posted ? ' ' + t('wmsPostedN', { n: r.posted }) : '')); }
+          catch (err) { markBad(f, err); alertless(errText(err)); busy(b, false); }
+        };
+        $('#wmst').onclick = async e => {
+          busy(e.target, true);
+          try {
+            const r = await api('adminWmsTest'), line = (k, x) => `<div class="msg ${x.ok ? 'ok' : 'err'}">${esc(k)}: ${x.ok ? '✓ ' + esc(x.item ? x.item.code + ' — ' + x.item.name : t('wmsConnected')) : esc((x.code || '') + ' ' + (x.error || ''))}</div>`;
+            $('#wmsout').innerHTML = line('WMS', r.ping) + Object.keys(r.items).map(k => line(k, r.items[k])).join('');
+          } catch (err) { $('#wmsout').innerHTML = `<div class="msg err">${errText(err)}</div>`; }
+          busy(e.target, false);
+        };
+        on('[data-retry]', b => act(b, 'adminWmsRetry', { ref: b.dataset.retry }, t('saved')));
       } else if (tab === 'admins') {
         $('#tb').innerHTML = `<form id="aaf" class="toolbar" style="margin:0 0 12px"><input name="email" type="email" required dir="ltr" placeholder="name@inovex-group.com" pattern=".+@inovex-group\\.com$" title="${esc(t('adminDomain'))}"><button class="btn small gold">＋ ${t('addAdmin')}</button></form>
           <p class="hint">${t('adminDomain')}</p><table class="table"><tr><th>${t('email')}</th><th></th><th></th></tr>` +
@@ -941,9 +981,11 @@
         : tab === 'certs'
         ? [['certificateId', 'name', 'company', 'email', 'course', 'type', 'date', 'score', 'status', 'source']].concat(certs.map(x => [x.certificateId, x.name, x.company, x.email, x.course, x.type, x.date, x.score, x.status, x.source]))
         : tab === 'requests'
-        ? [['time', 'ref', 'company', 'contact', 'email', 'phone', 'trainees', 'status', 'note', 'pdf']].concat(apps.map(x => [x.time, x.ref, x.company, x.contact, x.email, x.phone, x.trainees, x.status, x.note, x.pdf]))
+        ? [['time', 'ref', 'company', 'contact', 'email', 'phone', 'trainees', 'stage', 'quoteNo', 'poNo', 'invNo', 'wms', 'released', 'status', 'note', 'pdf']].concat(apps.map(x => [x.time, x.ref, x.company, x.contact, x.email, x.phone, x.trainees, x.stage, x.quoteNo, x.poNo, x.invNo, x.wmsStatus, x.released, x.status, x.note, x.pdf]))
         : tab === 'companies'
         ? [['company', 'managerName', 'managerEmail', 'phone', 'requestRef', 'codes', 'seats', 'trainees', 'status', 'note']].concat(comps.map(x => [x.company, x.managerName, x.managerEmail, x.phone, x.requestRef, x.codes, x.seats, x.trainees, x.status, x.note]))
+        : tab === 'feedback'
+        ? [['time', 'name', 'email', 'company', 'course'].concat(FB, ['comment'])].concat((fz.feedback || []).map(x => [x.time, x.name, x.email, x.company, x.course].concat(FB.map(k => x[k]), [x.comment])))
         : tab === 'admins'
         ? [['email', 'owner']].concat(admins.map(x => [x.email, x.owner]))
         : tab === 'trainees'
@@ -994,7 +1036,7 @@
           <td>${esc(x.topic || '')}</td><td>${esc(x.location || '')}${x.trainer ? `<div class="hint">${esc(x.trainer)}</div>` : ''}</td>
           <td>${x.taken ? `<span class="pill ok" dir="ltr">${x.present + x.late}/${ms.length}</span>` : `<span class="hint">${t('notTaken')}</span>`}</td>
           <td class="acts"><a class="btn small gold" href="#/admin-att/${encodeURIComponent(x.id)}">${t('takeAttendance')}</a> <button class="btn small ghost" data-sed="${i}">${t('edit')}</button> <button class="btn small danger" data-sdel="${i}">${t('del')}</button></td></tr>`).join('') + `</table>` : `<p class="hint">${t('noSessions')}</p>`}</div>
-      <div class="toolbar" style="margin-top:22px"><h2 style="margin:0;flex:1">${t('trainees')} (${ms.length})</h2><button class="btn small gold" id="madd">＋ ${t('addMembers')}</button> <button class="btn small dark" id="gcsv">${t('exportCsv')}</button></div>
+      <div class="toolbar" style="margin-top:22px"><h2 style="margin:0;flex:1">${t('trainees')} (${ms.length})</h2><button class="btn small gold" id="madd">＋ ${t('addMembers')}</button> <button class="btn small ghost" id="grep">${t('rp_btn')}</button> <button class="btn small dark" id="gcsv">${t('exportCsv')}</button></div>
       <div class="tablewrap">${ms.length ? `<table class="table"><tr><th>${t('traineeNo')}</th><th>${t('fullName')}</th><th>${t('attendance')}</th><th>${t('periodFrom')} – ${t('periodTo')}</th><th></th></tr>` +
         ms.map((x, i) => { const a = x.attendance || {}; return `<tr><td class="mono">${esc(x.traineeNo || '—')}</td><td>${esc(x.name)}<div class="hint mono">${esc(x.email)}</div></td>
           <td>${attCell(a)}${a.taken ? `<div class="hint">${t('att_present')} ${a.present} · ${t('att_late')} ${a.late} · ${t('att_absent')} ${a.absent}</div>` : ''}</td>
@@ -1031,6 +1073,14 @@
         { text: t('periodHint'), submit: v => api('adminEditUser', Object.assign({ email: x.email }, v)) });
       if (v) reload(t('saved'));
     });
+    $('#grep').onclick = async e => {
+      busy(e.target, true);
+      try {
+        await reportPdf({ company: g.company, group: g.name, course: g.course, hours: `${t('theoretical')} ${ht} h · ${t('practical')} ${hp} h`, period: ss.length ? fmtDate(ss[0].date) + ' – ' + fmtDate(ss[ss.length - 1].date) : '',
+          rows: ms.map(x => { const at = x.attendance || {}; return { traineeNo: x.traineeNo, name: x.name, email: x.email, att: at.pct, best: x.best ? x.best.percent : null, passed: !!(x.best && x.best.passed), cert: x.best && x.best.passed ? x.best.certificateId : '',
+            note: [at.ok === false ? t('certPending') : '', x.best && x.best.passed && !x.feedback ? t('fb_pending') : ''].filter(Boolean).join(' · ') }; }) });
+      } finally { busy(e.target, false); }
+    };
     $('#gcsv').onclick = () => downloadCsv([['traineeNo', 'name', 'email', 'attendancePercent', 'present', 'late', 'absent', 'sessionsTaken', 'eligible', 'override']]
       .concat(ms.map(x => { const a = x.attendance || {}; return [x.traineeNo, x.name, x.email, a.pct, a.present, a.late, a.absent, a.taken, a.ok, a.override]; })),
       `INOVEX_Academy_${g.id}_attendance.csv`);
@@ -1047,7 +1097,7 @@
         d.members.map((m, i) => `<tr><td class="mono">${esc(m.traineeNo || '—')}</td><td>${esc(m.name)}</td>
           <td class="regopts">${opts.map(o => `<label class="ro ${o}"><input type="radio" name="s${i}" value="${o}" ${m.status === o ? 'checked' : ''}><span>${t('att_' + o)}</span></label>`).join('')}</td>
           <td><input name="n${i}" value="${esc(m.note || '')}" maxlength="200" class="regnote"></td></tr>`).join('') + `</table></div>
-      <p class="hint">${t('registerHint')}</p><button class="btn gold">${t('saveAttendance')}</button></form>` : `<p class="hint">${t('noMembers')}</p>`}`);
+      <p class="hint">${t('registerHint')}</p><label class="check" style="margin-bottom:12px"><input type="checkbox" name="notify" ${x.notifiedAt ? '' : 'checked'}> <span>${t('attNotify')}</span></label><button class="btn gold">${t('saveAttendance')}</button></form>` : `<p class="hint">${t('noMembers')}</p>`}`);
     if (!d.members.length) return;
     $('#allp').onclick = () => d.members.forEach((m, i) => { const r = $(`#regf [name=s${i}][value=present]`); if (!document.querySelector(`#regf [name=s${i}]:checked`)) r.checked = true; });
     $('#regf').onsubmit = async e => {
@@ -1056,7 +1106,7 @@
       const missing = marks.filter(m => !m.status).length;
       if (missing) return alertless(t('registerMissing', { n: missing }));
       busy(b, true);
-      try { await api('adminSaveAttendance', { session: sid, marks: marks }); S.flash = { ok: t('attendanceSaved') }; go('/admin-group/' + encodeURIComponent(x.group)); }
+      try { const r = await api('adminSaveAttendance', { session: sid, marks: marks, notify: f.elements.notify.checked }); S.flash = { ok: t('attendanceSaved') + (r.notified ? ' ' + t('attMailed', { to: r.notified }) : '') }; go('/admin-group/' + encodeURIComponent(x.group)); }
       catch (err) { alertless(errText(err)); busy(b, false); }
     };
   }
@@ -1065,7 +1115,7 @@
   async function viewManager(company) {
     view(`<p>${t('loading')}</p>`);
     const d = await api('managerDashboard', company ? { company: company } : {});
-    const tr = d.trainees, certs = d.certificates.filter(c => !c.blocked), codes = d.codes, M = d.modulesTotal || 8, now = Date.now();
+    const tr = d.trainees, certs = d.certificates.filter(c => !c.blocked && !c.needFeedback), codes = d.codes, M = d.modulesTotal || 8, now = Date.now();
     const seats = d.seats ? d.seats.total : codes.reduce((a, k) => a + k.seats, 0), used = d.seats ? d.seats.used : codes.reduce((a, k) => a + k.used, 0), free = d.seats ? d.seats.free : seats - used;
     const coArg = S.user.admin || d.companies.length > 1 ? { company: d.company.company } : {};
     const pct = x => Math.round(((x.modulesOpened + (x.presentation ? 1 : 0) + (x.best && x.best.passed ? 1 : 0)) / (M + 2)) * 100);
@@ -1074,7 +1124,8 @@
     const addCard = `<div class="card seatcard"><div class="seathead"><div><h2 style="margin:0">${t('addTrainees')}</h2><p class="hint" style="margin:4px 0 0">${t('addTraineesD')}</p></div>
         <div class="seatnum ${free ? '' : 'none'}"><b>${free}</b><span>${t('seatsFree')}</span></div></div>
       ${free ? `<form id="atf" class="addrow"><input name="name" required minlength="2" maxlength="80" placeholder="${esc(t('fullName'))}" autocomplete="off"><input name="email" type="email" required dir="ltr" placeholder="${esc(t('email').replace(/\s*\(.*\)/, ''))}" autocomplete="off"><button class="btn gold">＋ ${t('addTrainee')}</button></form>
-      <details class="paste"><summary>${t('pasteList')}</summary><textarea id="atl" rows="5" dir="auto" placeholder="Ahmed Ali, ahmed@company.com&#10;Omar Saleh, omar@company.com"></textarea><button class="btn small dark" id="atlb">${t('addTrainees')}</button></details>`
+      <details class="paste"><summary>${t('pasteList')}</summary><textarea id="atl" rows="5" dir="auto" placeholder="Ahmed Ali, ahmed@company.com&#10;Omar Saleh, omar@company.com"></textarea><button class="btn small dark" id="atlb">${t('addTrainees')}</button></details>
+      <div class="xlrow"><label class="btn small ghost">⬆ ${t('xl_upload')}<input type="file" id="atx" accept=".xlsx,.xls,.csv" hidden></label> <button class="btn small ghost" id="atxt">⬇ ${t('xl_template')}</button> <span class="hint">${t('xl_hint')}</span></div>`
         : `<p class="msg err" style="margin:10px 0 0">${t('noSeats')}</p>`}</div>`;
     const certOf = id => certs.filter(c => c.certificateId === id)[0];
     const switcher = S.user.admin || d.companies.length > 1
@@ -1085,7 +1136,7 @@
       <div class="kpi"><b>${avg}%</b><span>${t('avgProgress')}</span></div><div class="kpi"><b>${tr.filter(x => x.best && x.best.passed).length}</b><span>${t('passed')}</span></div>
       <div class="kpi"><b>${certs.length}</b><span>${t('certificates')}</span></div></div>
       ${addCard}
-      <div class="toolbar"><h2 style="margin:0;flex:1">${t('teamProgress')}</h2><button class="btn small dark" id="mcsv">${t('exportCsv')}</button></div>
+      <div class="toolbar"><h2 style="margin:0;flex:1">${t('teamProgress')}</h2><button class="btn small ghost" id="mrep">${t('rp_btn')}</button> <button class="btn small dark" id="mcsv">${t('exportCsv')}</button></div>
       <div class="tablewrap">${tr.length ? `<table class="table"><tr><th>${t('fullName')}</th><th>${t('status')}</th><th>${t('progress')}</th><th>${t('attendance')}</th><th>${t('best')}</th><th>${t('lastActivity')}</th><th>${t('certificates')}</th></tr>` +
         tr.map(x => { const s = st(x); return `<tr><td>${esc(x.name || '—')}${x.traineeNo ? ` <span class="pill mono">${esc(x.traineeNo)}</span>` : ''}<div class="mono hint">${esc(x.email)}</div></td>
           <td><span class="pill ${s === 'active' ? 'ok' : s === 'invited' ? 'gold' : 'bad'}">${t(s)}</span>${x.expires ? `<div class="hint">${t('expires')}: ${fmtDate(x.expires)}</div>` : ''}
@@ -1094,7 +1145,7 @@
           <td>${attCell(x.attendance)}</td>
           <td class="mono">${x.best ? `${x.best.score}/${x.best.total} (${x.best.percent}%) ${x.best.passed ? '✓' : ''}` : '—'} <span class="hint">×${x.attempts}</span></td>
           <td>${x.lastActivity ? fmtDate(x.lastActivity) : '—'}</td>
-          <td class="acts">${x.certificates.map(id => `<button class="btn small gold" data-mpdf="${esc(id)}">PDF</button> <button class="btn small ghost" data-mprint="${esc(id)}">${t('print')}</button>`).join('<br>') || (x.certBlocked ? `<span class="pill bad" title="${esc(t('certPendingD'))}">${t('certPending')}</span>` : '—')}</td></tr>`; }).join('') + `</table>` : `<p class="hint">${t('noTrainees')}</p>`}</div>
+          <td class="acts">${x.certificates.map(id => `<button class="btn small gold" data-mpdf="${esc(id)}">PDF</button> <button class="btn small ghost" data-mprint="${esc(id)}">${t('print')}</button>`).join('<br>') || (x.certBlocked ? `<span class="pill bad" title="${esc(t('certPendingD'))}">${t('certPending')}</span>` : x.needFeedback ? `<span class="pill gold" title="${esc(t('fb_pendingD'))}">${t('fb_pending')}</span>` : '—')}</td></tr>`; }).join('') + `</table>` : `<p class="hint">${t('noTrainees')}</p>`}</div>
       <div class="toolbar" style="margin-top:22px"><h2 style="margin:0;flex:1">${t('certificates')}</h2>${certs.length ? `<button class="btn small gold" id="mall">${t('downloadAll')}</button> <button class="btn small ghost" id="mallp">${t('print')}</button>` : ''}</div>
       <div class="tablewrap">${certs.length ? `<table class="table"><tr><th>${t('certId')}</th><th>${t('fullName')}</th><th>${t('courseName')}</th><th>${t('certKind')}</th><th>${t('certDate')}</th><th></th></tr>` +
         certs.map(c => `<tr><td class="mono">${esc(c.certificateId)}</td><td>${esc(c.name)}</td><td>${esc(c.course)}</td><td>${esc(c.type)}</td><td>${fmtDate(c.date)}</td>
@@ -1128,9 +1179,279 @@
       busy(b, true); try { await api('managerRemoveTrainee', Object.assign({ email: b.dataset.rmt }, coArg)); S.flash = { ok: t('saved') }; viewManager(company); } catch (e) { alertless(errText(e)); busy(b, false); }
     });
     const sel = $('#cosel'); if (sel) sel.onchange = () => go('/manager/' + encodeURIComponent(sel.value));
+    if ($('#atx')) {
+      $('#atxt').onclick = async e => { busy(e.target, true); try { await excelTemplate(); } catch (err) { alertless(errText(err)); } busy(e.target, false); };
+      $('#atx').onchange = async e => {
+        const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+        let list;
+        try { list = await excelRows(file); } catch (err) { return alertless(errText(err)); }
+        const bad = list.filter(x => !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x.email) || x.name.length < 2);
+        if (!list.length) return alertless(t('xl_empty'));
+        if (bad.length) return alertless(t('xl_bad', { n: bad.length, rows: bad.slice(0, 5).map(x => x.name || x.email || '?').join(', ') }));
+        const ok = await dialog(t('xl_upload'), [], { text: t('xl_confirm', { n: list.length, free: free }) + '\n' + list.slice(0, 8).map(x => x.name + ' <' + x.email + '>').join(' · ') + (list.length > 8 ? ' …' : ''), ok: t('addTrainees') });
+        if (ok) addMany(list, $('#atxt'));
+      };
+    }
+    $('#mrep').onclick = async e => {
+      busy(e.target, true);
+      const ss = (d.schedule || []).reduce((a, g) => a.concat(g.sessions), []).sort((a, b) => new Date(a.date) - new Date(b.date));
+      const g0 = (d.schedule || [])[0];
+      try {
+        await reportPdf({ company: d.company.company, ref: d.company.requestRef, group: (d.schedule || []).map(g => g.name).join(', '), course: g0 ? g0.course : '', hours: g0 ? `${t('theoretical')} ${g0.hoursTheory} h · ${t('practical')} ${g0.hoursPractical} h` : '',
+          period: ss.length ? fmtDate(ss[0].date) + ' – ' + fmtDate(ss[ss.length - 1].date) : '',
+          rows: tr.map(x => ({ traineeNo: x.traineeNo, name: x.name, email: x.email, att: x.attendance ? x.attendance.pct : null, best: x.best ? x.best.percent : null, passed: !!(x.best && x.best.passed), cert: x.certificates.join(' '),
+            status: st(x), note: x.certBlocked ? t('certPending') : x.needFeedback ? t('fb_pending') : '' })) });
+      } finally { busy(e.target, false); }
+    };
     $('#mcsv').onclick = () => downloadCsv([['traineeNo', 'name', 'email', 'status', 'expires', 'modulesOpened', 'presentation', 'progressPercent', 'attempts', 'bestScore', 'bestPercent', 'passed', 'lastActivity', 'certificates', 'attendancePercent']]
       .concat(tr.map(x => [x.traineeNo, x.name, x.email, st(x), x.expires, x.modulesOpened, x.presentation, pct(x), x.attempts, x.best ? x.best.score + '/' + x.best.total : '', x.best ? x.best.percent : '', x.best ? x.best.passed : '', x.lastActivity, x.certificates.join(' '), x.attendance && x.attendance.pct !== null ? x.attendance.pct : ''])),
       `INOVEX_Academy_${d.company.company.replace(/[^\w]+/g, '_')}_${new Date().toISOString().slice(0, 10)}.csv`);
+  }
+
+  /* ---------------------------------------------------------------- shared: lazy scripts, feedback survey, reports */
+  const LIBS = { xlsx: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', qr: 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js' };
+  const loaded = {};
+  function loadScript(k) {
+    if (!loaded[k]) loaded[k] = new Promise((res, rej) => { const s = document.createElement('script'); s.src = LIBS[k]; s.onload = res; s.onerror = () => { loaded[k] = null; rej(new Error('network')); }; document.head.appendChild(s); });
+    return loaded[k];
+  }
+  async function qrData(text) {
+    try {
+      await loadScript('qr');
+      const box = document.createElement('div');
+      new QRCode(box, { text: text, width: 200, height: 200, colorDark: '#1C1C1C', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+      const cv = box.querySelector('canvas');
+      return cv ? cv.toDataURL('image/png') : '';
+    } catch (e) { return ''; }
+  }
+  const FB = ['content', 'trainer', 'practical', 'organisation', 'overall'];
+  async function feedbackDialog(course) {
+    const v = await dialog(t('fb_title') + ' — ' + course,
+      FB.map(k => ({ name: k, type: 'rating', label: t('fb_' + k), na: k === 'trainer' || k === 'practical' })).concat([{ name: 'comment', type: 'textarea', label: t('fb_comment'), max: 1500 }]),
+      { text: t('fb_intro'), ok: t('fb_send'), submit: async v => {
+        if (FB.some(k => v[k] === '')) throw new Error('fb_all');
+        const ratings = {}; FB.forEach(k => ratings[k] = v[k] === 'na' ? 0 : Number(v[k]));
+        const r = await api('feedback', { course: course, ratings: ratings, comment: v.comment });
+        S.feedback = r.feedback; return r;
+      } });
+    return !!v;
+  }
+  /** Run a certificate action; if the course feedback is still missing, ask for it first and try again. */
+  async function withFeedback(course, fn) {
+    try { return await fn(); }
+    catch (e) {
+      if (String(e.message).indexOf('feedback_needed') === 0 && await feedbackDialog(course)) return fn();
+      throw e;
+    }
+  }
+  /** A4 completion report (company or group): summary, then one row per trainee. */
+  async function reportPdf(o) {
+    const off = $('#offscreen'), dir = I18N[S.lang]._dir || 'ltr';
+    const n = o.rows.length, passed = o.rows.filter(r => r.passed).length, certs = o.rows.filter(r => r.cert).length;
+    const atts = o.rows.map(r => r.att).filter(x => x !== null && x !== undefined && x !== '');
+    const avgAtt = atts.length ? Math.round(atts.reduce((a, x) => a + Number(x), 0) / atts.length) + '%' : '—';
+    const head = (k, v) => `<div class="rk"><b>${v}</b><span>${esc(t(k))}</span></div>`;
+    off.innerHTML = `<div class="reportpage" id="rpt" dir="${dir}">
+      <div class="rhead"><img src="/img/inovex.png" alt=""><div><b>INOVEX ACADEMY</b><span>${esc(t('rp_title'))}</span></div><div class="pl"><img src="/img/wagner.jpg" alt=""><img src="/img/alqemma.png" alt=""></div></div>
+      <h1 dir="auto">${esc(o.company)}</h1>
+      <p class="rmeta">${[o.group, o.course, o.ref, o.period, o.hours].filter(Boolean).map(esc).join(' · ')}</p>
+      <div class="rkpis">${head('trainees', n)}${head('passed', passed)}${head('certificates', certs)}${head('rp_avgAtt', avgAtt)}</div>
+      <table><tr><th>#</th><th>${t('traineeNo')}</th><th>${t('fullName')}</th><th>${t('attendance')}</th><th>${t('best')}</th><th>${t('status')}</th><th>${t('certId')}</th></tr>
+      ${o.rows.map((r, i) => `<tr><td>${i + 1}</td><td class="mono">${esc(r.traineeNo || '—')}</td><td dir="auto">${esc(r.name || r.email)}</td>
+        <td class="mono" dir="ltr">${r.att === null || r.att === undefined || r.att === '' ? '—' : r.att + '%'}</td><td class="mono" dir="ltr">${r.best === null || r.best === undefined ? '—' : r.best + '%'}</td>
+        <td>${r.passed ? '✓ ' + esc(t('passed')) : esc(t(r.status || 'notPassed'))}${r.note ? `<div class="sm">${esc(r.note)}</div>` : ''}</td><td class="mono">${esc(r.cert || '—')}</td></tr>`).join('')}</table>
+      <div class="rfoot"><span>${esc(t('rp_note'))}</span><span dir="ltr">${new Date().toISOString().slice(0, 10)} · academy.inovex-group.com</span></div></div>`;
+    try {
+      await Promise.all([...off.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+      const canvas = await snap($('#rpt'));
+      const pdf = new jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+      const pw = 210, ph = 297, k = canvas.width / pw, pageH = Math.floor(ph * k);
+      for (let y = 0, p = 0; y < canvas.height; y += pageH, p++) {
+        const h = Math.min(pageH, canvas.height - y), c2 = document.createElement('canvas');
+        c2.width = canvas.width; c2.height = h; c2.getContext('2d').drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
+        if (p) pdf.addPage();
+        pdf.addImage(c2.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, pw, h / k);
+      }
+      pdf.save(`INOVEX_Academy_Completion_${String(o.company).replace(/[^\w]+/g, '_')}_${new Date().toISOString().slice(0, 10)}.pdf`);
+    } finally { off.innerHTML = ''; }
+  }
+
+  /* ---------------------------------------------------------------- company registration (public link, or admin) */
+  const LOCS = ['INOVEX Academy / Institute', 'Client factory'];
+  function regFields(courses) {
+    return [
+      ['rg_secCompany'], ['company', 'rg_company'], ['crNo', 'rg_cr', { opt: 1, ltr: 1 }], ['country', 'rg_country'], ['city', 'rg_city'], ['address', 'rg_address', { wide: 1 }],
+      ['companyEmail', 'rg_companyEmail', { type: 'email', ltr: 1 }], ['companyPhone', 'rg_companyPhone', { type: 'tel', ltr: 1 }],
+      ['rg_secManager'], ['managerName', 'managerName'], ['managerTitle', 'rg_title'], ['managerEmail', 'managerEmail', { type: 'email', ltr: 1, hint: 'rg_managerHint' }], ['managerMobile', 'rg_mobile', { type: 'tel', ltr: 1 }],
+      ['rg_secTraining'], ['course', 'rg_course', { type: 'select', options: courses }], ['trainees', 'rg_trainees', { type: 'number' }], ['preferredDates', 'rg_dates'], ['location', 'rg_location', { list: LOCS }]
+    ];
+  }
+  function regFormHtml(v, courses, terms) {
+    v = v || {};
+    return `<div class="rg-grid">${regFields(courses).map(f => {
+      if (f.length === 1) return `<h3 class="rg-sec">${t(f[0])}</h3>`;
+      const o = f[2] || {}, val = v[f[0]] == null ? '' : v[f[0]], lab = `<span>${t(f[1])}${o.opt ? ` <i class="hint">(${t('optional')})</i>` : ' <i class="req">*</i>'}</span>`;
+      if (o.type === 'select') return `<label class="field" data-k="${f[0]}">${lab}<select name="${f[0]}" class="sel" required>${o.options.map(c => `<option ${c === val ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>`;
+      return `<label class="field ${o.wide ? 'wide' : ''}" data-k="${f[0]}">${lab}<input name="${f[0]}" type="${o.type || 'text'}" value="${esc(val)}" ${o.opt ? '' : 'required'} ${o.type === 'number' ? 'min="1" max="1000"' : 'maxlength="300"'} ${o.ltr ? 'dir="ltr"' : ''} ${o.list ? `list="dl_${f[0]}"` : ''}>
+        ${o.list ? `<datalist id="dl_${f[0]}">${o.list.map(x => `<option value="${esc(x)}">`).join('')}</datalist>` : ''}${o.hint ? `<small class="hint">${t(o.hint)}</small>` : ''}</label>`;
+    }).join('')}</div>${terms ? `<label class="check rg-terms" data-k="terms"><input type="checkbox" name="terms" required> <span>${t('rg_terms')}</span></label>` : ''}`;
+  }
+  function regCollect(form) {
+    const o = {};
+    regFields([]).filter(f => f.length > 1).forEach(f => { o[f[0]] = (form.elements[f[0]].value || '').trim(); });
+    if (form.elements.terms) o.terms = form.elements.terms.checked;
+    return o;
+  }
+  function markBad(form, err) {
+    form.querySelectorAll('.bad').forEach(x => x.classList.remove('bad'));
+    const m = String(err && err.message || '');
+    if (m.indexOf('missing_fields:') === 0) m.slice(15).split(',').forEach(k => { const el = form.querySelector(`[data-k="${k}"]`); if (el) el.classList.add('bad'); });
+    const first = form.querySelector('.bad'); if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  async function viewCompanyReg(ref, tok) {
+    view(`<p>${t('loading')}</p>`);
+    let d;
+    try { d = await api('regGet', { ref: ref, t: tok }); }
+    catch (e) { return view(`<div class="card auth"><div class="msg err">${errText(e)}</div><a class="btn ghost" href="#/">${t('back')}</a></div>`); }
+    view(`<div class="card regcard"><div class="pill gold">${t('rg_step')}</div><h1 style="margin:10px 0 4px">${t('rg_head')}</h1>
+      <p class="hint">${t('rg_intro')} <b class="mono">${esc(d.ref)}</b></p>
+      ${d.locked ? `<div class="msg ok">${t('rg_locked')}</div>` : d.registered ? `<div class="msg ok">${t('rg_already')}</div>` : ''}
+      <form id="rgf" novalidate>${regFormHtml(d.form, d.courses, !d.locked)}<div class="msg err hidden" id="rgerr"></div>
+      ${d.locked ? '' : `<button class="btn gold">${t(d.registered ? 'rg_update' : 'rg_submit')}</button>`}</form></div>`);
+    if (d.locked) { $('#rgf').querySelectorAll('input,select').forEach(x => x.disabled = true); return; }
+    $('#rgf').onsubmit = async e => {
+      e.preventDefault(); const f = e.target, b = f.querySelector('button.gold'), m = $('#rgerr');
+      const bad = [...f.querySelectorAll('[required]')].filter(x => x.type === 'checkbox' ? !x.checked : !x.value.trim()).map(x => x.name);
+      if (bad.length) { markBad(f, { message: 'missing_fields:' + bad.join(',') }); m.textContent = t('e_missing_fields'); m.classList.remove('hidden'); return; }
+      busy(b, true); m.classList.add('hidden');
+      try {
+        await api('regSubmit', Object.assign({ ref: d.ref, t: tok }, regCollect(f)));
+        view(`<div class="card auth" style="max-width:560px;text-align:center"><div class="donecheck">✓</div><h2>${t('rg_doneT')}</h2><p>${t('rg_doneD')}</p>
+          <p>Ref: <b class="mono">${esc(d.ref)}</b></p><a class="btn ghost" href="#/">${t('back')}</a></div>`);
+      } catch (err) { markBad(f, err); m.textContent = errText(err); m.classList.remove('hidden'); busy(b, false); }
+    };
+  }
+
+  /* ---------------------------------------------------------------- admin: one request — RFQ → registration → quote → PO → invoice → release */
+  const STEPS = ['rfq', 'registered', 'quoted', 'po', 'invoiced', 'released'];
+  const stagePill = s => `<span class="pill stg st-${esc(s || 'rfq')}">${t('st_' + (s || 'rfq'))}</span>`;
+  function stepForm(id, fields, v, label, disabled) {
+    return `<form class="stepform" id="${id}">${fields.map(f => {
+      const val = v[f.name] == null ? '' : v[f.name];
+      if (f.type === 'file') return `<label class="field"><span>${esc(f.label)}</span><input name="${f.name}" type="file" accept="${f.accept || ''}" ${disabled ? 'disabled' : ''}></label>`;
+      return `<label class="field ${f.wide ? 'wide' : ''}" data-k="${f.name}"><span>${esc(f.label)}${f.required ? ' <i class="req">*</i>' : ''}</span><input name="${f.name}" type="${f.type || 'text'}" value="${esc(f.type === 'date' ? dateIn(val) : val)}"
+        ${f.required ? 'required' : ''} ${f.min != null ? `min="${f.min}"` : ''} ${f.step ? `step="${f.step}"` : ''} ${f.ltr ? 'dir="ltr"' : ''} ${f.placeholder ? `placeholder="${esc(f.placeholder)}"` : ''} ${disabled ? 'disabled' : ''}></label>`;
+    }).join('')}<div class="actions wide">${disabled ? '' : `<button class="btn gold small">${esc(label)}</button>`}</div></form>`;
+  }
+  function fileB64(file) {
+    return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(file); });
+  }
+  async function viewRequest(ref) {
+    view(`<p>${t('loading')}</p>`);
+    if (ref === 'new') {
+      const st = await api('adminSettings').catch(() => ({ courses: ['PC-101'] }));
+      view(`${msgBox()}<div class="crumbs"><a href="#/admin/requests">${t('requests')}</a> / ${t('rg_adminNew')}</div><h1>${t('rg_adminNew')}</h1><p class="hint">${t('rg_adminNewD')}</p>
+        <div class="card"><form id="rgf" novalidate>${regFormHtml({ country: 'Saudi Arabia', course: 'PC-101' }, st.courses || ['PC-101'], false)}<div class="msg err hidden" id="rgerr"></div><button class="btn gold">${t('rg_submit')}</button></form></div>`);
+      $('#rgf').onsubmit = async e => {
+        e.preventDefault(); const f = e.target, b = f.querySelector('button.gold'); busy(b, true);
+        try { const r = await api('adminRegister', regCollect(f)); S.flash = { ok: t('saved') }; go('/admin-req/' + encodeURIComponent(r.ref)); }
+        catch (err) { markBad(f, err); $('#rgerr').textContent = errText(err); $('#rgerr').classList.remove('hidden'); busy(b, false); }
+      };
+      return;
+    }
+    const d = await api('adminRequest', { ref: ref }), a = d.request, reg = d.registration, stage = a.stage, at = STEPS.indexOf(stage);
+    const done = s => STEPS.indexOf(s) <= at;
+    const max = Number(a.invSeats) || Number(a.poSeats) || 0, canRelease = !!(a.poNo || a.invNo) && !!reg;
+    const wmsSt = String(a.wmsStatus || ''), wmsKey = wmsSt.split(':')[0].replace(/\s/g, '');
+    const kv = (k, v) => v === '' || v === null || v === undefined ? '' : `<div><span>${esc(k)}</span><b dir="auto">${v}</b></div>`;
+    const card = (n, s, title, body, extra) => `<section class="card step ${done(s) ? 'done' : STEPS.indexOf(s) === at + 1 ? 'next' : ''}" id="step-${s}">
+      <div class="stephead"><span class="sn">${done(s) ? '✓' : n}</span><h2>${title}</h2>${extra || ''}</div>${body}</section>`;
+    const rfq = `<div class="kv">${kv(t('certDate'), fmtDate(a.time))}${kv(t('fullName'), esc(a.contact))}${kv(t('email').replace(/\s*\(.*\)/, ''), `<span class="mono">${esc(a.email)}</span>`)}${kv(t('phone').replace(/\s*\(.*\)/, ''), `<span class="mono" dir="ltr">${esc(a.phone)}</span>`)}
+      ${kv(t('trainees'), esc(a.trainees))}${kv(t('rq_source'), esc(a.source || 'web form'))}${a.pdf ? kv('PDF', `<a href="${esc(a.pdf)}" target="_blank" rel="noopener">${t('openLink')} ↗</a>`) : ''}</div>
+      ${d.answers.length ? `<details class="paste"><summary>${t('rq_answers')}</summary><table class="table">${d.answers.map(x => `<tr><td class="hint">${esc(x.label)}</td><td dir="auto">${esc(x.value || '—')}</td></tr>`).join('')}</table></details>` : ''}`;
+    const regBody = `${reg ? `<div class="kv">${regFields([]).filter(f => f.length > 1).map(f => kv(t(f[1]), esc(reg[f[0]]) || '—')).join('')}${kv(t('rq_regBy'), esc(reg.regBy) + (reg.regAt ? ' · ' + fmtDate(reg.regAt) : ''))}</div>`
+        : `<p class="hint">${t('rq_waitReg')}</p>`}
+      <div class="actions"><button class="btn small ghost" id="cplink">${t('rq_copyLink')}</button> <button class="btn small ${reg ? 'ghost' : 'gold'}" id="regtog">${reg ? t('edit') : t('rq_regFor')}</button></div>
+      <form id="rgf" class="hidden" novalidate>${regFormHtml(reg || d.prefill, d.courses, false)}<div class="msg err hidden" id="rgerr"></div><button class="btn gold small">${t('save')}</button></form>`;
+    const quoteBody = `${a.quoteNo ? `<div class="kv">${kv(t('rq_quoteNo'), `<span class="mono">${esc(a.quoteNo)}</span>`)}${kv(t('certDate'), fmtDate(a.quoteDate))}${a.quoteUrl ? kv(t('rq_quoteUrl'), `<a href="${esc(a.quoteUrl)}" target="_blank" rel="noopener">${t('openLink')} ↗</a>`) : ''}</div>` : `<p class="hint">${t('rq_quoteD')}</p>`}
+      <p><a class="btn small ghost" href="https://sales.inovex-group.com" target="_blank" rel="noopener">${t('rq_openSales')} ↗</a></p>
+      ${stepForm('qf', [{ name: 'quoteNo', label: t('rq_quoteNo'), required: true, ltr: true }, { name: 'quoteDate', label: t('certDate'), type: 'date' }, { name: 'quoteUrl', label: t('rq_quoteUrl'), type: 'url', ltr: true, wide: true, placeholder: 'https://sales.inovex-group.com/…' }], a, a.quoteNo ? t('save') : t('rq_saveQuote'))}`;
+    const poBody = `${a.poNo ? `<div class="kv">${kv(t('rq_poNo'), `<span class="mono">${esc(a.poNo)}</span>`)}${kv(t('certDate'), fmtDate(a.poDate))}${kv(t('rq_amount'), `<span class="mono">${esc(a.poAmount)}</span>`)}${kv(t('seats'), `<span class="mono">${esc(a.poSeats)}</span>`)}${a.poPdf ? kv('PDF', `<a href="${esc(a.poPdf)}" target="_blank" rel="noopener">${t('openLink')} ↗</a>`) : ''}</div>` : `<p class="hint">${t('rq_poD')}</p>`}
+      ${stepForm('pf', [{ name: 'poNo', label: t('rq_poNo'), required: true, ltr: true }, { name: 'poDate', label: t('certDate'), type: 'date', required: true }, { name: 'poAmount', label: t('rq_amount') + ' (SAR)', type: 'number', min: 0, step: '0.01', required: true },
+        { name: 'poSeats', label: t('seats'), type: 'number', min: 1, required: true }, { name: 'pdf', label: t('rq_poPdf'), type: 'file', accept: 'application/pdf' }], Object.assign({ poSeats: a.poSeats || a.trainees }, a), a.poNo ? t('save') : t('rq_savePO'))}`;
+    const wmsPill = a.invNo ? `<span class="pill ${wmsKey === 'posted' ? 'ok' : wmsKey === 'error' ? 'bad' : 'gold'}" title="${esc(wmsSt)}">WMS · ${t('wms_' + wmsKey) === 'wms_' + wmsKey ? esc(wmsSt) : t('wms_' + wmsKey)}</span>` : '';
+    const invBody = `${a.invNo ? `<div class="kv">${kv(t('rq_invNo'), `<span class="mono">${esc(a.invNo)}</span>`)}${kv(t('certDate'), fmtDate(a.invDate))}${kv(t('rq_amount'), `<span class="mono">${esc(a.invAmount)}</span>`)}${kv(t('seats'), `<span class="mono">${esc(a.invSeats)}</span>`)}
+        ${a.wmsRef ? kv(t('wmsMove'), `<span class="mono">${esc(a.wmsRef)}</span>`) : ''}${wmsKey === 'error' ? kv('WMS', esc(wmsSt)) : ''}</div>
+        ${wmsKey !== 'posted' ? `<p class="hint">${t('wms_hint_' + (wmsKey === 'waiting_code' || wmsKey === 'not_connected' ? wmsKey : 'error'), { course: d.wms.course })} <a href="#/admin/settings">${t('settingsTab')}</a> · <button class="btn small ghost" id="wmsr">${t('wmsRetry')}</button></p>` : ''}`
+        : `<p class="hint">${t('rq_invD')}</p>`}
+      ${stepForm('if', [{ name: 'invNo', label: t('rq_invNo'), required: true, ltr: true }, { name: 'invDate', label: t('certDate'), type: 'date', required: true }, { name: 'invAmount', label: t('rq_amount') + ' (SAR)', type: 'number', min: 0, step: '0.01', required: true },
+        { name: 'invSeats', label: t('seats'), type: 'number', min: 1, required: true }], Object.assign({}, a, { invSeats: a.invSeats || a.poSeats || a.trainees, invAmount: a.invNo ? a.invAmount : a.poAmount }), a.invNo ? t('save') : t('rq_saveInv'), wmsKey === 'posted')}
+      ${wmsKey === 'posted' ? `<p class="hint">${t('rq_invLocked')}</p>` : ''}`;
+    const relBody = `<p>${t('rq_released', { n: a.released || 0, m: max || '—' })}</p>
+      ${canRelease ? `<p><button class="btn gold" id="relb">${t('rq_release')}</button></p>` : `<p class="hint">${!reg ? t('e_not_registered') : t('e_no_po')}</p>`}
+      ${d.codes.length ? `<div class="tablewrap"><table class="table"><tr><th>${t('accessCode')}</th><th>${t('seatsUsed')}</th><th>${t('days')}</th><th>${t('courses')}</th><th>${t('notesLabel')}</th></tr>${d.codes.map(k => `<tr><td class="mono"><b>${esc(k.code)}</b></td><td class="mono">${k.used}/${k.seats}</td><td class="mono">${esc(k.days)}</td><td class="mono">${esc(k.courses)}</td><td class="hint">${esc(k.note || '')}</td></tr>`).join('')}</table></div>` : ''}
+      ${reg ? `<p><a class="btn small ghost" href="#/manager/${encodeURIComponent(reg.company)}">${t('dashboard')}</a></p>` : ''}`;
+    view(`${msgBox()}<div class="crumbs"><a href="#/admin/requests">${t('requests')}</a> / ${esc(a.ref)}</div>
+      <div class="toolbar"><div style="flex:1"><h1 style="margin:0" dir="auto">${esc(a.company)}</h1><p class="hint mono" style="margin:4px 0 0">${esc(a.ref)} · ${esc(a.course || 'PC-101')}</p></div>${stagePill(stage)}</div>
+      <ol class="stepper">${STEPS.map((s, i) => `<li class="${i <= at ? 'on' : ''} ${i === at + 1 ? 'next' : ''}"><a href="#step-${s}" data-jump="${s}">${t('st_' + s)}</a></li>`).join('')}</ol>
+      ${card(1, 'rfq', t('st_rfq'), rfq)}${card(2, 'registered', t('st_registered'), regBody)}${card(3, 'quoted', t('st_quoted'), quoteBody)}
+      ${card(4, 'po', t('st_po'), poBody)}${card(5, 'invoiced', t('st_invoiced'), invBody, wmsPill)}${card(6, 'released', t('st_released'), relBody)}`);
+    const reload = msg => { if (msg) S.flash = { ok: msg }; viewRequest(a.ref); };
+    app.querySelectorAll('[data-jump]').forEach(x => x.onclick = e => { e.preventDefault(); const el = $('#step-' + x.dataset.jump); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    $('#cplink').onclick = async e => { try { await navigator.clipboard.writeText(d.regLink); e.target.textContent = '✓ ' + t('copied'); } catch (x) { window.prompt(t('rq_copyLink'), d.regLink); } };
+    $('#regtog').onclick = () => $('#rgf').classList.toggle('hidden');
+    $('#rgf').onsubmit = async e => {
+      e.preventDefault(); const f = e.target, b = f.querySelector('button.gold'); busy(b, true);
+      try { await api('adminRegister', Object.assign({ ref: a.ref }, regCollect(f))); reload(t('saved')); }
+      catch (err) { markBad(f, err); $('#rgerr').textContent = errText(err); $('#rgerr').classList.remove('hidden'); busy(b, false); }
+    };
+    const sub = (id, action, extra) => { const f = $('#' + id); if (!f) return; f.onsubmit = async e => {
+      e.preventDefault(); const b = f.querySelector('button.gold'), v = {};
+      [...f.elements].forEach(x => { if (x.name && x.type !== 'file') v[x.name] = x.value.trim(); });
+      busy(b, true);
+      try { if (extra) await extra(f, v); await api(action, Object.assign({ ref: a.ref }, v)); reload(t('saved')); }
+      catch (err) { markBad(f, err); alertless(errText(err)); busy(b, false); }
+    }; };
+    sub('qf', 'adminQuote');
+    sub('pf', 'adminPO', async (f, v) => { const file = f.elements.pdf.files[0]; if (file) { if (file.size > 10e6) throw new Error('file_too_big'); v.pdf = { data: await fileB64(file) }; } });
+    sub('if', 'adminInvoice');
+    if ($('#wmsr')) $('#wmsr').onclick = async e => { busy(e.target, true); try { const r = await api('adminWmsRetry', { ref: a.ref }); reload(r.request.wmsStatus === 'posted' ? t('wms_posted') : ''); } catch (err) { alertless(errText(err)); busy(e.target, false); } };
+    if ($('#relb')) $('#relb').onclick = async () => {
+      const left = Math.max(0, max - (a.released || 0));
+      const fields = [
+        { name: 'seats', label: t('rq_poolSeats'), type: 'number', min: 0, max: 500, value: left, hint: t('rq_poolSeatsD') },
+        { name: 'codes', label: t('rq_singleCodes'), type: 'number', min: 0, max: 50, value: 0, hint: t('rq_singleCodesD') },
+        { name: 'days', label: t('days'), type: 'number', min: 1, max: 365, value: 30 },
+        { name: 'courses', label: t('courses'), type: 'select', value: (reg && reg.course) || '*', options: courseOpts() },
+        { name: 'validUntil', label: t('deadline'), type: 'date', value: '' },
+        { name: 'notify', label: t('rq_notifyRelease'), type: 'checkbox', value: true },
+        { name: 'force', label: t('rq_force', { m: max }), type: 'checkbox', value: false }];
+      const v = await dialog(t('rq_release') + ' — ' + a.ref, fields, { text: t('rq_releaseD', { m: left }), ok: t('rq_release'), submit: v => api('adminRelease', Object.assign({ ref: a.ref }, v)) });
+      if (v && v.request) reload(t('rq_releasedOk', { s: v.seats, c: (v.codes || []).map(k => k.code).join('  ') || '—' }) + (v.notified ? ' ' + t('rq_mailed') : ''));
+    };
+  }
+
+  /* ---------------------------------------------------------------- manager: Excel upload of trainees */
+  async function excelRows(file) {
+    await loadScript('xlsx');
+    const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' }).map(r => r.map(c => String(c).trim()));
+    let start = 0, ni = 0, ei = 1;
+    const hdr = rows[0] || [];
+    const e1 = hdr.findIndex(c => /mail|بريد|ای میل|ईमेल/i.test(c));
+    if (e1 >= 0 && hdr.every(c => c.indexOf('@') < 0)) { start = 1; ei = e1; const n1 = hdr.findIndex(c => /name|اسم|الاسم|نام|नाम/i.test(c)); ni = n1 >= 0 ? n1 : (e1 === 0 ? 1 : 0); }
+    return rows.slice(start).filter(r => r.some(Boolean)).map(r => {
+      let email = r[ei] || '', name = r[ni] || '';
+      if (email.indexOf('@') < 0) { email = r.filter(c => /@/.test(c))[0] || ''; name = r.filter(c => c && c !== email).join(' '); }
+      return { name: name.replace(/\s+/g, ' ').trim(), email: email.toLowerCase().trim() };
+    });
+  }
+  async function excelTemplate() {
+    await loadScript('xlsx');
+    const ws = XLSX.utils.aoa_to_sheet([['Full name / الاسم الكامل', 'Email / البريد الإلكتروني'], ['Ahmed Ali', 'ahmed@company.com'], ['Omar Saleh', 'omar@company.com']]);
+    ws['!cols'] = [{ wch: 32 }, { wch: 36 }];
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Trainees');
+    XLSX.writeFile(wb, 'INOVEX_Academy_trainees_template.xlsx');
   }
 
   /* ---------------------------------------------------------------- start */

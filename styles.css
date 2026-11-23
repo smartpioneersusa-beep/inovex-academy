@@ -511,3 +511,66 @@ html[dir=rtl] .lp-ticker-track { animation-name: lpTickRtl }
 .promo { margin: 0; border-radius: 14px; overflow: hidden; background: #000; box-shadow: 0 18px 50px rgba(0,0,0,.18); border: 1px solid rgba(201,166,70,.45); aspect-ratio: 16 / 9 }
 .promo video { width: 100%; height: 100%; display: block; object-fit: contain; background: #000 }
 @media (max-width: 860px) { .lp-promo-in { grid-template-columns: 1fr; gap: 12px } }
+
+/* request pipeline, registration, settings, feedback survey, reports, QR */
+.req { color: var(--bad); font-style: normal }
+.field.bad input, .field.bad select, .check.bad span { border-color: var(--bad) !important; background: #FFF6F6 }
+.check.bad span { color: var(--bad) }
+.regcard { max-width: 860px; margin: 0 auto }
+.rg-grid, .stepform { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px }
+.rg-grid .wide, .stepform .wide, .rg-sec { grid-column: 1 / -1 }
+.rg-sec { margin: 14px 0 6px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 15px; letter-spacing: .04em; text-transform: uppercase; color: var(--gold-d) }
+.rg-sec:first-child { border-top: 0; padding-top: 0; margin-top: 6px }
+.field select.sel, .stepform select { width: 100%; padding: 11px 12px; border: 1px solid #CFCCC4; border-radius: 8px; background: #fff; font-size: 16px }
+.field small.hint { display: block; margin-top: 3px }
+.rg-terms { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0; font-size: 14px; cursor: pointer }
+.rg-terms input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--gold-d) }
+.regnext { background: #FBF6E6; border: 1px solid #EBDDAF; border-radius: 12px; padding: 14px 16px; margin: 14px 0 }
+.regnext p { margin: 0 0 10px }
+.stepper { display: flex; list-style: none; padding: 0; margin: 18px 0; gap: 4px; overflow-x: auto }
+.stepper li { flex: 1; min-width: 96px }
+.stepper a { display: block; padding: 9px 8px; text-align: center; font-size: 13px; font-weight: 700; color: var(--muted); background: #EDEBE6; text-decoration: none; border-radius: 6px; white-space: nowrap }
+.stepper li.on a { background: var(--ink); color: var(--gold) }
+.stepper li.next a { background: #F5ECCF; color: var(--gold-d); outline: 1px dashed var(--gold-d) }
+.card.step { margin: 14px 0; padding: 20px 22px; scroll-margin-top: 80px }
+.card.step.done { border-inline-start: 4px solid var(--ok) }
+.card.step.next { border-inline-start: 4px solid var(--gold) }
+.stephead { display: flex; align-items: center; gap: 12px; margin-bottom: 10px }
+.stephead h2 { margin: 0; flex: 1; font-size: 20px }
+.stephead .sn { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #EDEBE6; font-weight: 700; font-family: var(--mono) }
+.step.done .stephead .sn { background: var(--ok); color: #fff }
+.kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px 18px; margin: 4px 0 12px }
+.kv span { display: block; font-size: 12px; color: var(--muted) } .kv b { font-weight: 600; word-break: break-word }
+.stepform { margin-top: 8px; padding-top: 10px; border-top: 1px dashed var(--line) }
+.stepform .actions { margin: 0 }
+.pill.stg { background: #EDEBE6; color: var(--ink3) }
+.pill.st-registered, .pill.st-quoted { background: #E7EEF8; color: #23497A } .pill.st-po, .pill.st-invoiced { background: #F5ECCF; color: var(--gold-d) } .pill.st-released { background: #E3F2E8; color: var(--ok) }
+.setcard { margin-bottom: 18px } .setcard .msg { margin: 8px 0 0 }
+.xlrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px }
+.xlrow label.btn { cursor: pointer }
+.rate .rateopts { display: flex; flex-wrap: wrap; gap: 6px }
+.rt { cursor: pointer } .rt input { position: absolute; opacity: 0; pointer-events: none }
+.rt span { display: inline-block; min-width: 44px; text-align: center; padding: 7px 10px; border: 1px solid var(--line); border-radius: 18px; font-weight: 700; font-size: 14px; background: #fff; color: var(--ink3) }
+.rt span i { font-style: normal; color: var(--gold); margin-inline-start: 2px }
+.rt input:checked + span { background: var(--ink); color: var(--gold); border-color: var(--ink) }
+.rt.na span { font-weight: 600; color: var(--muted) }
+.rt input:focus-visible + span { outline: 2px solid var(--gold-d); outline-offset: 2px }
+.cert .cqr { position: absolute; top: 20px; right: 24px; text-align: center; font-size: 9.5px; color: #777; letter-spacing: .04em }
+.cert .cqr img { display: block; width: 84px; height: 84px; margin: 0 auto 2px; background: #fff; padding: 3px; border: 1px solid #E4E2DC }
+.reportpage { position: fixed; left: -4000px; top: 0; width: 794px; background: #fff; color: #1C1C1C; padding: 34px 40px; font-family: 'Inter', 'IBM Plex Sans Arabic', sans-serif; font-size: 12px }
+.reportpage[dir=rtl], .reportpage [dir=rtl] { letter-spacing: 0 }
+.reportpage .rhead { display: flex; align-items: center; gap: 14px; border-bottom: 3px solid #1C1C1C; padding-bottom: 12px }
+.reportpage .rhead > img { height: 34px; background: #EEE; padding: 3px 6px; border-radius: 4px }
+.reportpage .rhead > div:nth-child(2) { flex: 1 } .reportpage .rhead b { display: block; font-family: 'Oswald', sans-serif; letter-spacing: .25em; font-size: 16px } .reportpage .rhead span { color: #777; font-size: 12px; letter-spacing: 0 }
+.reportpage .pl img { height: 34px; margin-inline-start: 8px; border-radius: 4px }
+.reportpage h1 { font-size: 22px; margin: 16px 0 2px; letter-spacing: 0 }
+.reportpage .rmeta { color: #666; margin: 0 0 12px }
+.reportpage .rkpis { display: flex; gap: 10px; margin-bottom: 14px }
+.reportpage .rk { flex: 1; border: 1px solid #E4E2DC; border-radius: 8px; padding: 8px 10px; text-align: center } .reportpage .rk b { display: block; font-size: 20px; font-family: 'JetBrains Mono', monospace }
+.reportpage .rk span { color: #666; font-size: 11px }
+.reportpage table { width: 100%; border-collapse: collapse }
+.reportpage th { background: #1C1C1C; color: #E9E6DD; text-align: start; padding: 6px 7px; font-size: 11px; letter-spacing: 0 }
+.reportpage td { border-bottom: 1px solid #E4E2DC; padding: 6px 7px; vertical-align: top } .reportpage td .sm { color: #9C7F2C; font-size: 10.5px }
+.reportpage .rfoot { display: flex; justify-content: space-between; gap: 20px; margin-top: 16px; color: #888; font-size: 10.5px }
+@media (max-width: 640px) { .rg-grid, .stepform { grid-template-columns: 1fr } .kv { grid-template-columns: 1fr 1fr } }
+.toolbar > .pill { align-self: center }

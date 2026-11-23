@@ -227,6 +227,11 @@
     sending: L('Sending…', 'جارٍ الإرسال…', 'بھیجا جا رہا ہے…', 'भेजा जा रहा है…'),
     fix: L('Please complete the highlighted fields.', 'يرجى إكمال الحقول المحددة.', 'براہِ کرم نمایاں خانے مکمل کریں۔', 'कृपया चिह्नित फ़ील्ड पूरे करें।'),
     netErr: L('Could not send. Check your connection and try again, or email j.alnajar@inovex-group.com.', 'تعذر الإرسال. تحقق من الاتصال وأعد المحاولة، أو راسل j.alnajar@inovex-group.com.', 'بھیجا نہیں جا سکا۔ کنکشن چیک کریں یا j.alnajar@inovex-group.com پر ای میل کریں۔', 'भेजा नहीं जा सका। कनेक्शन जाँचें या j.alnajar@inovex-group.com पर ईमेल करें।'),
+    regNow: L('Register your company now', 'سجّل شركتك الآن', 'ابھی اپنی کمپنی رجسٹر کریں', 'अभी अपनी कंपनी पंजीकृत करें'),
+    regNowD: L('Next step: complete the company registration (most fields are filled from your request). We prepare the quotation after it.',
+      'الخطوة التالية: أكمل تسجيل الشركة (معظم الحقول معبّأة من طلبك). نجهّز عرض السعر بعدها.',
+      'اگلا قدم: کمپنی کی رجسٹریشن مکمل کریں (زیادہ تر خانے آپ کی درخواست سے بھرے ہیں)۔ اس کے بعد ہم قیمت کی پیشکش تیار کرتے ہیں۔',
+      'अगला कदम: कंपनी पंजीकरण पूरा करें (अधिकतर फ़ील्ड आपके अनुरोध से भरे हैं)। इसके बाद हम कोटेशन तैयार करते हैं।'),
     doneT: L('Thank you — request received', 'شكراً — تم استلام طلبك', 'شکریہ — درخواست موصول ہو گئی', 'धन्यवाद — अनुरोध प्राप्त हुआ'),
     doneD: L('We sent a copy to your email. Our Academy coordinator will contact you within two working days.', 'أرسلنا نسخة إلى بريدك. سيتواصل معك منسق الأكاديمية خلال يومي عمل.', 'ہم نے ایک کاپی آپ کی ای میل پر بھیج دی ہے۔ اکیڈمی کوآرڈینیٹر دو کاروباری دنوں میں رابطہ کرے گا۔', 'हमने एक प्रति आपके ईमेल पर भेज दी है। अकादमी समन्वयक दो कार्य दिवसों में संपर्क करेगा।'),
     ref: L('Reference', 'الرقم المرجعي', 'حوالہ نمبر', 'संदर्भ संख्या'),
@@ -344,7 +349,7 @@
         const sheet = pdfSheet(data, null);
         const pdf = await makePdf(sheet);
         const r = await h.api('apply', { lang: lang, company: data.company, contact: data.contact, email: data.email, phone: data.phone, answers: data.rows, pdf: { data: pdf.base64 }, website: '' });
-        done(h, data, r.ref);
+        done(h, data, r.ref, r.reg);
       } catch (err) {
         b.disabled = false; b.textContent = g(UI.send);
         msg.innerHTML = `<div class="msg err">${err && err.message && err.message !== 'network' && I18N.en['e_' + err.message] ? h.t('e_' + err.message) : g(UI.netErr)}</div>`;
@@ -412,10 +417,11 @@
       return { pdf: pdf, base64: pdf.output('datauristring').split(',')[1] };
     } finally { off.innerHTML = ''; }
   }
-  function done(h, d, ref) {
+  function done(h, d, ref, reg) {
     const g = o => (o && (o[h.lang()] || o.en)) || '';
     h.view(`<div class="card auth" style="max-width:560px;text-align:center"><div class="donecheck">✓</div><h2>${g(UI.doneT)}</h2><p>${g(UI.doneD)}</p>
       <p>${g(UI.ref)}: <b class="mono">${ESC(ref)}</b></p>
+      ${reg ? `<div class="regnext"><p>${g(UI.regNowD)}</p><a class="btn gold" id="rqreg" href="#/register/${encodeURIComponent(ref)}/${ESC(reg)}">${g(UI.regNow)}</a></div>` : ''}
       <div class="actions" style="justify-content:center"><button class="btn dark" id="rqdl">${g(UI.dl)}</button><a class="btn ghost" href="#/">${g(UI.home)}</a></div></div>`);
     document.getElementById('rqdl').onclick = async e => {
       e.target.disabled = true;
