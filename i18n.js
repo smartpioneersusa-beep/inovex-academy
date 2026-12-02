@@ -451,3 +451,84 @@ window.I18N = {
     poNo: 'rq_poNo', poDate: 'certDate', poSeats: 'seats', poAmount: 'rq_amount', invNo: 'rq_invNo', invDate: 'certDate', invSeats: 'seats', invAmount: 'rq_amount', seats: 'seats', url: 'wmsUrl', key: 'wmsKey' };
   ['en', 'ar', 'ur', 'hi'].forEach(l => Object.keys(map).forEach(k => { const v = window.I18N[l][map[k]] || window.I18N.en[map[k]]; if (v) window.I18N[l]['f_' + k] = k === 'terms' ? '✓' : v; }));
 })();
+
+// PV-101 (PVD Coating Technology — INOVEX internal, NDA) and the PVD lead form
+(function () {
+  const F = ['pvCompany', 'pvCity', 'pvContact', 'pvPhone', 'pvEmail', 'pvProcess', 'pvStart', 'pvJoint', 'pvApp', 'pvPart', 'pvSubstrate', 'pvSize', 'pvWeight', 'pvSurface', 'pvCritical', 'pvFinish', 'pvColourRef', 'pvVolume', 'pvTests', 'pvFloor', 'pvCeiling', 'pvPower', 'pvSite', 'pvNotes'];
+  const T = {
+    en: {
+      internalLine: 'INOVEX internal · Confidential (NDA)', pv_new: 'New PVD lead', pv_mine: 'My PVD leads', pv_all: 'All engineers', pv_leadsT: 'PVD leads',
+      pv_tile: 'PVD lead form', pv_tileD: 'Record a customer enquiry with everything Celli Tech needs for a technical review.',
+      pv_formT: 'New PVD lead', pv_formD: 'Collect what the equipment partner needs for a technical review. Fields marked * are required.',
+      pv_s1: 'Customer and project', pv_s2: 'Part and surface', pv_s3: 'Finish and production', pv_s4: 'Site requirements (if known)', pv_s5: 'Photos and notes',
+      pv_photos: 'Photos of the part or a drawing (up to 3 images)', pv_submit: 'Save lead', pv_saving: 'Saving…',
+      pv_doneT: 'Lead saved', pv_doneD: 'A copy with the photos has been emailed to you. Forward it to Celli Tech for technical review, then follow up with the customer.',
+      pv_none: 'No PVD leads yet.', pv_yes: 'Yes', pv_no: 'No', pv_notAsked: 'Not asked yet', pv_choose: 'Choose…',
+      pv_appDeco: 'Decorative hardware', pv_appTools: 'Tools and moulds', pv_appPanels: 'Large stainless steel panels', pv_appOther: 'Other',
+      pv_crSample: 'Physical sample available', pv_crLab: 'L*a*b* values available', pv_crNone: 'No reference yet',
+      pv_colDate: 'Date', pv_colRef: 'Ref', pv_colCompany: 'Company', pv_colApp: 'Application', pv_colFinish: 'Finish', pv_colEng: 'Engineer', pv_colStatus: 'Status',
+      e_photo_too_large: 'A photo is too large. Please use smaller images.', e_too_many: 'Too many leads in a short time. Please wait and try again.',
+      f_pvCompany: 'Company', f_pvCity: 'City', f_pvContact: 'Customer contact name', f_pvPhone: 'Contact mobile', f_pvEmail: 'Contact email', f_pvProcess: 'Current coating process',
+      f_pvStart: 'Target start date', f_pvJoint: 'Open to a joint discussion?', f_pvApp: 'Application', f_pvPart: 'Which parts? (short description)', f_pvSubstrate: 'Substrate / material grade',
+      f_pvSize: 'Largest part L × W × H (mm)', f_pvWeight: 'Max. part weight', f_pvSurface: 'Existing surface finish or base layer', f_pvCritical: 'Critical surfaces / deep recesses',
+      f_pvFinish: 'Target colour or coating objective', f_pvColourRef: 'Colour reference', f_pvVolume: 'Expected monthly volume', f_pvTests: 'Required acceptance tests',
+      f_pvFloor: 'Available floor space', f_pvCeiling: 'Access and ceiling height', f_pvPower: 'Electrical supply', f_pvSite: 'Installation or approval requirements', f_pvNotes: 'Other notes'
+    },
+    ar: {
+      internalLine: 'داخلي في INOVEX · سرّي (اتفاقية عدم إفصاح)', pv_new: 'فرصة PVD جديدة', pv_mine: 'فرص PVD الخاصة بي', pv_all: 'كل المهندسين', pv_leadsT: 'فرص PVD',
+      pv_tile: 'نموذج فرص PVD', pv_tileD: 'سجّل استفسار العميل بكل ما تحتاجه Celli Tech للمراجعة الفنية.',
+      pv_formT: 'فرصة PVD جديدة', pv_formD: 'اجمع ما يحتاجه شريك المعدات للمراجعة الفنية. الحقول المعلّمة بـ * مطلوبة.',
+      pv_s1: 'العميل والمشروع', pv_s2: 'القطعة والسطح', pv_s3: 'التشطيب والإنتاج', pv_s4: 'متطلبات الموقع (إن كانت معروفة)', pv_s5: 'الصور والملاحظات',
+      pv_photos: 'صور القطعة أو رسم (حتى 3 صور)', pv_submit: 'حفظ الفرصة', pv_saving: 'جارٍ الحفظ…',
+      pv_doneT: 'تم حفظ الفرصة', pv_doneD: 'أرسلنا إلى بريدك نسخة مع الصور. أعِد توجيهها إلى Celli Tech للمراجعة الفنية، ثم تابع مع العميل.',
+      pv_none: 'لا توجد فرص PVD بعد.', pv_yes: 'نعم', pv_no: 'لا', pv_notAsked: 'لم يُسأل بعد', pv_choose: 'اختر…',
+      pv_appDeco: 'إكسسوارات ديكورية', pv_appTools: 'عدد وقوالب', pv_appPanels: 'ألواح ستانلس ستيل كبيرة', pv_appOther: 'أخرى',
+      pv_crSample: 'عيّنة فعلية متوفرة', pv_crLab: 'قيم L*a*b* متوفرة', pv_crNone: 'لا يوجد مرجع بعد',
+      pv_colDate: 'التاريخ', pv_colRef: 'المرجع', pv_colCompany: 'الشركة', pv_colApp: 'التطبيق', pv_colFinish: 'التشطيب', pv_colEng: 'المهندس', pv_colStatus: 'الحالة',
+      e_photo_too_large: 'إحدى الصور كبيرة جدًا. استخدم صورًا أصغر.', e_too_many: 'فرص كثيرة في وقت قصير. انتظر قليلًا ثم حاول مرة أخرى.',
+      f_pvCompany: 'الشركة', f_pvCity: 'المدينة', f_pvContact: 'اسم جهة الاتصال لدى العميل', f_pvPhone: 'جوال جهة الاتصال', f_pvEmail: 'بريد جهة الاتصال', f_pvProcess: 'عملية الطلاء الحالية',
+      f_pvStart: 'تاريخ البدء المستهدف', f_pvJoint: 'منفتح على نقاش مشترك؟', f_pvApp: 'التطبيق', f_pvPart: 'ما القطع؟ (وصف مختصر)', f_pvSubstrate: 'مادة الركيزة / الدرجة',
+      f_pvSize: 'أكبر قطعة طول × عرض × ارتفاع (مم)', f_pvWeight: 'أقصى وزن للقطعة', f_pvSurface: 'التشطيب السطحي الحالي أو طبقة الأساس', f_pvCritical: 'الأسطح الحرجة / التجاويف العميقة',
+      f_pvFinish: 'اللون المستهدف أو هدف الطلاء', f_pvColourRef: 'مرجع اللون', f_pvVolume: 'الكمية الشهرية المتوقعة', f_pvTests: 'اختبارات القبول المطلوبة',
+      f_pvFloor: 'المساحة المتاحة', f_pvCeiling: 'المداخل وارتفاع السقف', f_pvPower: 'التغذية الكهربائية', f_pvSite: 'متطلبات التركيب أو الموافقات', f_pvNotes: 'ملاحظات أخرى'
+    },
+    ur: {
+      internalLine: 'INOVEX اندرونی · خفیہ (NDA)', pv_new: 'نئی PVD لیڈ', pv_mine: 'میری PVD لیڈز', pv_all: 'تمام انجینئرز', pv_leadsT: 'PVD لیڈز',
+      pv_tile: 'PVD لیڈ فارم', pv_tileD: 'کسٹمر کی انکوائری درج کریں، وہ سب کچھ جو Celli Tech کو تکنیکی جائزے کے لیے چاہیے۔',
+      pv_formT: 'نئی PVD لیڈ', pv_formD: 'وہ معلومات جمع کریں جو آلات کے پارٹنر کو تکنیکی جائزے کے لیے چاہئیں۔ * والے خانے ضروری ہیں۔',
+      pv_s1: 'کسٹمر اور پروجیکٹ', pv_s2: 'پرزہ اور سطح', pv_s3: 'فنش اور پیداوار', pv_s4: 'سائٹ کی ضروریات (اگر معلوم ہوں)', pv_s5: 'تصاویر اور نوٹس',
+      pv_photos: 'پرزے کی تصاویر یا ڈرائنگ (زیادہ سے زیادہ 3)', pv_submit: 'لیڈ محفوظ کریں', pv_saving: 'محفوظ ہو رہا ہے…',
+      pv_doneT: 'لیڈ محفوظ ہو گئی', pv_doneD: 'تصاویر کے ساتھ ایک کاپی آپ کو ای میل کر دی گئی ہے۔ اسے تکنیکی جائزے کے لیے Celli Tech کو بھیجیں، پھر کسٹمر سے فالو اپ کریں۔',
+      pv_none: 'ابھی کوئی PVD لیڈ نہیں۔', pv_yes: 'ہاں', pv_no: 'نہیں', pv_notAsked: 'ابھی نہیں پوچھا', pv_choose: 'منتخب کریں…',
+      pv_appDeco: 'آرائشی ہارڈویئر', pv_appTools: 'ٹولز اور سانچے', pv_appPanels: 'بڑے اسٹین لیس اسٹیل پینل', pv_appOther: 'دیگر',
+      pv_crSample: 'حقیقی سیمپل موجود ہے', pv_crLab: 'L*a*b* قدریں موجود ہیں', pv_crNone: 'ابھی کوئی حوالہ نہیں',
+      pv_colDate: 'تاریخ', pv_colRef: 'حوالہ', pv_colCompany: 'کمپنی', pv_colApp: 'ایپلیکیشن', pv_colFinish: 'فنش', pv_colEng: 'انجینئر', pv_colStatus: 'حالت',
+      e_photo_too_large: 'ایک تصویر بہت بڑی ہے۔ چھوٹی تصاویر استعمال کریں۔', e_too_many: 'کم وقت میں بہت زیادہ لیڈز۔ کچھ دیر بعد دوبارہ کوشش کریں۔',
+      f_pvCompany: 'کمپنی', f_pvCity: 'شہر', f_pvContact: 'کسٹمر کے رابطہ شخص کا نام', f_pvPhone: 'رابطہ موبائل', f_pvEmail: 'رابطہ ای میل', f_pvProcess: 'موجودہ کوٹنگ کا عمل',
+      f_pvStart: 'شروع کرنے کی ہدف تاریخ', f_pvJoint: 'مشترکہ بات چیت کے لیے تیار؟', f_pvApp: 'ایپلیکیشن', f_pvPart: 'کون سے پرزے؟ (مختصر تفصیل)', f_pvSubstrate: 'سبسٹریٹ / مواد کا گریڈ',
+      f_pvSize: 'سب سے بڑا پرزہ لمبائی × چوڑائی × اونچائی (mm)', f_pvWeight: 'پرزے کا زیادہ سے زیادہ وزن', f_pvSurface: 'موجودہ سطحی فنش یا بیس تہہ', f_pvCritical: 'اہم سطحیں / گہرے خانے',
+      f_pvFinish: 'مطلوبہ رنگ یا کوٹنگ کا مقصد', f_pvColourRef: 'رنگ کا حوالہ', f_pvVolume: 'متوقع ماہانہ مقدار', f_pvTests: 'مطلوبہ قبولیت ٹیسٹ',
+      f_pvFloor: 'دستیاب فرش', f_pvCeiling: 'رسائی اور چھت کی اونچائی', f_pvPower: 'بجلی کی فراہمی', f_pvSite: 'تنصیب یا منظوری کی شرائط', f_pvNotes: 'دیگر نوٹس'
+    },
+    hi: {
+      internalLine: 'INOVEX आंतरिक · गोपनीय (NDA)', pv_new: 'नई PVD लीड', pv_mine: 'मेरी PVD लीड्स', pv_all: 'सभी इंजीनियर', pv_leadsT: 'PVD लीड्स',
+      pv_tile: 'PVD लीड फ़ॉर्म', pv_tileD: 'ग्राहक की पूछताछ दर्ज करें, वह सब जो Celli Tech को तकनीकी समीक्षा के लिए चाहिए।',
+      pv_formT: 'नई PVD लीड', pv_formD: 'वह जानकारी जुटाएँ जो उपकरण साझेदार को तकनीकी समीक्षा के लिए चाहिए। * वाले फ़ील्ड ज़रूरी हैं।',
+      pv_s1: 'ग्राहक और प्रोजेक्ट', pv_s2: 'पुर्ज़ा और सतह', pv_s3: 'फ़िनिश और उत्पादन', pv_s4: 'साइट की ज़रूरतें (यदि ज्ञात हों)', pv_s5: 'फ़ोटो और नोट्स',
+      pv_photos: 'पुर्ज़े की फ़ोटो या ड्रॉइंग (अधिकतम 3)', pv_submit: 'लीड सहेजें', pv_saving: 'सहेजा जा रहा है…',
+      pv_doneT: 'लीड सहेजी गई', pv_doneD: 'फ़ोटो सहित एक कॉपी आपको ईमेल कर दी गई है। इसे तकनीकी समीक्षा के लिए Celli Tech को भेजें, फिर ग्राहक से फ़ॉलो-अप करें।',
+      pv_none: 'अभी कोई PVD लीड नहीं।', pv_yes: 'हाँ', pv_no: 'नहीं', pv_notAsked: 'अभी नहीं पूछा', pv_choose: 'चुनें…',
+      pv_appDeco: 'सजावटी हार्डवेयर', pv_appTools: 'टूल और साँचे', pv_appPanels: 'बड़े स्टेनलेस स्टील पैनल', pv_appOther: 'अन्य',
+      pv_crSample: 'भौतिक सैंपल उपलब्ध', pv_crLab: 'L*a*b* मान उपलब्ध', pv_crNone: 'अभी कोई संदर्भ नहीं',
+      pv_colDate: 'तारीख़', pv_colRef: 'संदर्भ', pv_colCompany: 'कंपनी', pv_colApp: 'एप्लिकेशन', pv_colFinish: 'फ़िनिश', pv_colEng: 'इंजीनियर', pv_colStatus: 'स्थिति',
+      e_photo_too_large: 'एक फ़ोटो बहुत बड़ी है। छोटी फ़ोटो इस्तेमाल करें।', e_too_many: 'कम समय में बहुत अधिक लीड्स। थोड़ी देर बाद फिर कोशिश करें।',
+      f_pvCompany: 'कंपनी', f_pvCity: 'शहर', f_pvContact: 'ग्राहक संपर्क का नाम', f_pvPhone: 'संपर्क मोबाइल', f_pvEmail: 'संपर्क ईमेल', f_pvProcess: 'मौजूदा कोटिंग प्रक्रिया',
+      f_pvStart: 'लक्ष्य शुरुआती तारीख़', f_pvJoint: 'संयुक्त चर्चा के लिए तैयार?', f_pvApp: 'एप्लिकेशन', f_pvPart: 'कौन-से पुर्ज़े? (छोटा विवरण)', f_pvSubstrate: 'सब्सट्रेट / सामग्री ग्रेड',
+      f_pvSize: 'सबसे बड़ा पुर्ज़ा लंबाई × चौड़ाई × ऊँचाई (mm)', f_pvWeight: 'पुर्ज़े का अधिकतम वज़न', f_pvSurface: 'मौजूदा सतह फ़िनिश या बेस परत', f_pvCritical: 'महत्वपूर्ण सतहें / गहरे खाँचे',
+      f_pvFinish: 'लक्ष्य रंग या कोटिंग उद्देश्य', f_pvColourRef: 'रंग संदर्भ', f_pvVolume: 'अपेक्षित मासिक मात्रा', f_pvTests: 'आवश्यक स्वीकृति परीक्षण',
+      f_pvFloor: 'उपलब्ध फ़र्श', f_pvCeiling: 'पहुँच और छत की ऊँचाई', f_pvPower: 'बिजली आपूर्ति', f_pvSite: 'इंस्टॉलेशन या अनुमोदन शर्तें', f_pvNotes: 'अन्य नोट्स'
+    }
+  };
+  ['en', 'ar', 'ur', 'hi'].forEach(l => Object.assign(window.I18N[l], T[l]));
+  window.PV_FIELDS = F;
+})();

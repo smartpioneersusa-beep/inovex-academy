@@ -161,6 +161,8 @@
       if (p[0] === 'admin-group' && S.user.admin && p[1]) return viewGroup(decodeURIComponent(p[1]));
       if (p[0] === 'admin-att' && S.user.admin && p[1]) return viewRegister(decodeURIComponent(p[1]));
       if (p[0] === 'admin-req' && S.user.admin && p[1]) return viewRequest(decodeURIComponent(p[1]));
+      if (p[0] === 'pvd') return viewPvdLead();
+      if (p[0] === 'pvd-leads') return viewPvdLeads(p[1] === 'all');
       if (p[0] === 'c' && p[1]) {
         if (p[2] === 'm') return viewModule(p[1], Number(p[3] || 1));
         if (p[2] === 'slides') return viewSlides(p[1], Number(p[3] || 1));
@@ -304,7 +306,7 @@
       `<span class="pill ${dl <= 3 ? 'bad' : 'gold'}">${dl <= 1 ? t('lastDay') : t('daysLeft', { n: dl })}</span> <span class="pill">${t('expiresOn', { date: fmtDate(S.user.expires) })}</span>`;
     const cards = courses.map(c => {
       const pr = courseProgress(c.id, c);
-      return `<article class="course"><div class="cov"><div class="code">${esc(c.id)}</div><h3>${esc(c.title)}</h3><p>${wag(c.id) ? t('authorised') : t('association')}</p></div>
+      return `<article class="course"><div class="cov"><div class="code">${esc(c.id)}</div><h3>${esc(c.title)}</h3><p>${partnerShort(c.id)}</p></div>
         <div class="body"><div class="stats3"><span><b>${c.modules.length}</b>${t('modules')}</span><span><b>${c.slides}</b>${t('slides')}</span><span><b>${c.questions}</b>${t('questions')}</span></div>
         <div class="meter"><i style="width:${pr.pct}%"></i></div>
         <a class="btn dark" href="#/c/${encodeURIComponent(c.id)}">${t('open')}</a></div></article>`;
@@ -356,14 +358,82 @@
     const pr = courseProgress(id, c);
     const best = S.results.filter(r => r.course === id).sort((a, b) => b.score - a.score)[0];
     view(`<div class="crumbs"><a href="#/home">${t('myCourses')}</a> / ${esc(id)}</div>
-      <h1 style="font-size:32px">${esc(c.title)}</h1><p class="hint">${esc(c.sub || '')} · ${wag(id) ? t('authorised') + ' · ' : ''}${t('association')}</p>
+      <h1 style="font-size:32px">${esc(c.title)}</h1><p class="hint">${esc(c.sub || '')} · ${internal(id) ? t('internalLine') : (wag(id) ? t('authorised') + ' · ' : '') + t('association')}</p>
       <div class="course-top">
         <div class="tile"><div class="ic">▤</div><h3>${t('courseBook')}</h3><p>${c.modules.length} ${t('modules')}</p><a class="btn ghost" href="#/c/${id}/m/1">${t('read')}</a></div>
         <div class="tile"><div class="ic">▶</div><h3>${t('presentation')}</h3><p>${c.slides} ${t('slides')}${pr.pres ? ' · ✓' : ''}</p><a class="btn ghost" href="#/c/${id}/slides">${t('startPresentation')}</a></div>
         <div class="tile"><div class="ic">✓</div><h3>${t('assessment')}</h3><p>${c.questions} ${t('questions')} · ${t('passMark', { p: c.passMark, t: c.questions })}${best ? ` · ${t('best')}: <b class="mono">${best.score}/${best.total}</b>` : ''}</p><a class="btn gold" href="#/c/${id}/quiz">${t('startQuiz')}</a></div>
       </div>
+      ${internal(id) ? pvTile() : ''}
       <h2 class="section-t">${t('courseBook')}</h2>
       <div class="modlist">${c.modules.map(m => `<a class="modrow" href="#/c/${id}/m/${m.n}"><span class="n">${String(m.n).padStart(2, '0')}</span><span class="t">${esc(m.title)}</span>${pr.seen.indexOf('module ' + m.n) >= 0 ? `<span class="done">✓ ${t('opened')}</span>` : ''}</a>`).join('')}</div>`);
+  }
+
+  /* ---------------------------------------------------------------- PV-101: PVD lead form (INOVEX staff, NDA) */
+  function pvTile() {
+    return `<div class="tile pvtile"><div><div class="ic">✚</div><h3>${t('pv_tile')}</h3><p>${t('pv_tileD')}</p></div>
+      <div class="pvbtns"><a class="btn gold" href="#/pvd">${t('pv_new')}</a><a class="btn ghost" href="#/pvd-leads">${t('pv_mine')}</a></div></div>`;
+  }
+  const PV_FORM = [
+    ['pv_s1'], ['pvCompany'], ['pvCity'], ['pvContact'], ['pvPhone', { type: 'tel', ltr: 1 }], ['pvEmail', { type: 'email', opt: 1, ltr: 1 }],
+    ['pvJoint', { type: 'select', options: ['pv_yes', 'pv_no', 'pv_notAsked'] }], ['pvProcess', { opt: 1 }], ['pvStart', { opt: 1 }],
+    ['pv_s2'], ['pvApp', { type: 'select', options: ['pv_appDeco', 'pv_appTools', 'pv_appPanels', 'pv_appOther'] }], ['pvSubstrate'],
+    ['pvPart', { area: 1 }], ['pvSize', { ltr: 1, ph: '1200 × 400 × 300' }], ['pvWeight', { opt: 1 }], ['pvSurface', { opt: 1 }], ['pvCritical', { opt: 1, area: 1 }],
+    ['pv_s3'], ['pvFinish'], ['pvColourRef', { type: 'select', options: ['pv_crSample', 'pv_crLab', 'pv_crNone'] }], ['pvVolume'], ['pvTests', { opt: 1, area: 1 }],
+    ['pv_s4'], ['pvFloor', { opt: 1 }], ['pvCeiling', { opt: 1 }], ['pvPower', { opt: 1 }], ['pvSite', { opt: 1, area: 1 }],
+    ['pv_s5'], ['pvNotes', { opt: 1, area: 1 }]
+  ];
+  function pvFormHtml() {
+    return `<div class="rg-grid">${PV_FORM.map(f => {
+      if (/^pv_s\d$/.test(f[0])) return `<h3 class="rg-sec">${t(f[0])}</h3>`;
+      const k = f[0], o = f[1] || {}, lab = `<span>${t('f_' + k)}${o.opt ? ` <i class="hint">(${t('optional')})</i>` : ' <i class="req">*</i>'}</span>`;
+      if (o.type === 'select') return `<label class="field" data-k="${k}">${lab}<select name="${k}" class="sel" ${o.opt ? '' : 'required'}><option value="">${t('pv_choose')}</option>${o.options.map(x => `<option value="${esc(I18N.en[x])}">${esc(t(x))}</option>`).join('')}</select></label>`;
+      if (o.area) return `<label class="field wide" data-k="${k}">${lab}<textarea name="${k}" rows="2" maxlength="600" ${o.opt ? '' : 'required'}></textarea></label>`;
+      return `<label class="field" data-k="${k}">${lab}<input name="${k}" type="${o.type || 'text'}" maxlength="200" ${o.ltr ? 'dir="ltr"' : ''} ${o.ph ? `placeholder="${esc(o.ph)}"` : ''} ${o.opt ? '' : 'required'}></label>`;
+    }).join('')}<label class="field wide" data-k="photos"><span>${t('pv_photos')}</span><input name="photos" type="file" accept="image/*" multiple></label></div>`;
+  }
+  function shrinkImage(file) {
+    return new Promise((res, rej) => {
+      const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = () => {
+        const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        res(c.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('photo_too_large')); };
+      img.src = url;
+    });
+  }
+  function viewPvdLead() {
+    view(`<div class="crumbs"><a href="#/home">${t('myCourses')}</a> / <a href="#/c/PV-101">PV-101</a> / ${t('pv_new')}</div>
+      <div class="card regcard"><div class="pill gold">🔒 ${t('internalLine')}</div><h1 style="margin:10px 0 4px">${t('pv_formT')}</h1><p class="hint">${t('pv_formD')}</p>
+      <form id="pvf" novalidate>${pvFormHtml()}<div class="msg err hidden" id="pverr"></div><button class="btn gold">${t('pv_submit')}</button></form></div>`);
+    $('#pvf').onsubmit = async e => {
+      e.preventDefault(); const f = e.target, b = f.querySelector('button.gold'), m = $('#pverr');
+      const bad = [...f.querySelectorAll('[required]')].filter(x => !x.value.trim()).map(x => x.name);
+      if (bad.length) { markBad(f, { message: 'missing_fields:' + bad.join(',') }); m.textContent = errText({ message: 'missing_fields:' + bad.join(',') }); m.classList.remove('hidden'); return; }
+      busy(b, true); b.textContent = t('pv_saving'); m.classList.add('hidden');
+      try {
+        const lead = {}; PV_FORM.filter(x => !/^pv_s\d$/.test(x[0])).forEach(x => { lead[x[0]] = (f.elements[x[0]].value || '').trim(); });
+        const files = [...(f.elements.photos.files || [])].slice(0, 3), photos = [];
+        for (const fl of files) photos.push(await shrinkImage(fl));
+        const r = await api('pvdLead', { lead: lead, photos: photos });
+        view(`<div class="card auth" style="max-width:600px;text-align:center"><div class="donecheck">✓</div><h2>${t('pv_doneT')}</h2><p>${t('pv_doneD')}</p>
+          <p>${t('pv_colRef')}: <b class="mono">${esc(r.ref)}</b></p><div class="pvbtns" style="justify-content:center"><a class="btn gold" href="#/pvd">${t('pv_new')}</a><a class="btn ghost" href="#/pvd-leads">${t('pv_mine')}</a></div></div>`);
+      } catch (err) { markBad(f, err); m.textContent = errText(err); m.classList.remove('hidden'); busy(b, false); b.textContent = t('pv_submit'); }
+    };
+  }
+  async function viewPvdLeads(all) {
+    view(`<p>${t('loading')}</p>`);
+    const r = await api('pvdLeads', { all: !!all });
+    const rows = r.leads || [];
+    view(`<div class="crumbs"><a href="#/home">${t('myCourses')}</a> / <a href="#/c/PV-101">PV-101</a> / ${t('pv_leadsT')}</div>
+      <div class="pvhead"><h1>${all ? t('pv_leadsT') : t('pv_mine')}</h1><div class="pvbtns"><a class="btn gold" href="#/pvd">${t('pv_new')}</a>
+      ${S.user.admin ? `<a class="btn ghost" href="#/pvd-leads${all ? '' : '/all'}">${all ? t('pv_mine') : t('pv_all')}</a>` : ''}</div></div>
+      ${rows.length ? `<div class="tablewrap"><table class="table"><tr><th>${t('pv_colDate')}</th><th>${t('pv_colRef')}</th><th>${t('pv_colCompany')}</th><th>${t('pv_colApp')}</th><th>${t('pv_colFinish')}</th>${all ? `<th>${t('pv_colEng')}</th>` : ''}<th>${t('pv_colStatus')}</th></tr>
+      ${rows.map(x => `<tr><td>${fmtDate(x.time)}</td><td class="mono">${esc(x.ref)}</td><td>${esc(x.company)}<br><small class="hint">${esc(x.city || '')}</small></td><td>${esc(x.application)}</td><td>${esc(x.finish)}</td>${all ? `<td>${esc(x.engineer || x.email)}</td>` : ''}<td><span class="pill">${esc(x.status || 'New')}</span></td></tr>`).join('')}</table></div>`
+        : `<div class="card"><p class="hint">${t('pv_none')}</p></div>`}`);
   }
 
   /* ---------------------------------------------------------------- module reader */
@@ -435,8 +505,12 @@
   }
   /* Online courses not authorised by WAGNER: show the Al Qemma association only. */
   const ASSOC_ONLY = ['SS-101'];
-  const wag = id => ASSOC_ONLY.indexOf(id) < 0;
-  const partnerOf = id => wag(id) ? t('partnerLine') : t('association');
+  /* INOVEX-internal courses (NDA): no partner line, staff access only. */
+  const INTERNAL = ['PV-101'];
+  const internal = id => INTERNAL.indexOf(id) >= 0;
+  const wag = id => ASSOC_ONLY.indexOf(id) < 0 && !internal(id);
+  const partnerOf = id => internal(id) ? t('internalLine') : wag(id) ? t('partnerLine') : t('association');
+  const partnerShort = id => internal(id) ? t('internalLine') : wag(id) ? t('authorised') : t('association');
   function slideHtml(s, i, n, id) {
     const foot = `<div class="foot"><span>INOVEX Academy · ${esc(id)}</span><span class="mono">${i + 1} / ${n}</span></div>`;
     const ey = s.eyebrow ? `<div class="ey">${esc(s.eyebrow)}</div>` : '';
@@ -572,7 +646,7 @@
     const type = d.type || 'Completion';
     const head = { Completion: 'CERTIFICATE OF COMPLETION', Attendance: 'CERTIFICATE OF ATTENDANCE', Qualification: 'CERTIFICATE OF QUALIFICATION' }[type] || 'CERTIFICATE OF COMPLETION';
     const verb = { Completion: 'has successfully completed the course', Attendance: 'has attended the training program', Qualification: 'has been qualified in' }[type] || 'has successfully completed the course';
-    const enTitle = d.courseTitleEn || ({ 'PC-101': 'Powder Coating Fundamentals', 'SS-101': 'Professional Sales Skills' }[d.courseId] || d.courseTitle);
+    const enTitle = d.courseTitleEn || ({ 'PC-101': 'Powder Coating Fundamentals', 'SS-101': 'Professional Sales Skills', 'PV-101': 'PVD Coating Technology' }[d.courseId] || d.courseTitle);
     const courseLine = d.courseId && d.courseId !== enTitle ? `${esc(d.courseId)} — ${esc(enTitle)}` : esc(enTitle);
     const qr = d.certificateId ? await qrData('https://academy.inovex-group.com/#/cert/' + d.certificateId) : '';
     const scoreCell = d.score !== undefined && d.score !== '' && d.score !== null
@@ -585,7 +659,7 @@
       <div style="font-size:18px;color:#444">${verb}</div>${local ? `<div dir="${I18N[S.lang]._dir}" style="font-size:16px;color:#777">${esc(t('certCompleted'))}</div>` : ''}
       <div class="cr">${courseLine}</div>${local ? `<div class="crl" dir="${I18N[S.lang]._dir}">${esc(d.courseTitle)}</div>` : ''}
       ${certFacts(d)}
-      <div class="partners">${wag(d.courseId) ? '<span>Authorised by</span><img src="/img/wagner.jpg" alt="WAGNER" class="w">' : ''}<span>In association with</span><img src="/img/alqemma.png" alt="Al Qemma" class="q"><b>Al Qemma Training Institute</b></div>
+      <div class="partners">${internal(d.courseId) ? '<span>INOVEX internal training</span>' : (wag(d.courseId) ? '<span>Authorised by</span><img src="/img/wagner.jpg" alt="WAGNER" class="w">' : '') + '<span>In association with</span><img src="/img/alqemma.png" alt="Al Qemma" class="q"><b>Al Qemma Training Institute</b>'}</div>
       <div class="row">${scoreCell}<div>Date<b>${fmtDate(d.date, 'en')}</b></div>
         <div>Certificate ID<b>${esc(d.certificateId)}</b></div><div class="sig"><img src="/img/stamp.png" alt="" class="stamp">Academy Director<br><span style="font-size:12px;color:#666">INOVEX Group LLC · Riyadh</span></div></div>
       <div style="position:absolute;left:0;right:0;bottom:16px;font-size:11px;color:#888">Verify: academy.inovex-group.com/#/cert/${esc(d.certificateId)}</div>
@@ -707,7 +781,7 @@
   }
   const confirmDel = (text, extra) => dialog(t('del'), extra || [], { text: text || t('confirmDel'), ok: t('del'), danger: true });
   const coName = () => t('company').replace(/\s*\(.*\)/, '');
-  const courseOpts = () => [['*', t('allCourses')], ['PC-101', 'PC-101'], ['SS-101', 'SS-101']];
+  const courseOpts = () => [['*', t('allCourses')], ['PC-101', 'PC-101'], ['SS-101', 'SS-101'], ['PV-101', 'PV-101 · INOVEX staff only'], ['*,PV-101', t('allCourses') + ' + PV-101 (staff)']];
   const dateIn = d => d ? new Date(d).toISOString().slice(0, 10) : '';
   function certData(x) {
     const facts = { traineeNo: x.traineeNo, from: x.from, to: x.to, hoursTheory: x.hoursTheory, hoursPractical: x.hoursPractical };
@@ -1006,7 +1080,7 @@
     return [
       { name: 'name', label: t('groupName'), value: g.name || '', required: true, placeholder: 'Gulf Profiles — Dec 2026' },
       { name: 'company', label: t('company').replace(/\s*\(.*\)/, ''), type: 'select', value: g.company || '', options: (companies || []).map(c => [c, c]).concat(g.company && (companies || []).indexOf(g.company) < 0 ? [[g.company, g.company]] : []) },
-      { name: 'course', label: t('courses'), type: 'select', value: g.course || 'PC-101', options: [['PC-101', 'PC-101 — Powder Coating Fundamentals'], ['SS-101', 'SS-101 — Professional Sales Skills']] },
+      { name: 'course', label: t('courses'), type: 'select', value: g.course || 'PC-101', options: [['PC-101', 'PC-101 — Powder Coating Fundamentals'], ['SS-101', 'SS-101 — Professional Sales Skills'], ['PV-101', 'PV-101 — PVD Coating Technology (internal)']] },
       { name: 'minAttendance', label: t('minAttendance') + ' (%)', type: 'number', min: 0, max: 100, value: g.minAttendance || 80 },
       { name: 'hoursTheory', label: t('theoretical') + ' (h)', type: 'number', min: 0, max: 999, value: g.hoursTheory !== undefined && g.hoursTheory !== '' ? g.hoursTheory : 12 },
       { name: 'hoursPractical', label: t('practical') + ' (h)', type: 'number', min: 0, max: 999, value: g.hoursPractical !== undefined && g.hoursPractical !== '' ? g.hoursPractical : 10 },
