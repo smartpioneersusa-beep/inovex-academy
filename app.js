@@ -184,6 +184,7 @@
   }
   function applyMe(r) {
     S.user = r.user; S.results = r.results || []; S.progress = r.progress || []; S.training = r.training || null; S.certOk = r.certOk !== false; S.attendance = r.attendance || null; S.feedback = r.feedback || {};
+    if (S.cver && r.contentVer && r.contentVer !== S.cver) { S.cache = {}; try { localStorage.removeItem('ia_cc'); } catch (e) {} }   // new course content: drop the old copies
     S.blockReason = r.blockReason || ''; S.cver = r.contentVer || '';
     if (r.catalog) S.catalog = r.catalog;
     renderNav();
