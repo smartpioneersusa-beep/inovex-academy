@@ -8,7 +8,7 @@
     en: {
       pipelineTab: 'Pipeline', auditTab: 'Audit log', trainerNav: 'My courses (trainer)', rolesT: 'People and roles', role: 'Role', r_admin: 'Admin', r_portal: 'Portal manager', r_trainer: 'Trainer', r_none: 'No role',
       rolesD: 'Admins manage everything, including people and settings. Portal managers run requests, courses, trainees and certificates. Trainers see only the courses assigned to them (any email address).',
-      addPerson: 'Add person', onlyAdmins: 'Only admins can change roles.', groupsOf: 'Courses',
+      addPerson: 'Add person', assignCourses: 'Assign courses', assignD: 'Tick the training courses this trainer runs. The trainer sees only these courses.', onlyAdmins: 'Only admins can change roles.', groupsOf: 'Courses',
       st_rfq: 'Request', st_registered: 'Registered', st_quoted: 'Quotation', st_po: 'PO', st_invoiced: 'Invoice', st_paid: 'Paid', st_open: 'Course open', st_completed: 'Completed',
       newReq: 'New request', daysIn: 'days', noCards: 'Nothing here',
       q_title: 'Quotation', q_no: 'Quotation no.', q_items: 'Items', q_desc: 'Description', q_descAr: 'Description (Arabic)', q_qty: 'Qty', q_price: 'Unit price (SAR)', q_lineTotal: 'Total',
@@ -68,7 +68,7 @@
     ar: {
       pipelineTab: 'مسار الطلبات', auditTab: 'سجل التدقيق', trainerNav: 'دوراتي (مدرب)', rolesT: 'الأشخاص والصلاحيات', role: 'الصلاحية', r_admin: 'مسؤول', r_portal: 'مدير البوابة', r_trainer: 'مدرب', r_none: 'بدون صلاحية',
       rolesD: 'المسؤول يدير كل شيء بما في ذلك الأشخاص والإعدادات. مدير البوابة يدير الطلبات والدورات والمتدربين والشهادات. المدرب يرى الدورات المسندة إليه فقط (أي بريد).',
-      addPerson: 'إضافة شخص', onlyAdmins: 'المسؤولون فقط يغيرون الصلاحيات.', groupsOf: 'الدورات',
+      addPerson: 'إضافة شخص', assignCourses: 'تحديد الدورات', assignD: 'اختر الدورات التي يقدّمها هذا المدرب. لن يرى المدرب إلا هذه الدورات.', onlyAdmins: 'المسؤولون فقط يغيرون الصلاحيات.', groupsOf: 'الدورات',
       st_rfq: 'طلب', st_registered: 'مسجلة', st_quoted: 'عرض سعر', st_po: 'أمر شراء', st_invoiced: 'فاتورة', st_paid: 'مدفوع', st_open: 'الدورة مفتوحة', st_completed: 'مكتملة',
       newReq: 'طلب جديد', daysIn: 'يوم', noCards: 'لا شيء هنا',
       q_title: 'عرض سعر', q_no: 'رقم العرض', q_items: 'البنود', q_desc: 'الوصف', q_descAr: 'الوصف بالعربية', q_qty: 'الكمية', q_price: 'سعر الوحدة (ريال)', q_lineTotal: 'الإجمالي',
@@ -288,16 +288,23 @@
   /* ---------------------------------------------------------------- admin: people and roles */
   async function rolesTab(el, reload) {
     el.innerHTML = t('loading');
-    const r = await api('adminAdmins');
-    const can = r.canManage;
+    const [r, gl] = await Promise.all([api('adminAdmins'), api('adminGroups').catch(() => ({ groups: [] }))]);
+    const can = r.canManage, gname = id => { const g = gl.groups.find(x => String(x.id) === String(id)); return g ? g.name : id; };
     const sel = (x, opts) => `<select class="sel" data-role="${esc(x.email)}" ${can && !x.owner && !x.you ? '' : 'disabled'}>${opts.map(o => `<option value="${o}" ${x.role === o ? 'selected' : ''}>${t('r_' + (o || 'none'))}</option>`).join('')}</select>`;
     el.innerHTML = `<p class="hint">${esc(t('rolesD'))}</p>${can ? '' : `<div class="msg">${esc(t('onlyAdmins'))}</div>`}
       <div class="toolbar"><h2 style="margin:0;flex:1">${t('rolesT')}</h2>${can ? `<button class="btn small gold" id="addp">＋ ${t('addPerson')}</button>` : ''}</div>
       <table class="table"><tr><th>${t('email')}</th><th>${t('role')}</th><th>${t('groupsOf')}</th></tr>
       ${r.admins.map(x => `<tr><td class="mono">${esc(x.email)}${x.owner ? ' <span class="pill gold">owner</span>' : ''}${x.you ? ' <span class="pill">you</span>' : ''}</td><td>${sel(x, ['admin', 'portal', 'trainer', ''])}</td><td class="hint">—</td></tr>`).join('')}
-      ${r.trainers.map(x => `<tr><td class="mono">${esc(x.email)}</td><td>${sel(x, ['trainer', ''].concat(/@inovex-group\.com$/.test(x.email) ? ['portal', 'admin'] : []))}</td><td class="mono hint">${esc(x.groups.join(', ') || '—')}</td></tr>`).join('')}</table>`;
+      ${r.trainers.map(x => `<tr><td class="mono">${esc(x.email)}</td><td>${sel(x, ['trainer', ''].concat(/@inovex-group\.com$/.test(x.email) ? ['portal', 'admin'] : []))}</td><td>${x.groups.length ? x.groups.map(id => `<div class="hint">${esc(gname(id))}</div>`).join('') : '<span class="hint">—</span>'}<button class="btn small ghost" data-tg="${esc(x.email)}">${t('assignCourses')}</button></td></tr>`).join('')}</table>`;
     $$('[data-role]', el).forEach(s => s.onchange = async () => {
       try { await api('adminSetRole', { email: s.dataset.role, role: s.value }); reload(t('saved')); } catch (e) { toast(C().errText(e)); }
+    });
+    $$('[data-tg]', el).forEach(b => b.onclick = async () => {
+      const x = r.trainers.find(y => y.email === b.dataset.tg);
+      if (!gl.groups.length) return toast(t('noCards'));
+      const v = await C().dialog(t('assignCourses') + ' — ' + x.email, gl.groups.map(g => ({ name: 'g_' + g.id, type: 'checkbox', label: `${g.name} · ${g.company} · ${g.course}`, value: x.groups.indexOf(String(g.id)) >= 0 })),
+        { text: t('assignD'), submit: v => api('adminSetTrainerGroups', { email: x.email, groups: Object.keys(v).filter(k => v[k]).map(k => k.slice(2)) }) });
+      if (v) reload(t('saved'));
     });
     const add = $('#addp', el);
     if (add) add.onclick = async () => {
