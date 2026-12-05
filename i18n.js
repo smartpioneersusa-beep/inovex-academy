@@ -532,3 +532,18 @@ window.I18N = {
   ['en', 'ar', 'ur', 'hi'].forEach(l => Object.assign(window.I18N[l], T[l]));
   window.PV_FIELDS = F;
 })();
+/* practical sign-off + printable practical sheets */
+(function (add) { Object.keys(add).forEach(l => Object.assign(window.I18N[l], add[l])); })({
+  en: { so_col: "Practical sign-off", so_do: "Sign off", so_done: "Signed off", so_undo: "Undo", so_confirm: "Confirm the trainee completed every practical skill on the sign-off sheet. The certificate opens once the attendance rule and the assessment are also met.",
+    so_pending: "Pending practical sign-off", so_pendingD: "Your certificate opens after the trainer signs off your practical skills.", e_signoff_needed: "Your certificate opens after the trainer signs off your practical skills.",
+    ps_btn: "Practical sheets (PDF)", ps_date: "Date", ps_shift: "Shift", ps_line: "Line", ps_tech: "Technician", ps_sign: "Checked by (signature)", ps_trainee: "Trainee", e_no_sheets: "This course has no practical sheets." },
+  ar: { so_col: "الاعتماد العملي", so_do: "اعتماد", so_done: "معتمد", so_undo: "تراجع", so_confirm: "أكّد أن المتدرب أنجز كل المهارات العملية في ورقة الاعتماد. تُفتح الشهادة عند استيفاء شرط الحضور واجتياز التقييم أيضاً.",
+    so_pending: "بانتظار الاعتماد العملي", so_pendingD: "تُفتح شهادتك بعد أن يعتمد المدرب مهاراتك العملية.", e_signoff_needed: "تُفتح شهادتك بعد أن يعتمد المدرب مهاراتك العملية.",
+    ps_btn: "الأوراق العملية (PDF)", ps_date: "التاريخ", ps_shift: "الوردية", ps_line: "الخط", ps_tech: "الفني", ps_sign: "فحصه (التوقيع)", ps_trainee: "المتدرب", e_no_sheets: "لا توجد أوراق عملية لهذه الدورة." },
+  ur: { so_col: "عملی سائن آف", so_do: "سائن آف کریں", so_done: "سائن آف ہو گیا", so_undo: "واپس لیں", so_confirm: "تصدیق کریں کہ ٹرینی نے سائن آف شیٹ کی تمام عملی مہارتیں مکمل کر لی ہیں۔ حاضری کی شرط اور جائزہ پورا ہونے پر سرٹیفکیٹ کھلتا ہے۔",
+    so_pending: "عملی سائن آف زیرِ التوا", so_pendingD: "ٹرینر کے آپ کی عملی مہارتوں پر سائن آف کرنے کے بعد سرٹیفکیٹ کھلے گا۔", e_signoff_needed: "ٹرینر کے آپ کی عملی مہارتوں پر سائن آف کرنے کے بعد سرٹیفکیٹ کھلے گا۔",
+    ps_btn: "عملی شیٹس (PDF)", ps_date: "تاریخ", ps_shift: "شفٹ", ps_line: "لائن", ps_tech: "ٹیکنیشن", ps_sign: "جانچنے والا (دستخط)", ps_trainee: "ٹرینی", e_no_sheets: "اس کورس کی عملی شیٹس نہیں ہیں۔" },
+  hi: { so_col: "व्यावहारिक साइन-ऑफ़", so_do: "साइन-ऑफ़ करें", so_done: "साइन-ऑफ़ हो गया", so_undo: "वापस लें", so_confirm: "पुष्टि करें कि प्रशिक्षु ने साइन-ऑफ़ शीट के सभी व्यावहारिक कौशल पूरे कर लिए हैं। उपस्थिति नियम और मूल्यांकन पूरा होने पर प्रमाणपत्र खुलता है।",
+    so_pending: "व्यावहारिक साइन-ऑफ़ लंबित", so_pendingD: "ट्रेनर द्वारा आपके व्यावहारिक कौशल पर साइन-ऑफ़ के बाद प्रमाणपत्र खुलेगा।", e_signoff_needed: "ट्रेनर द्वारा आपके व्यावहारिक कौशल पर साइन-ऑफ़ के बाद प्रमाणपत्र खुलेगा।",
+    ps_btn: "व्यावहारिक शीट (PDF)", ps_date: "तारीख़", ps_shift: "शिफ़्ट", ps_line: "लाइन", ps_tech: "तकनीशियन", ps_sign: "जाँचकर्ता (हस्ताक्षर)", ps_trainee: "प्रशिक्षु", e_no_sheets: "इस कोर्स की व्यावहारिक शीट नहीं हैं।" }
+});

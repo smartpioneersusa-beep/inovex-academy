@@ -398,7 +398,12 @@
       <div class="meta">${ref ? 'Ref ' + ESC(ref) + ' · ' : ''}${when.toISOString().slice(0, 16).replace('T', ' ')} · academy.inovex-group.com</div>
       <table>${rows}</table><div class="foot">INOVEX GROUP | TRAINING TODAY … DRIVING TOMORROW</div></div>`;
   }
+  const pdfLib = {};
+  function lib(src) {
+    return pdfLib[src] || (pdfLib[src] = new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = () => { delete pdfLib[src]; rej(new Error('network')); }; document.head.appendChild(el); }));
+  }
   async function makePdf(html) {
+    await Promise.all([lib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'), lib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]);
     const off = document.getElementById('offscreen');
     off.innerHTML = `<div class="rqpdf-wrap">${html}</div>`;
     try {
