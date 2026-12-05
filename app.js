@@ -828,7 +828,7 @@
             return `<tr><td class="mono">${esc(x.traineeNo || '—')}${x.groupName ? `<div class="hint">${esc(x.groupName)}</div>` : ''}${x.attendance && x.attendance.pct !== null ? `<div>${attCell(x.attendance)}</div>` : ''}</td><td>${esc(x.name)}</td><td class="mono">${esc(x.email)}</td><td>${esc(x.company)}</td><td>${fmtDate(x.created)}</td>
             <td>${x.expires ? fmtDate(x.expires) + ` <span class="hint">(${daysLeft(x.expires)})</span>` : '—'}</td>
             <td><span class="pill ${s === 'active' ? 'ok' : s === 'pending' ? '' : 'bad'}">${t(s)}</span></td>
-            <td class="mono">${x.modulesOpened}/8 ${x.presentation ? '▶' : ''}</td><td class="mono">${x.best ? x.best.score + ' (' + x.best.percent + '%)' + (x.best.passed ? ' ✓' : '') : '—'} <span class="hint">×${x.attempts}</span></td>
+            <td class="mono">${x.modulesOpened}/7 ${x.presentation ? '▶' : ''}</td><td class="mono">${x.best ? x.best.score + ' (' + x.best.percent + '%)' + (x.best.passed ? ' ✓' : '') : '—'} <span class="hint">×${x.attempts}</span></td>
             <td class="acts"><button class="btn small gold" data-ext="${i}">${s === 'awaiting' || s === 'expired' ? t('grant') : t('extend')}</button>
             <button ${ED} data-st="${i}">${x.status === 'disabled' ? t('enable') : t('disable')}</button> <button ${ED} data-ed="${i}">${t('edit')}</button> <button ${DL} data-del="${i}">${t('del')}</button></td></tr>`;
           }).join('') + `</table>`;
@@ -1189,7 +1189,7 @@
   async function viewManager(company) {
     view(`<p>${t('loading')}</p>`);
     const d = await api('managerDashboard', company ? { company: company } : {});
-    const tr = d.trainees, certs = d.certificates.filter(c => !c.blocked && !c.needFeedback), codes = d.codes, M = d.modulesTotal || 8, now = Date.now();
+    const tr = d.trainees, certs = d.certificates.filter(c => !c.blocked && !c.needFeedback), codes = d.codes, M = d.modulesTotal || 7, now = Date.now();
     const seats = d.seats ? d.seats.total : codes.reduce((a, k) => a + k.seats, 0), used = d.seats ? d.seats.used : codes.reduce((a, k) => a + k.used, 0), free = d.seats ? d.seats.free : seats - used;
     const coArg = S.user.admin || d.companies.length > 1 ? { company: d.company.company } : {};
     const pct = x => Math.round(((x.modulesOpened + (x.presentation ? 1 : 0) + (x.best && x.best.passed ? 1 : 0)) / (M + 2)) * 100);
