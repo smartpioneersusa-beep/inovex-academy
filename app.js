@@ -83,6 +83,7 @@
     nav.innerHTML = req + (S.user && S.user.manager && !S.user.access && !S.user.admin ? '' : `<a class="navbtn" href="#/home">${t('myCourses')}</a>`) +
       (S.user && S.user.manager ? `<a class="navbtn" href="#/manager">${t('dashboard')}</a>` : '') +
       (S.user && S.user.admin ? `<a class="navbtn" href="#/admin">${t('admin')}</a>` : '') +
+      (S.user && S.user.trainer ? `<a class="navbtn" href="#/trainer">${t('trainerNav')}</a>` : '') +
       `<button class="navbtn" id="so">${t('signOut')}</button>`;
     $('#so').onclick = () => { signOut(true); };
   }
@@ -138,6 +139,7 @@
     setProtected(false);
     try {
       if (p[0] === 'cert') return viewCertCheck(p[1] || '');
+      if (p[0] === 'mgmt') return IA_OPS.mgmtForm(p[1], p[2]);
       const H = { lang: () => S.lang, signedIn: () => !!S.token, view: view, api: api, t: t };
       if (!p.length) return IA_PUBLIC.landing(H);
       if (p[0] === 'request') return IA_PUBLIC.request(H);
@@ -165,9 +167,11 @@
       if ((p[0] === 'access' && !S.user.access) || (!S.user.access && !S.user.admin)) return viewAccess();
       if (p[0] === 'access') return viewHome();
       if (p[0] === 'admin' && S.user.admin) return viewAdmin(p[1] || '');
-      if (p[0] === 'admin-group' && S.user.admin && p[1]) return viewGroup(decodeURIComponent(p[1]));
-      if (p[0] === 'admin-att' && S.user.admin && p[1]) return viewRegister(decodeURIComponent(p[1]));
-      if (p[0] === 'admin-req' && S.user.admin && p[1]) return viewRequest(decodeURIComponent(p[1]));
+      if (p[0] === 'admin-group' && (S.user.admin || S.user.trainer) && p[1]) return viewGroup(decodeURIComponent(p[1]));
+      if (p[0] === 'admin-att' && (S.user.admin || S.user.trainer) && p[1]) return viewRegister(decodeURIComponent(p[1]));
+      if (p[0] === 'admin-req' && S.user.admin && p[1]) return p[1] === 'new' ? viewRequest('new') : IA_OPS.request(decodeURIComponent(p[1]));
+      if (p[0] === 'admin-req-classic' && S.user.admin && p[1]) return viewRequest(decodeURIComponent(p[1]));
+      if (p[0] === 'trainer' && S.user.trainer) return IA_OPS.trainerHome();
       if (p[0] === 'pvd') return viewPvdLead();
       if (p[0] === 'pvd-leads') return viewPvdLeads(p[1] === 'all');
       if (p[0] === 'c' && p[1]) {
@@ -185,7 +189,7 @@
   function applyMe(r) {
     S.user = r.user; S.results = r.results || []; S.progress = r.progress || []; S.training = r.training || null; S.certOk = r.certOk !== false; S.attendance = r.attendance || null; S.feedback = r.feedback || {};
     if (S.cver && r.contentVer && r.contentVer !== S.cver) { S.cache = {}; try { localStorage.removeItem('ia_cc'); } catch (e) {} }   // new course content: drop the old copies
-    S.blockReason = r.blockReason || ''; S.cver = r.contentVer || '';
+    S.blockReason = r.blockReason || ''; S.cver = r.contentVer || ''; S.flow = r.flow || null;
     if (r.catalog) S.catalog = r.catalog;
     renderNav();
   }
@@ -387,7 +391,7 @@
     const best = S.results.filter(r => r.course === id).sort((a, b) => b.score - a.score)[0];
     view(`<div class="crumbs"><a href="#/home">${t('myCourses')}</a> / ${esc(id)}</div>
       <h1 style="font-size:32px">${esc(c.title)}</h1><p class="hint">${esc(c.sub || '')} · ${internal(id) ? t('internalLine') : (wag(id) ? t('authorised') + ' · ' : '') + t('association')}</p>
-      <div class="course-top">
+      ${IA_OPS.courseBanner(id)}<div class="course-top">
         <div class="tile"><div class="ic">▤</div><h3>${t('courseBook')}</h3><p>${c.modules.length} ${t('modules')}</p><a class="btn ghost" href="#/c/${id}/m/1">${t('read')}</a></div>
         <div class="tile"><div class="ic">▶</div><h3>${t('presentation')}</h3><p>${c.slides} ${t('slides')}${pr.pres ? ' · ✓' : ''}</p><a class="btn ghost" href="#/c/${id}/slides">${t('startPresentation')}</a></div>
         <div class="tile"><div class="ic">✓</div><h3>${t('assessment')}</h3><p>${c.questions} ${t('questions')} · ${t('passMark', { p: c.passMark, t: c.questions })}${best ? ` · ${t('best')}: <b class="mono">${best.score}/${best.total}</b>` : ''}</p><a class="btn gold" href="#/c/${id}/quiz">${t('startQuiz')}</a></div>
@@ -565,7 +569,12 @@
     view(`<p>${t('loading')}</p>`);
     const courses = await loadCatalog();
     const c = courses.filter(x => x.id === id)[0];
-    const data = await api('quiz', { course: id });
+    let data;
+    try { data = await api('quiz', { course: id }); }
+    catch (e) {
+      if (String(e.message).indexOf('feedback_needed') === 0) { if (await IA_OPS.feedbackForm(id)) return viewQuiz(id); return go('/c/' + id); }
+      return view(`<div class="card auth"><div class="msg err">${errText(e)}</div><a class="btn ghost" href="#/c/${esc(id)}">${t('back')}</a></div>`);
+    }
     const qs = data.questions;
     const akey = 'ans_' + id + '_' + S.user.email;
     let ans; try { ans = JSON.parse(sessionStorage.getItem(akey) || 'null'); } catch (e) { ans = null; }
@@ -776,7 +785,8 @@
       try {
         const r = await api('verifyCert', { id: $('#cf').id.value });
         out.innerHTML = r.revoked ? `<div class="msg err"><b>✗ ${t('certRevoked')}</b></div>` :
-          `<div class="msg ok"><b>✓ ${t('certValid')}</b><br>${esc(r.name)}${r.company ? ' · ' + esc(r.company) : ''} · <span class="mono">${esc(r.course)}</span> · ${fmtDate(r.date)}${r.percent !== '' && r.percent != null ? ` · <span class="mono">${esc(r.percent)}${String(r.percent).indexOf('%') < 0 && !isNaN(r.percent) ? '%' : ''}</span>` : ''}<br><span class="hint">${t('certificate')}: ${esc(r.type || 'Completion')}</span></div>`;
+          `<div class="msg ok" id="cvok"><b>✓ ${t('certValid')}</b><br>${esc(r.name)}${r.company ? ' · ' + esc(r.company) : ''} · <span class="mono">${esc(r.course)}</span> · ${fmtDate(r.date)}${r.percent !== '' && r.percent != null ? ` · <span class="mono">${esc(r.percent)}${String(r.percent).indexOf('%') < 0 && !isNaN(r.percent) ? '%' : ''}</span>` : ''}<br><span class="hint">${t('certificate')}: ${esc(r.type || 'Completion')}</span></div>`;
+        if (r.valid) IA_OPS.certPdfButton(r, String($('#cf').id.value).trim().toUpperCase(), out);
       } catch (e) { out.innerHTML = `<div class="msg err">${e.message === 'not_found' ? t('certInvalid') : errText(e)}</div>`; }
     };
     $('#cf').onsubmit = e => { e.preventDefault(); run(); };
@@ -848,7 +858,7 @@
       <div class="kpi"><b>${users.filter(x => state(x) === 'active').length}</b><span>${t('active')}</span></div>
       <div class="kpi"><b>${passedSet.size}</b><span>${t('passed')}</span></div>
       <div class="kpi"><b>${results.length}</b><span>${t('attempts')}</span></div></div>`;
-    const TABS = [['trainees', t('trainees')], ['results', t('results')], ['requests', t('requests') + (newReq ? ` (${newReq})` : '')], ['companies', t('companiesTab')], ['training', t('trainingTab')], ['certs', t('certificates')], ['codes', t('codesTab')], ['feedback', t('feedbackTab')], ['settings', t('settingsTab')], ['admins', t('admins')]];
+    const TABS = [['pipeline', t('pipelineTab') + (newReq ? ` (${newReq})` : '')], ['trainees', t('trainees')], ['results', t('results')], ['requests', t('requests') + (newReq ? ` (${newReq})` : '')], ['companies', t('companiesTab')], ['training', t('trainingTab')], ['certs', t('certificates')], ['codes', t('codesTab')], ['feedback', t('feedbackTab')], ['settings', t('settingsTab')], ['admins', t('admins')], ['audit', t('auditTab')]];
     view(`${msgBox()}<h1>${t('admin')}</h1>${kpi}<div class="tabs">${TABS.map(x => `<button data-tab="${x[0]}" class="${tab === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
       <div class="toolbar"><input id="q" placeholder="${t('search')}"><button class="btn small dark" id="csv">${t('exportCsv')}</button></div><div class="tablewrap" id="tb"></div>`);
     app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => viewAdmin(b.getAttribute('data-tab')));
@@ -857,6 +867,9 @@
     const ED = `class="btn small ghost"`, DL = `class="btn small danger"`;
     const on = (sel, fn) => $('#tb').querySelectorAll(sel).forEach(b => b.onclick = () => fn(b));
     const draw = () => {
+      if (tab === 'pipeline') return IA_OPS.board($('#tb'), apps.filter(x => { const q = ($('#q').value || '').toLowerCase(); return !q || (x.company + ' ' + x.ref + ' ' + x.contact).toLowerCase().indexOf(q) >= 0; }));
+      if (tab === 'audit') return IA_OPS.auditTab($('#tb')).catch(e => alertless(errText(e)));
+      if (tab === 'admins') return IA_OPS.rolesTab($('#tb'), reload).catch(e => alertless(errText(e)));
       const q = ($('#q').value || '').toLowerCase();
       const has = s => !q || String(s).toLowerCase().indexOf(q) >= 0;
       if (tab === 'trainees') {
@@ -1108,6 +1121,8 @@
       downloadCsv(rows, `INOVEX_Academy_${tab}_${new Date().toISOString().slice(0, 10)}.csv`);
     };
     draw();
+    if (tab === 'settings') IA_OPS.settingsExtra($('#tb'), reload).catch(e => alertless(errText(e)));
+    if (tab === 'feedback') IA_OPS.feedbackExtra($('#tb')).catch(e => alertless(errText(e)));
   }
   function downloadCsv(rows, name) {
     const csv = '﻿' + rows.map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
@@ -1143,7 +1158,7 @@
     const reload = msg => { if (msg) S.flash = { ok: msg }; viewGroup(id); };
     view(`${msgBox()}<div class="crumbs"><a href="#/admin/training">${t('trainingTab')}</a> / ${esc(g.id)}</div>
       <div class="toolbar"><div style="flex:1"><h1 style="margin:0">${esc(g.name)}</h1><p class="hint" style="margin:4px 0 0">${esc(g.company)} · ${esc(g.course)} · ${t('theoretical')} ${ht} h · ${t('practical')} ${hp} h · ${t('minAttendance')} ${g.minAttendance}%</p></div>
-        <button class="btn small ghost" id="ged">${t('edit')}</button> <button class="btn small danger" id="gdel">${t('del')}</button></div>
+        <button class="btn small ghost" id="ged">${t('edit')}</button> <button class="btn small danger" id="gdel">${t('del')}</button></div><div id="opsg"></div>
       <div class="toolbar" style="margin-top:18px"><h2 style="margin:0;flex:1">${t('schedule')}</h2><button class="btn small gold" id="sadd">＋ ${t('addSession')}</button></div>
       <div class="tablewrap">${ss.length ? `<table class="table"><tr><th>${t('certDate')}</th><th>${t('time')}</th><th>${t('sessionType')}</th><th>${t('topic')}</th><th>${t('location')} / ${t('trainer')}</th><th>${t('attendance')}</th><th></th></tr>` +
         ss.map((x, i) => `<tr><td>${fmtDate(x.date)}</td><td class="mono" dir="ltr">${esc(x.start)}–${esc(x.end)}</td><td><span class="pill ${x.type === 'practical' ? 'gold' : ''}">${t(x.type === 'practical' ? 'practical' : 'theoretical')}</span></td>
@@ -1159,6 +1174,7 @@
           <td class="acts">${a.override ? `<button class="btn small ghost" data-ovoff="${i}">${t('removeOverride')}</button>` : (a.pct !== null && a.pct !== undefined && !a.ok ? `<button class="btn small gold" data-ovon="${i}">${t('override')}</button>` : '')}
             <button class="btn small ghost" data-dates="${i}">${t('dates')}</button> <button class="btn small danger" data-mrm="${i}">${t('remove')}</button></td></tr>`; }).join('') + `</table>` : `<p class="hint">${t('noMembers')}</p>`}</div>`);
     const act = async (b, action, data, msg) => { busy(b, true); try { await api(action, data); reload(msg); } catch (e) { alertless(errText(e)); busy(b, false); } };
+    if (!S.user.admin) { $('#ged').onclick = $('#gdel').onclick = null; }
     $('#ged').onclick = async () => { const v = await dialog(t('edit') + ' — ' + g.name, groupForm(g, gl.companies), { submit: v => api('adminSaveGroup', Object.assign({ id: g.id }, v)) }); if (v) reload(t('saved')); };
     $('#gdel').onclick = async () => { if (await confirmDel(`${t('confirmDel')} ${g.name} — ${t('groupDelD')}`)) { await api('adminDeleteGroup', { id: g.id }); S.flash = { ok: t('saved') }; go('/admin/training'); } };
     const saveSessions = async v => {
@@ -1202,6 +1218,7 @@
     $('#gcsv').onclick = () => downloadCsv([['traineeNo', 'name', 'email', 'attendancePercent', 'present', 'late', 'absent', 'sessionsTaken', 'eligible', 'override']]
       .concat(ms.map(x => { const a = x.attendance || {}; return [x.traineeNo, x.name, x.email, a.pct, a.present, a.late, a.absent, a.taken, a.ok, a.override]; })),
       `INOVEX_Academy_${g.id}_attendance.csv`);
+    IA_OPS.groupPanel(d, reload, $('#opsg'));
   }
   async function viewRegister(sid) {
     view(`<p>${t('loading')}</p>`);
@@ -1344,6 +1361,7 @@
   }
   const FB = ['content', 'trainer', 'practical', 'organisation', 'overall'];
   async function feedbackDialog(course) {
+    if (window.IA_OPS) return IA_OPS.feedbackForm(course);
     const v = await dialog(t('fb_title') + ' — ' + course,
       FB.map(k => ({ name: k, type: 'rating', label: t('fb_' + k), na: k === 'trainer' || k === 'practical' })).concat([{ name: 'comment', type: 'textarea', label: t('fb_comment'), max: 1500 }]),
       { text: t('fb_intro'), ok: t('fb_send'), submit: async v => {
@@ -1620,6 +1638,7 @@
   }
 
   /* ---------------------------------------------------------------- start */
+  window.IA_CORE = { S, api, t, esc, view, msgBox, busy, dialog, fmtDate, errText, go, loadScript, pdfLibs, snap, fileB64, excelRows, excelTemplate, alertless, downloadCsv, certificatePdf, route };
   applyLang();
   route();
 })();

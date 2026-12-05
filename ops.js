@@ -1,0 +1,624 @@
+/* INOVEX Academy — course workflow v2 (Dec 2026): pipeline board, quotation, Daftara invoice + receipt, open course,
+   trainee import, feedback form before the assessment, management feedback form, trainers, roles, audit log.
+   Loaded before app.js; uses window.IA_CORE (set by app.js) at call time. */
+(function () {
+  'use strict';
+  /* ---------------------------------------------------------------- text */
+  const TX = {
+    en: {
+      pipelineTab: 'Pipeline', auditTab: 'Audit log', trainerNav: 'My courses (trainer)', rolesT: 'People and roles', role: 'Role', r_admin: 'Admin', r_portal: 'Portal manager', r_trainer: 'Trainer', r_none: 'No role',
+      rolesD: 'Admins manage everything, including people and settings. Portal managers run requests, courses, trainees and certificates. Trainers see only the courses assigned to them (any email address).',
+      addPerson: 'Add person', onlyAdmins: 'Only admins can change roles.', groupsOf: 'Courses',
+      st_rfq: 'Request', st_registered: 'Registered', st_quoted: 'Quotation', st_po: 'PO', st_invoiced: 'Invoice', st_paid: 'Paid', st_open: 'Course open', st_completed: 'Completed',
+      newReq: 'New request', daysIn: 'days', noCards: 'Nothing here',
+      q_title: 'Quotation', q_no: 'Quotation no.', q_items: 'Items', q_desc: 'Description', q_descAr: 'Description (Arabic)', q_qty: 'Qty', q_price: 'Unit price (SAR)', q_lineTotal: 'Total',
+      q_addLine: 'Add line', q_discount: 'Discount (SAR)', q_vat: 'VAT %', q_valid: 'Valid (days)', q_attn: 'Attention', q_notes: 'Notes / terms', q_notesAr: 'Notes / terms (Arabic)',
+      q_sub: 'Subtotal', q_net: 'Net', q_total: 'Total (SAR)', q_preview: 'Preview PDF', q_save: 'Save quotation', q_send: 'Save and email to the customer', q_sentTo: 'Emailed to', q_validUntil: 'Valid until',
+      q_to: 'To', q_from: 'From', q_bank: 'Bank', q_def: 'Powder coating training — PC-101 (per trainee)',
+      po_t: 'Purchase order (from the customer)', inv_t: 'Invoice — issued in Daftara', rc_t: 'Payment receipt — issued in Daftara', rc_no: 'Receipt no.', rc_date: 'Receipt date', rc_amount: 'Amount (SAR)',
+      inv_no: 'Daftara invoice no.', file: 'File (PDF)', viewFile: 'View file', open_t: 'Open the course', open_D: 'Entering the receipt number unlocks this step. Opening creates the course, the access codes and emails them to the company manager.',
+      startDate: 'First training day', lastDay: 'Last training day', codeMode: 'Access codes', cm_shared: 'One code for all seats (sent to the manager)', cm_perSeat: 'One code per seat',
+      audience: 'Course material visible to', au_all: 'Everyone (trainees and management)', au_trainees: 'Trainees only', au_management: 'Management only',
+      trainersF: 'Trainer emails (comma separated)', trainerName: 'Trainer name (on the schedule)', dayStart: 'Daily start (optional)', dayEnd: 'Daily end (optional)', notifyMgr: 'Email the codes to the company manager',
+      openBtn: 'Open the course', opened: 'Course opened', windows: 'Assessment {a} → {b} · online access until {c} · management form {d}',
+      regT: 'Company registration', regEdit: 'Register / edit company', reqT: 'Request', editData: 'Edit data', reasonF: 'Reason for the change', classic: 'Classic view',
+      flowT: 'Course plan', assessWin: 'Assessment window', accessUntil: 'Online access until', mgmtDay: 'Management form', codesT: 'Access codes', copied: 'Copied',
+      sentFlags: 'Emails sent', fl_open: 'Assessment open', fl_remind: 'Reminder', fl_results: 'Results', fl_mgmt: 'Management form',
+      editPlan: 'Edit dates / audience / trainers', sendResults: 'Send results to the manager', sendDetailed: 'Send detailed results', sendTo: 'Send to (empty = company manager)',
+      sendMgmt: 'Send management form', mgmtLink: 'Copy form link', importT: 'Import trainees', importD: 'Excel, CSV, Word or PDF with names and emails. You can check the list before adding.',
+      addOne: 'Add trainees by email', addOneD: 'One per line: name, email', template: 'Excel template', importFound: '{n} trainees found — add them?', importNone: 'No email addresses found in this file.',
+      forceCert: 'Issue certificate (override)', forceCertD: 'Issues a certificate whatever the results, emails it to the trainee and the manager, and records your reason in the audit log.', certType: 'Certificate type',
+      certSent: 'Certificate emailed', companyInfo: 'Company details', mgmtFb: 'Management feedback', noMgmt: 'Not received yet',
+      fbItems: 'Average per question', fbTrainers: 'Trainers', fbRec: 'Would recommend', fbAnswers: 'Answers',
+      opsSettings: 'Course workflow', pmEmail: 'Portal manager email (receives all replies)', mailFrom: 'Send from (no-reply address, e.g. academy@inovex-group.com)',
+      mailFromD: 'Leave empty to send from info@ with the portal manager as reply-to. The address must be a "Send mail as" alias of info@ and the loader v2 must be installed.',
+      sellerT: 'Quotation header', s_name: 'Company name', s_nameAr: 'Company name (Arabic)', s_address: 'Address', s_addressAr: 'Address (Arabic)', s_phone: 'Phone', s_email: 'Email', s_web: 'Website', s_vatNo: 'VAT no.', s_crNo: 'CR no.', s_bank: 'Bank', s_iban: 'IBAN', s_terms: 'Default terms', s_termsAr: 'Default terms (Arabic)',
+      pricesT: 'Default price per trainee (SAR)', runDaily: 'Run daily emails now', lastRun: 'Last daily run', dailyDone: 'Daily run: {x}',
+      au_time: 'Time', au_by: 'By', au_action: 'Action', au_target: 'Item', au_detail: 'Details', au_reason: 'Reason',
+      e_no_receipt: 'Enter the payment receipt number first.', e_no_invoice: 'Enter the Daftara invoice first.', e_already_open: 'This course is already open.', e_no_manager: 'No company manager email on file.',
+      e_nothing_changed: 'Nothing was changed.', e_forbidden: 'You do not have permission for this.', e_admin_domain: 'Admins and portal managers need an @inovex-group.com address.', e_cant_remove: 'This person cannot be removed.',
+      f_items: 'items', f_receiptNo: 'receipt no.', f_receiptDate: 'receipt date', f_startDate: 'first day', f_lastDay: 'last day', f_reason: 'reason', f_rec: 'recommendation', f_fullName: 'name',
+      trainerHomeT: 'My training courses', trainerHomeD: 'Courses assigned to you: schedule, attendance, practical sign-off, results and feedback.', material: 'Course material',
+      flow_soon: 'Your assessment opens on {d} (the last training day).', flow_open: 'Your assessment is open until {d}. Fill in the feedback form first — you have one attempt.', flow_done: 'You have taken the assessment.', flow_closed: 'The assessment closed on {d}.', flow_access: 'Online access until {d}.',
+      e_assess_not_open: 'The assessment opens on {n}.', e_assess_closed: 'The assessment closed on {n}.', e_no_retake: 'You have already taken this assessment — only one attempt is allowed.', e_assess_trainees_only: 'The assessment is for registered trainees only.', e_materials_mgmt_only: 'The course material of this course is shared with management only.',
+      fb2_title: 'Course and trainer feedback', fb2_intro: 'Please rate each statement before you start the assessment. Your answers help us improve the training.', fb2_scale: '1 = very poor · 2 = poor · 3 = average · 4 = good · 5 = excellent',
+      fb2_course: 'Course content', fb2_trainer: 'The trainer', fb2_send: 'Send and start the assessment', fb2_missing: 'Please answer every rated statement.', fb2_optional: 'optional',
+      sc1: 'Very poor', sc2: 'Poor', sc3: 'Average', sc4: 'Good', sc5: 'Excellent',
+      s1: 'Content clarity and structure', s2: 'Quality and currency of the material', s3: 'Relevance and added value', s4: 'Subject knowledge', s5: 'Delivery', s6: 'Interaction and session management', s7: 'Training aids and activities',
+      c1: 'The course objectives were clear and defined from the start.', c2: 'Topics followed a logical, step-by-step order that was easy to follow.', c3: 'The balance between theory and practical application was right.', c4: 'The content covered all the course topics fully.',
+      c5: 'The information and concepts are up to date.', c6: 'Examples, applications and practical activities were clear and accurate.', c7: 'The training material (presentation, notes, references) was well organised.', c8: 'The content had no unnecessary repetition or filler.',
+      c9: 'The content relates to my job and my real training needs.', c10: 'The content clearly improves my professional skills and knowledge.', c11: 'The depth of the content suited the participants\' level.', c12: 'The course met the expectations announced before it started.',
+      co1: 'Which topics were most useful to you, and why?', co2: 'Which topics should be added or covered in more depth?', co3: 'Were any parts unclear or in need of updating?', co4: 'Any other suggestions to improve the course content?',
+      t1: 'The trainer\'s knowledge of the subject and its content.', t2: 'Answering participants\' questions accurately and clearly.', t3: 'Giving practical examples related to the workplace.',
+      t4: 'Clear voice, language and pronunciation.', t5: 'Keeping participants\' attention and avoiding monotony.', t6: 'Presenting topics in a structured, logical order.',
+      t7: 'Encouraging participation, discussion and exchange of views.', t8: 'Accepting different opinions and engaging positively with participants.', t9: 'Managing time well and keeping to the session schedule.',
+      t10: 'Effective use of visual and technical aids.', t11: 'Variety of individual and group activities and workshop exercises.',
+      to1: 'What are the trainer\'s main strengths?', to2: 'How could the trainer improve?', to3: 'Any other comments', rec: 'Would you recommend courses by this trainer to colleagues?', rec_strong: 'Yes, strongly', rec_yes: 'Yes', rec_neutral: 'Neutral', rec_no: 'No',
+      mg_title: 'Company satisfaction survey', mg_intro: 'This survey measures how satisfied your company is with the training and how it helped your team and operations. It takes about 3 minutes.',
+      mg_company: 'Company', mg_sector: 'Industrial sector', mg_size: 'Company size', sz_small: 'Small (under 50 employees)', sz_medium: 'Medium (50–249)', sz_large: 'Large (250 or more)', mg_part: 'Employees who took part',
+      mg_name: 'Your name', mg_title2: 'Job title', mg_email: 'Email (optional)', mg_sA: 'Course content and organisation', mg_sB: 'Impact and return on investment', mg_sC: 'Overall impression',
+      ga5: 'Excellent', ga4: 'Very good', ga3: 'Good', ga2: 'Acceptable', ga1: 'Poor', gb4: 'Strongly agree', gb3: 'Agree', gb2: 'Neutral', gb1: 'Disagree',
+      a1: 'How well the course content fits our company\'s needs.', a2: 'How current the topics and practical applications are.', a3: 'The trainer\'s competence and industrial experience.', a4: 'Equipment and technology used during the training.', a5: 'Logistics and scheduling of the course.',
+      b1: 'The course raised the skills of the participating employees.', b2: 'The concepts can be applied directly in our workplace.', b3: 'The course helped reduce operating errors.', b4: 'The course improved safety and quality procedures.', b5: 'The course is excellent value for the cost and time invested.',
+      mrec: 'Would you recommend this course to other companies in your sector?', mrec_yes: 'Yes, definitely', mrec_changes: 'Yes, with some changes', mrec_no: 'No',
+      mg_strengths: 'What were the main strengths of this course?', mg_improve: 'What should be improved in future?', mg_topics: 'Which topics or courses would you like your staff to take next?',
+      mg_send: 'Send', mg_thanks: 'Thank you — your feedback has been received.', mg_done: 'This form was already submitted for your company. You can send it again to update the answers.',
+      certPdf: 'Download PDF', loaderD: 'Daily emails run automatically on the first portal visit of the day. Install loader v2 in Apps Script for a fixed 7:00 run.'
+    },
+    ar: {
+      pipelineTab: 'مسار الطلبات', auditTab: 'سجل التدقيق', trainerNav: 'دوراتي (مدرب)', rolesT: 'الأشخاص والصلاحيات', role: 'الصلاحية', r_admin: 'مسؤول', r_portal: 'مدير البوابة', r_trainer: 'مدرب', r_none: 'بدون صلاحية',
+      rolesD: 'المسؤول يدير كل شيء بما في ذلك الأشخاص والإعدادات. مدير البوابة يدير الطلبات والدورات والمتدربين والشهادات. المدرب يرى الدورات المسندة إليه فقط (أي بريد).',
+      addPerson: 'إضافة شخص', onlyAdmins: 'المسؤولون فقط يغيرون الصلاحيات.', groupsOf: 'الدورات',
+      st_rfq: 'طلب', st_registered: 'مسجلة', st_quoted: 'عرض سعر', st_po: 'أمر شراء', st_invoiced: 'فاتورة', st_paid: 'مدفوع', st_open: 'الدورة مفتوحة', st_completed: 'مكتملة',
+      newReq: 'طلب جديد', daysIn: 'يوم', noCards: 'لا شيء هنا',
+      q_title: 'عرض سعر', q_no: 'رقم العرض', q_items: 'البنود', q_desc: 'الوصف', q_descAr: 'الوصف بالعربية', q_qty: 'الكمية', q_price: 'سعر الوحدة (ريال)', q_lineTotal: 'الإجمالي',
+      q_addLine: 'إضافة بند', q_discount: 'الخصم (ريال)', q_vat: 'الضريبة %', q_valid: 'الصلاحية (أيام)', q_attn: 'عناية', q_notes: 'ملاحظات / شروط', q_notesAr: 'ملاحظات / شروط بالعربية',
+      q_sub: 'المجموع', q_net: 'الصافي', q_total: 'الإجمالي (ريال)', q_preview: 'معاينة PDF', q_save: 'حفظ العرض', q_send: 'حفظ وإرسال للعميل', q_sentTo: 'أُرسل إلى', q_validUntil: 'ساري حتى',
+      q_to: 'إلى', q_from: 'من', q_bank: 'البنك', q_def: 'تدريب الطلاء بالبودرة — PC-101 (لكل متدرب)',
+      po_t: 'أمر الشراء (من العميل)', inv_t: 'الفاتورة — تصدر من دفترة', rc_t: 'سند القبض — يصدر من دفترة', rc_no: 'رقم السند', rc_date: 'تاريخ السند', rc_amount: 'المبلغ (ريال)',
+      inv_no: 'رقم فاتورة دفترة', file: 'الملف (PDF)', viewFile: 'عرض الملف', open_t: 'فتح الدورة', open_D: 'إدخال رقم سند القبض يفتح هذه الخطوة. فتح الدورة ينشئ رموز الوصول ويرسلها لمدير الشركة.',
+      startDate: 'أول يوم تدريب', lastDay: 'آخر يوم تدريب', codeMode: 'رموز الوصول', cm_shared: 'رمز واحد لجميع المقاعد (يُرسل للمدير)', cm_perSeat: 'رمز لكل مقعد',
+      audience: 'محتوى الدورة متاح لـ', au_all: 'الجميع (المتدربون والإدارة)', au_trainees: 'المتدربون فقط', au_management: 'الإدارة فقط',
+      trainersF: 'بريد المدربين (مفصول بفواصل)', trainerName: 'اسم المدرب (في الجدول)', dayStart: 'بداية اليوم (اختياري)', dayEnd: 'نهاية اليوم (اختياري)', notifyMgr: 'إرسال الرموز لمدير الشركة',
+      openBtn: 'فتح الدورة', opened: 'تم فتح الدورة', windows: 'الاختبار {a} ← {b} · الوصول حتى {c} · استبيان الإدارة {d}',
+      regT: 'تسجيل الشركة', regEdit: 'تسجيل / تعديل الشركة', reqT: 'الطلب', editData: 'تعديل البيانات', reasonF: 'سبب التعديل', classic: 'العرض السابق',
+      flowT: 'خطة الدورة', assessWin: 'فترة الاختبار', accessUntil: 'الوصول الإلكتروني حتى', mgmtDay: 'استبيان الإدارة', codesT: 'رموز الوصول', copied: 'تم النسخ',
+      sentFlags: 'الرسائل المرسلة', fl_open: 'فتح الاختبار', fl_remind: 'تذكير', fl_results: 'النتائج', fl_mgmt: 'استبيان الإدارة',
+      editPlan: 'تعديل التواريخ / الفئة / المدربين', sendResults: 'إرسال النتائج للمدير', sendDetailed: 'إرسال نتائج تفصيلية', sendTo: 'إرسال إلى (فارغ = مدير الشركة)',
+      sendMgmt: 'إرسال استبيان الإدارة', mgmtLink: 'نسخ رابط الاستبيان', importT: 'استيراد المتدربين', importD: 'ملف Excel أو CSV أو Word أو PDF بالأسماء والبريد. يمكنك مراجعة القائمة قبل الإضافة.',
+      addOne: 'إضافة متدربين بالبريد', addOneD: 'سطر لكل متدرب: الاسم، البريد', template: 'قالب Excel', importFound: 'تم العثور على {n} متدرب — إضافتهم؟', importNone: 'لا توجد عناوين بريد في هذا الملف.',
+      forceCert: 'إصدار شهادة (استثناء)', forceCertD: 'يصدر شهادة بغض النظر عن النتائج ويرسلها للمتدرب والمدير ويسجل السبب في سجل التدقيق.', certType: 'نوع الشهادة',
+      certSent: 'أُرسلت الشهادة', companyInfo: 'بيانات الشركة', mgmtFb: 'تقييم الإدارة', noMgmt: 'لم يصل بعد',
+      fbItems: 'المتوسط لكل سؤال', fbTrainers: 'المدربون', fbRec: 'يوصي', fbAnswers: 'الإجابات',
+      opsSettings: 'مسار الدورات', pmEmail: 'بريد مدير البوابة (يستقبل جميع الردود)', mailFrom: 'الإرسال من (عنوان لا يستقبل، مثل academy@inovex-group.com)',
+      mailFromD: 'اتركه فارغاً للإرسال من info@ مع الرد لمدير البوابة. يجب أن يكون العنوان «إرسال بريد باسم» في info@ وأن يُثبَّت المحمّل الإصدار 2.',
+      sellerT: 'ترويسة عرض السعر', s_name: 'اسم الشركة', s_nameAr: 'اسم الشركة بالعربية', s_address: 'العنوان', s_addressAr: 'العنوان بالعربية', s_phone: 'الهاتف', s_email: 'البريد', s_web: 'الموقع', s_vatNo: 'الرقم الضريبي', s_crNo: 'السجل التجاري', s_bank: 'البنك', s_iban: 'الآيبان', s_terms: 'الشروط', s_termsAr: 'الشروط بالعربية',
+      pricesT: 'السعر الافتراضي لكل متدرب (ريال)', runDaily: 'تشغيل الرسائل اليومية الآن', lastRun: 'آخر تشغيل', dailyDone: 'التشغيل اليومي: {x}',
+      au_time: 'الوقت', au_by: 'بواسطة', au_action: 'الإجراء', au_target: 'العنصر', au_detail: 'التفاصيل', au_reason: 'السبب',
+      e_no_receipt: 'أدخل رقم سند القبض أولاً.', e_no_invoice: 'أدخل فاتورة دفترة أولاً.', e_already_open: 'هذه الدورة مفتوحة بالفعل.', e_no_manager: 'لا يوجد بريد لمدير الشركة.',
+      e_nothing_changed: 'لم يتغير شيء.', e_forbidden: 'ليست لديك صلاحية لذلك.', e_admin_domain: 'المسؤولون ومديرو البوابة يحتاجون بريد @inovex-group.com.', e_cant_remove: 'لا يمكن إزالة هذا الشخص.',
+      f_items: 'البنود', f_receiptNo: 'رقم السند', f_receiptDate: 'تاريخ السند', f_startDate: 'أول يوم', f_lastDay: 'آخر يوم', f_reason: 'السبب', f_rec: 'التوصية', f_fullName: 'الاسم',
+      trainerHomeT: 'دوراتي التدريبية', trainerHomeD: 'الدورات المسندة إليك: الجدول والحضور واعتماد العملي والنتائج والتقييم.', material: 'محتوى الدورة',
+      flow_soon: 'يفتح اختبارك في {d} (آخر يوم تدريب).', flow_open: 'الاختبار متاح حتى {d}. املأ نموذج التقييم أولاً — لديك محاولة واحدة.', flow_done: 'لقد أديت الاختبار.', flow_closed: 'أُغلق الاختبار في {d}.', flow_access: 'الوصول الإلكتروني حتى {d}.',
+      e_assess_not_open: 'يفتح الاختبار في {n}.', e_assess_closed: 'أُغلق الاختبار في {n}.', e_no_retake: 'لقد أديت هذا الاختبار — يُسمح بمحاولة واحدة فقط.', e_assess_trainees_only: 'الاختبار للمتدربين المسجلين فقط.', e_materials_mgmt_only: 'محتوى هذه الدورة متاح للإدارة فقط.',
+      fb2_title: 'تقييم الدورة والمدرب', fb2_intro: 'يرجى تقييم كل عبارة قبل بدء الاختبار. إجاباتك تساعدنا على تطوير التدريب.', fb2_scale: '1 = ضعيف جداً · 2 = ضعيف · 3 = متوسط · 4 = جيد · 5 = ممتاز',
+      fb2_course: 'محتوى الدورة', fb2_trainer: 'المدرب', fb2_send: 'إرسال وبدء الاختبار', fb2_missing: 'يرجى الإجابة على جميع العبارات.', fb2_optional: 'اختياري',
+      sc1: 'ضعيف جداً', sc2: 'ضعيف', sc3: 'متوسط', sc4: 'جيد', sc5: 'ممتاز',
+      s1: 'وضوح المحتوى وهيكليته', s2: 'جودة المادة العلمية والحداثة', s3: 'الملاءمة والقيمة المضافة', s4: 'التمكن العلمي والمعرفي', s5: 'أسلوب الطرح والتقديم', s6: 'التفاعل وإدارة القاعة', s7: 'استخدام الوسائل والأنشطة التدريبية',
+      c1: 'كانت أهداف محتوى الدورة واضحة ومحددة منذ البداية.', c2: 'تم تسلسل الموضوعات بأسلوب منطقي وتدريجي يسهل الفهم.', c3: 'التوازن بين الأجزاء النظرية والتطبيقات العملية في المحتوى كان مناسباً.', c4: 'تغطية المحتوى للموضوعات كانت شاملة واستوعبت جميع محاور الدورة.',
+      c5: 'حداثة المعلومات والمفاهيم العلمية المطروحة في المادة التدريبية.', c6: 'وضوح ودقة الأمثلة والتطبيقات والأنشطة العملية المرفقة بالمحتوى.', c7: 'جودة وسهولة تنظيم الحقيبة/المادة التدريبية (العروض، المذكرات، المراجع).', c8: 'يخلو المحتوى من التكرار غير المبرر أو الحشو الزائد.',
+      c9: 'مدى ارتباط محتوى الدورة بطبيعة عملك واحتياجاتك التدريبية الفعلية.', c10: 'يسهم المحتوى في تطوير مهاراتك ومعارفك المهنية بشكل ملموس.', c11: 'عمق المحتوى العلمي كان مناسباً لمستوى المشاركين الحاضرين.', c12: 'يحقق المحتوى التوقعات التي أُعلن عنها قبل بدء الدورة.',
+      co1: 'ما هي أكثر محاور أو مواضيع الدورة فائدة بالنسبة لك ولماذا؟', co2: 'هل هناك مواضيع ترى أهمية إضافتها أو التوسع فيها مستقبلاً؟', co3: 'هل توجد أجزاء في المحتوى كانت غير واضحة أو تحتاج إلى تعديل/تحديث؟', co4: 'أي مقترحات إضافية لتحسين وتطوير محتوى الدورة؟',
+      t1: 'مدى إلمام المدرب بموضوع الدورة ومحتواها العلمي.', t2: 'القدرة على الإجابة عن استفسارات المشاركين بدقة ووضوح.', t3: 'تقديم أمثلة وتطبيقات عملية مرتبطة ببيئة العمل.',
+      t4: 'وضوح الصوت واللغة ومخارج الحروف.', t5: 'القدرة على جذب انتباه المشاركين وتجنب الرتابة.', t6: 'التدرج المنهجي والمنطقي في عرض المواضيع.',
+      t7: 'تشجيع المشاركة والنقاش البناء وتبادل الآراء.', t8: 'تقبل الآراء المختلفة والتفاعل الإيجابي مع المشاركين.', t9: 'إدارة الوقت بفعالية والالتزام بمواعيد الجلسات.',
+      t10: 'الاستخدام الفعال للوسائل التوضيحية والتكنولوجية.', t11: 'تنوع الأنشطة الفردية والجماعية وتمارين الورك شوب.',
+      to1: 'ما هي أبرز نقاط القوة لدى المدرب؟', to2: 'ما هي مقترحاتك لتطوير أسلوب المدرب أو تحسين الأداء مستقبلاً؟', to3: 'أي ملاحظات إضافية', rec: 'هل تنصح بالتحاق زملاء آخرين بدورة يقدمها هذا المدرب؟', rec_strong: 'نعم بشدة', rec_yes: 'نعم', rec_neutral: 'محايد', rec_no: 'لا',
+      mg_title: 'استبيان تقييم رضا الشركات عن الدورة', mg_intro: 'نهدف من خلال هذا الاستبيان إلى قياس مدى رضا شركتكم عن الدورة التدريبية ومدى انعكاسها على تطوير مهارات العاملين وتحسين الكفاءة التشغيلية. يستغرق نحو 3 دقائق.',
+      mg_company: 'اسم الشركة / المنشأة', mg_sector: 'القطاع الصناعي', mg_size: 'حجم الشركة', sz_small: 'صغيرة (أقل من 50 موظف)', sz_medium: 'متوسطة (50 - 249 موظف)', sz_large: 'كبيرة (250 موظف فأكثر)', mg_part: 'عدد الموظفين المشاركين في الدورة',
+      mg_name: 'الاسم', mg_title2: 'المسمى الوظيفي', mg_email: 'البريد (اختياري)', mg_sA: 'تقييم محتوى الدورة والتنظيم', mg_sB: 'قياس الأثر والعائد على الاستثمار', mg_sC: 'الانطباع العام والتوصيات',
+      ga5: 'ممتاز', ga4: 'جيد جداً', ga3: 'جيد', ga2: 'مقبول', ga1: 'ضعيف', gb4: 'موافق بشدة', gb3: 'موافق', gb2: 'محايد', gb1: 'غير موافق',
+      a1: 'مدى ملاءمة محتوى الدورة لاحتياجات الشركة الصناعية.', a2: 'حداثة الموضوعات والتطبيقات العملية المطروحة.', a3: 'كفاءة مدرب الدورة وخبرته في المجال الصناعي.', a4: 'التجهيزات والتقنيات المستخدمة أثناء التدريب.', a5: 'التنسيق اللوجستي ومواعيد تنظيم الدورة.',
+      b1: 'ساهمت الدورة في رفع كفاءة ومهارات الموظفين المشاركين.', b2: 'المفاهيم المطروحة قابلة للتطبيق المباشر في بيئة العمل لدينا.', b3: 'ساعدت الدورة في تقليل أخطاء التشغيل.', b4: 'ساهمت الدورة في تحسين إجراءات السلامة العامة والجودة.', b5: 'تعتبر قيمة الدورة ممتازة مقابل التكلفة والوقت المستثمر فيها.',
+      mrec: 'هل ترشح هذه الدورة لشركات أخرى في نفس القطاع؟', mrec_yes: 'نعم، بالتأكيد', mrec_changes: 'نعم، مع بعض التعديلات', mrec_no: 'لا',
+      mg_strengths: 'ما هي أبرز نقاط القوة في هذه الدورة؟', mg_improve: 'ما هي الجوانب التي تتطلب التحسين أو التطوير مستقبلاً؟', mg_topics: 'ما هي المواضيع أو الدورات الصناعية التي ترغبون في مشاركة موظفيكم بها مستقبلاً؟',
+      mg_send: 'إرسال', mg_thanks: 'شكراً لكم — تم استلام تقييمكم.', mg_done: 'تم إرسال هذا الاستبيان لشركتكم من قبل. يمكنكم إرساله مرة أخرى لتحديث الإجابات.',
+      certPdf: 'تنزيل PDF', loaderD: 'الرسائل اليومية تعمل تلقائياً مع أول زيارة للبوابة كل يوم. ثبّت المحمّل الإصدار 2 لتشغيل ثابت الساعة 7:00.'
+    },
+    ur: {
+      trainerNav: 'میرے کورس (ٹرینر)', material: 'کورس مواد',
+      flow_soon: 'آپ کا امتحان {d} کو کھلے گا (تربیت کا آخری دن)۔', flow_open: 'امتحان {d} تک کھلا ہے۔ پہلے رائے فارم بھریں — صرف ایک کوشش۔', flow_done: 'آپ امتحان دے چکے ہیں۔', flow_closed: 'امتحان {d} کو بند ہو گیا۔', flow_access: 'آن لائن رسائی {d} تک۔',
+      e_assess_not_open: 'امتحان {n} کو کھلے گا۔', e_assess_closed: 'امتحان {n} کو بند ہو گیا۔', e_no_retake: 'آپ یہ امتحان دے چکے ہیں — صرف ایک کوشش کی اجازت ہے۔', e_assess_trainees_only: 'امتحان صرف رجسٹرڈ ٹرینیز کے لیے ہے۔', e_materials_mgmt_only: 'اس کورس کا مواد صرف انتظامیہ کے لیے ہے۔',
+      fb2_title: 'کورس اور ٹرینر کی رائے', fb2_intro: 'امتحان شروع کرنے سے پہلے ہر بیان کی درجہ بندی کریں۔ آپ کے جوابات تربیت بہتر بنانے میں مدد دیتے ہیں۔', fb2_scale: '1 = بہت کمزور · 2 = کمزور · 3 = اوسط · 4 = اچھا · 5 = بہترین',
+      fb2_course: 'کورس کا مواد', fb2_trainer: 'ٹرینر', fb2_send: 'بھیجیں اور امتحان شروع کریں', fb2_missing: 'براہِ کرم ہر بیان کا جواب دیں۔', fb2_optional: 'اختیاری',
+      sc1: 'بہت کمزور', sc2: 'کمزور', sc3: 'اوسط', sc4: 'اچھا', sc5: 'بہترین',
+      s1: 'مواد کی وضاحت اور ترتیب', s2: 'مواد کا معیار اور جدت', s3: 'مطابقت اور اضافی قدر', s4: 'موضوع پر عبور', s5: 'پیشکش کا انداز', s6: 'شرکت اور نشست کا انتظام', s7: 'تربیتی ذرائع اور سرگرمیاں',
+      c1: 'کورس کے مقاصد شروع سے واضح اور متعین تھے۔', c2: 'موضوعات منطقی اور مرحلہ وار ترتیب میں تھے جنہیں سمجھنا آسان تھا۔', c3: 'نظری اور عملی حصوں کا توازن مناسب تھا۔', c4: 'مواد نے کورس کے تمام موضوعات کا مکمل احاطہ کیا۔',
+      c5: 'معلومات اور تصورات جدید ہیں۔', c6: 'مثالیں، اطلاقات اور عملی سرگرمیاں واضح اور درست تھیں۔', c7: 'تربیتی مواد (پریزنٹیشن، نوٹس، حوالہ جات) اچھی طرح منظم تھا۔', c8: 'مواد میں غیر ضروری تکرار یا بھرتی نہیں تھی۔',
+      c9: 'مواد میرے کام اور حقیقی تربیتی ضروریات سے متعلق ہے۔', c10: 'مواد میری پیشہ ورانہ مہارت اور علم میں واضح اضافہ کرتا ہے۔', c11: 'مواد کی گہرائی شرکاء کی سطح کے مطابق تھی۔', c12: 'کورس نے شروع سے پہلے بتائی گئی توقعات پوری کیں۔',
+      co1: 'آپ کے لیے کون سے موضوعات سب سے مفید تھے اور کیوں؟', co2: 'کون سے موضوعات شامل یا مزید تفصیل سے ہونے چاہییں؟', co3: 'کیا کوئی حصہ غیر واضح تھا یا اسے تازہ کرنے کی ضرورت ہے؟', co4: 'کورس کے مواد کو بہتر بنانے کے لیے کوئی اور تجویز؟',
+      t1: 'موضوع اور مواد پر ٹرینر کی معلومات۔', t2: 'شرکاء کے سوالات کے درست اور واضح جوابات۔', t3: 'کام کی جگہ سے متعلق عملی مثالیں دینا۔',
+      t4: 'واضح آواز، زبان اور تلفظ۔', t5: 'شرکاء کی توجہ برقرار رکھنا اور یکسانیت سے بچنا۔', t6: 'موضوعات کو منظم اور منطقی ترتیب سے پیش کرنا۔',
+      t7: 'شرکت، بحث اور تبادلۂ خیال کی حوصلہ افزائی۔', t8: 'مختلف آراء کو قبول کرنا اور شرکاء سے مثبت رابطہ۔', t9: 'وقت کا مؤثر انتظام اور نشستوں کے اوقات کی پابندی۔',
+      t10: 'بصری اور تکنیکی ذرائع کا مؤثر استعمال۔', t11: 'انفرادی و گروہی سرگرمیوں اور ورکشاپ مشقوں میں تنوع۔',
+      to1: 'ٹرینر کی نمایاں خوبیاں کیا ہیں؟', to2: 'ٹرینر کیسے بہتر ہو سکتا ہے؟', to3: 'کوئی اور تبصرہ', rec: 'کیا آپ ساتھیوں کو اس ٹرینر کے کورس کی سفارش کریں گے؟', rec_strong: 'جی ہاں، ضرور', rec_yes: 'جی ہاں', rec_neutral: 'غیر جانبدار', rec_no: 'نہیں', certPdf: 'PDF ڈاؤن لوڈ کریں'
+    },
+    hi: {
+      trainerNav: 'मेरे कोर्स (प्रशिक्षक)', material: 'कोर्स सामग्री',
+      flow_soon: 'आपका आकलन {d} को खुलेगा (प्रशिक्षण का अंतिम दिन)।', flow_open: 'आकलन {d} तक खुला है। पहले फ़ीडबैक फ़ॉर्म भरें — केवल एक प्रयास।', flow_done: 'आप आकलन दे चुके हैं।', flow_closed: 'आकलन {d} को बंद हो गया।', flow_access: 'ऑनलाइन पहुँच {d} तक।',
+      e_assess_not_open: 'आकलन {n} को खुलेगा।', e_assess_closed: 'आकलन {n} को बंद हो गया।', e_no_retake: 'आप यह आकलन दे चुके हैं — केवल एक प्रयास की अनुमति है।', e_assess_trainees_only: 'आकलन केवल पंजीकृत प्रशिक्षुओं के लिए है।', e_materials_mgmt_only: 'इस कोर्स की सामग्री केवल प्रबंधन के लिए है।',
+      fb2_title: 'कोर्स और प्रशिक्षक फ़ीडबैक', fb2_intro: 'आकलन शुरू करने से पहले हर कथन को रेट करें। आपके उत्तर प्रशिक्षण सुधारने में मदद करते हैं।', fb2_scale: '1 = बहुत खराब · 2 = खराब · 3 = औसत · 4 = अच्छा · 5 = उत्कृष्ट',
+      fb2_course: 'कोर्स सामग्री', fb2_trainer: 'प्रशिक्षक', fb2_send: 'भेजें और आकलन शुरू करें', fb2_missing: 'कृपया हर कथन का उत्तर दें।', fb2_optional: 'वैकल्पिक',
+      sc1: 'बहुत खराब', sc2: 'खराब', sc3: 'औसत', sc4: 'अच्छा', sc5: 'उत्कृष्ट',
+      s1: 'सामग्री की स्पष्टता और संरचना', s2: 'सामग्री की गुणवत्ता और नवीनता', s3: 'प्रासंगिकता और अतिरिक्त मूल्य', s4: 'विषय का ज्ञान', s5: 'प्रस्तुति', s6: 'सहभागिता और सत्र प्रबंधन', s7: 'प्रशिक्षण साधन और गतिविधियाँ',
+      c1: 'कोर्स के उद्देश्य शुरू से स्पष्ट और निर्धारित थे।', c2: 'विषय तार्किक, क्रमबद्ध तरीके से थे और समझना आसान था।', c3: 'सिद्धांत और व्यावहारिक भाग का संतुलन सही था।', c4: 'सामग्री ने कोर्स के सभी विषयों को पूरी तरह कवर किया।',
+      c5: 'जानकारी और अवधारणाएँ अद्यतन हैं।', c6: 'उदाहरण, अनुप्रयोग और व्यावहारिक गतिविधियाँ स्पष्ट और सटीक थीं।', c7: 'प्रशिक्षण सामग्री (प्रेज़ेंटेशन, नोट्स, संदर्भ) अच्छी तरह व्यवस्थित थी।', c8: 'सामग्री में अनावश्यक दोहराव या भराव नहीं था।',
+      c9: 'सामग्री मेरे काम और वास्तविक प्रशिक्षण ज़रूरतों से जुड़ी है।', c10: 'सामग्री मेरे पेशेवर कौशल और ज्ञान को स्पष्ट रूप से बढ़ाती है।', c11: 'सामग्री की गहराई प्रतिभागियों के स्तर के अनुकूल थी।', c12: 'कोर्स ने शुरू होने से पहले बताई गई अपेक्षाएँ पूरी कीं।',
+      co1: 'कौन से विषय आपके लिए सबसे उपयोगी थे और क्यों?', co2: 'कौन से विषय जोड़े जाने या विस्तार से होने चाहिए?', co3: 'क्या कोई भाग अस्पष्ट था या अद्यतन की ज़रूरत है?', co4: 'कोर्स सामग्री सुधारने के लिए कोई और सुझाव?',
+      t1: 'विषय और सामग्री पर प्रशिक्षक का ज्ञान।', t2: 'प्रतिभागियों के प्रश्नों का सटीक और स्पष्ट उत्तर।', t3: 'कार्यस्थल से जुड़े व्यावहारिक उदाहरण देना।',
+      t4: 'स्पष्ट आवाज़, भाषा और उच्चारण।', t5: 'प्रतिभागियों का ध्यान बनाए रखना और एकरसता से बचना।', t6: 'विषयों को व्यवस्थित, तार्किक क्रम में प्रस्तुत करना।',
+      t7: 'भागीदारी, चर्चा और विचारों के आदान-प्रदान को प्रोत्साहित करना।', t8: 'अलग-अलग राय स्वीकार करना और प्रतिभागियों से सकारात्मक जुड़ाव।', t9: 'समय का अच्छा प्रबंधन और सत्र समय का पालन।',
+      t10: 'दृश्य और तकनीकी साधनों का प्रभावी उपयोग।', t11: 'व्यक्तिगत व समूह गतिविधियों और वर्कशॉप अभ्यासों में विविधता।',
+      to1: 'प्रशिक्षक की मुख्य खूबियाँ क्या हैं?', to2: 'प्रशिक्षक कैसे बेहतर हो सकते हैं?', to3: 'कोई अन्य टिप्पणी', rec: 'क्या आप सहकर्मियों को इस प्रशिक्षक के कोर्स की सलाह देंगे?', rec_strong: 'हाँ, ज़रूर', rec_yes: 'हाँ', rec_neutral: 'तटस्थ', rec_no: 'नहीं', certPdf: 'PDF डाउनलोड करें'
+    }
+  };
+  if (typeof I18N !== 'undefined') ['en', 'ar', 'ur', 'hi'].forEach(l => { if (I18N[l]) Object.keys(TX[l]).forEach(k => { if (!(k in I18N[l]) || /^(e_|f_)/.test(k) === false) I18N[l][k] = TX[l][k]; }); });
+
+  /* ---------------------------------------------------------------- shared */
+  const C = () => window.IA_CORE;
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const t = (k, v) => C().t(k, v), esc = s => C().esc(s), api = (a, d) => C().api(a, d);
+  const STAGES = ['rfq', 'registered', 'quoted', 'po', 'invoiced', 'paid', 'open', 'completed'];
+  const stageKey = s => s === 'released' ? 'open' : STAGES.indexOf(s) >= 0 ? s : 'rfq';
+  const today = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+  const addD = (s, n) => { const d = new Date(s + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  const d10 = d => d ? String(d).slice(0, 10) : '';
+  const money = n => (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fd = d => d ? C().fmtDate(d) : '—';
+  const REGL = { company: 'rg_company', crNo: 'rg_cr', country: 'rg_country', city: 'rg_city', address: 'rg_address', companyEmail: 'rg_companyEmail', companyPhone: 'rg_companyPhone', managerName: 'managerName', managerTitle: 'rg_title', managerEmail: 'managerEmail', managerMobile: 'rg_mobile', course: 'rg_course', trainees: 'rg_trainees', preferredDates: 'rg_dates', location: 'rg_location' };
+  const regLabel = k => k === 'company' ? t('company').replace(/\s*\(.*\)/, '') : t(REGL[k] || k);
+  const flash = m => { C().S.flash = { ok: m }; };
+  const toast = m => C().alertless(m);
+  const EXTRA = {
+    mammoth: 'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js',
+    pdfjs: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+    pdfworker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'
+  };
+  const loadedX = {};
+  const lib = k => loadedX[k] || (loadedX[k] = new Promise((res, rej) => { const s = document.createElement('script'); s.src = EXTRA[k]; s.onload = res; s.onerror = () => { loadedX[k] = null; rej(new Error('network')); }; document.head.appendChild(s); }));
+  const copy = async txt => { try { await navigator.clipboard.writeText(txt); toast(t('copied')); } catch (e) { prompt('', txt); } };
+  const fileInput = (accept) => new Promise(res => { const i = document.createElement('input'); i.type = 'file'; i.accept = accept; i.onchange = () => res(i.files[0] || null); i.click(); });
+  async function fileObj(f) { if (!f) return null; if (f.size > 10e6) throw new Error('file_too_big'); return { data: await C().fileB64(f), type: f.type || 'application/pdf', name: f.name }; }
+
+  /* ---------------------------------------------------------------- trainee: feedback form (before the assessment) */
+  const SEC_C = [['s1', [1, 2, 3, 4]], ['s2', [5, 6, 7, 8]], ['s3', [9, 10, 11, 12]]], SEC_T = [['s4', [1, 2, 3]], ['s5', [4, 5, 6]], ['s6', [7, 8, 9]], ['s7', [10, 11]]];
+  function likert(name, label, n, opts) {
+    const keys = opts || [1, 2, 3, 4, 5].map(v => [v, t('sc' + v)]);
+    return `<div class="lk" data-q="${name}"><div class="lq">${esc(label)}</div><div class="lo">${keys.map(o => `<label title="${esc(o[1])}"><input type="radio" name="${name}" value="${o[0]}"><span>${n === 'text' ? esc(o[1]) : o[0]}</span></label>`).join('')}</div></div>`;
+  }
+  function feedbackForm(course) {
+    return new Promise(resolve => {
+      const back = document.createElement('div'); back.className = 'modal-back';
+      const dir = (I18N[C().S.lang] || I18N.en)._dir;
+      back.innerHTML = `<form class="modal fb2" dir="${dir}"><h3>${esc(t('fb2_title'))} — ${esc(course)}</h3><p class="hint">${esc(t('fb2_intro'))}</p><p class="hint">${esc(t('fb2_scale'))}</p>
+        <h4 class="fbh">${esc(t('fb2_course'))}</h4>${SEC_C.map(s => `<div class="fbs"><b>${esc(t(s[0]))}</b>${s[1].map(i => likert('c' + i, t('c' + i))).join('')}</div>`).join('')}
+        ${['co1', 'co2', 'co3', 'co4'].map(k => `<label class="field wide"><span>${esc(t(k))} <i class="hint">(${esc(t('fb2_optional'))})</i></span><textarea name="${k}" rows="2" maxlength="1000"></textarea></label>`).join('')}
+        <h4 class="fbh">${esc(t('fb2_trainer'))}</h4>${SEC_T.map(s => `<div class="fbs"><b>${esc(t(s[0]))}</b>${s[1].map(i => likert('t' + i, t('t' + i))).join('')}</div>`).join('')}
+        ${likert('rec', t('rec'), 'text', ['strong', 'yes', 'neutral', 'no'].map(k => [k, t('rec_' + k)]))}
+        ${['to1', 'to2', 'to3'].map(k => `<label class="field wide"><span>${esc(t(k))} <i class="hint">(${esc(t('fb2_optional'))})</i></span><textarea name="${k}" rows="2" maxlength="1000"></textarea></label>`).join('')}
+        <div class="msg err hidden" id="fberr"></div><div class="modal-actions"><button type="button" class="btn ghost" data-x>${t('cancel')}</button><button class="btn gold">${esc(t('fb2_send'))}</button></div></form>`;
+      document.body.appendChild(back);
+      const form = $('form', back);
+      const close = v => { back.remove(); resolve(v); };
+      $('[data-x]', back).onclick = () => close(false);
+      form.onsubmit = async e => {
+        e.preventDefault();
+        const a = {}, miss = [];
+        $$('.lk', form).forEach(x => { const q = x.dataset.q, v = (form.querySelector(`input[name="${q}"]:checked`) || {}).value; x.classList.toggle('bad', !v); v ? (a[q] = q === 'rec' ? v : Number(v)) : miss.push(q); });
+        ['co1', 'co2', 'co3', 'co4', 'to1', 'to2', 'to3'].forEach(k => { const v = form.elements[k].value.trim(); if (v) a[k] = v; });
+        const err = $('#fberr', back);
+        if (miss.length) { err.textContent = t('fb2_missing'); err.classList.remove('hidden'); const f = form.querySelector('.lk.bad'); if (f) f.scrollIntoView({ block: 'center' }); return; }
+        const b = form.querySelector('button.gold'); C().busy(b, true);
+        try { const r = await api('feedback', { course: course, answers: a }); C().S.feedback = r.feedback; close(true); }
+        catch (x) { err.textContent = C().errText(x); err.classList.remove('hidden'); C().busy(b, false); }
+      };
+    });
+  }
+
+  /* ---------------------------------------------------------------- public: management feedback form */
+  async function mgmtForm(group, tok) {
+    const { view } = C();
+    view(`<p>${t('loading')}</p>`);
+    let g;
+    try { g = await api('mgmtGet', { group: decodeURIComponent(group || ''), tok: tok || '' }); }
+    catch (e) { return view(`<div class="card auth"><div class="msg err">${C().errText(e)}</div></div>`); }
+    const A = [5, 4, 3, 2, 1].map(v => [v, t('ga' + v)]), B = [4, 3, 2, 1].map(v => [v, t('gb' + v)]);
+    view(`<div class="card mgf"><h1>${esc(t('mg_title'))}</h1><p class="hint">${esc(t('mg_intro'))}</p>${g.done ? `<div class="msg ok">${esc(t('mg_done'))}</div>` : ''}
+      <form id="mgf"><div class="grid2"><label class="field"><span>${esc(t('mg_company'))}</span><input value="${esc(g.company)}" disabled></label>
+      <label class="field"><span>${esc(t('mg_sector'))}</span><input name="sector" maxlength="120"></label>
+      <label class="field"><span>${esc(t('mg_size'))}</span><select name="size" class="sel"><option value=""></option>${['small', 'medium', 'large'].map(k => `<option value="${k}">${esc(t('sz_' + k))}</option>`).join('')}</select></label>
+      <label class="field"><span>${esc(t('mg_part'))}</span><input name="participants" value="${g.trainees || ''}" maxlength="10"></label>
+      <label class="field"><span>${esc(t('mg_name'))} *</span><input name="name" required maxlength="80"></label><label class="field"><span>${esc(t('mg_title2'))}</span><input name="title" maxlength="80"></label>
+      <label class="field"><span>${esc(t('mg_email'))}</span><input name="email" type="email" dir="ltr"></label></div>
+      <h3>${esc(t('mg_sA'))}</h3>${[1, 2, 3, 4, 5].map(i => likert('a' + i, t('a' + i), 'text', A)).join('')}
+      <h3>${esc(t('mg_sB'))}</h3>${[1, 2, 3, 4, 5].map(i => likert('b' + i, t('b' + i), 'text', B)).join('')}
+      <h3>${esc(t('mg_sC'))}</h3>${likert('rec', t('mrec'), 'text', ['yes', 'changes', 'no'].map(k => [k, t('mrec_' + k)]))}
+      ${['strengths', 'improve', 'topics'].map(k => `<label class="field wide"><span>${esc(t('mg_' + k))}</span><textarea name="${k}" rows="2" maxlength="1000"></textarea></label>`).join('')}
+      <div class="msg err hidden" id="mgerr"></div><button class="btn gold">${esc(t('mg_send'))}</button></form></div>`);
+    const form = $('#mgf');
+    form.onsubmit = async e => {
+      e.preventDefault();
+      const a = {}, miss = [];
+      $$('.lk', form).forEach(x => { const q = x.dataset.q, v = (form.querySelector(`input[name="${q}"]:checked`) || {}).value; x.classList.toggle('bad', !v); v ? (a[q] = q === 'rec' ? v : Number(v)) : miss.push(q); });
+      ['sector', 'size', 'participants', 'strengths', 'improve', 'topics'].forEach(k => { const v = form.elements[k].value.trim(); if (v) a[k] = v; });
+      const err = $('#mgerr');
+      if (miss.length) { err.textContent = t('fb2_missing'); err.classList.remove('hidden'); return; }
+      const b = form.querySelector('button.gold'); C().busy(b, true);
+      try {
+        await api('mgmtSubmit', { group: decodeURIComponent(group), tok: tok, name: form.elements.name.value, title: form.elements.title.value, email: form.elements.email.value, answers: a });
+        view(`<div class="card auth"><div class="msg ok"><b>✓ ${esc(t('mg_thanks'))}</b></div></div>`);
+      } catch (x) { err.textContent = C().errText(x); err.classList.remove('hidden'); C().busy(b, false); }
+    };
+  }
+
+  /* ---------------------------------------------------------------- admin: pipeline board */
+  function board(el, apps) {
+    const cols = STAGES.map(s => [s, apps.filter(a => stageKey(a.stage) === s && a.status !== 'rejected' && a.status !== 'closed')]);
+    const age = a => Math.max(0, Math.round((Date.now() - new Date(a.releasedAt || a.time).getTime()) / 864e5));
+    el.innerHTML = `<div class="toolbar"><div style="flex:1"></div><a class="btn small gold" href="#/admin-req/new">＋ ${t('newReq')}</a></div><div class="board">${cols.map(c => `<div class="bcol"><div class="bh">${esc(t('st_' + c[0]))} <span class="pill">${c[1].length}</span></div>
+      ${c[1].length ? c[1].map(a => `<a class="bcard" href="#/admin-req/${encodeURIComponent(a.ref)}"><b>${esc(a.company || '—')}</b><span class="mono">${esc(a.ref)}</span><span class="hint">${esc(a.course || '')}${a.trainees ? ' · ' + esc(a.trainees) + ' ' + t('trainees') : ''}</span><span class="hint">${age(a)} ${t('daysIn')}</span></a>`).join('') : `<p class="hint">${t('noCards')}</p>`}</div>`).join('')}</div>`;
+  }
+
+  /* ---------------------------------------------------------------- admin: audit log */
+  async function auditTab(el) {
+    el.innerHTML = t('loading');
+    const r = await api('adminAudit');
+    const rows = r.audit;
+    const draw = q => {
+      const has = x => !q || JSON.stringify(x).toLowerCase().indexOf(q) >= 0;
+      el.innerHTML = `<table class="table"><tr><th>${t('au_time')}</th><th>${t('au_by')}</th><th>${t('au_action')}</th><th>${t('au_target')}</th><th>${t('au_detail')}</th><th>${t('au_reason')}</th></tr>` +
+        rows.filter(has).slice(0, 500).map(x => `<tr><td class="mono">${esc(String(x.time).replace('T', ' ').slice(0, 16))}</td><td class="mono">${esc(x.by)}</td><td>${esc(x.action)}</td><td class="mono">${esc(x.target)}</td><td class="hint" style="max-width:420px;word-break:break-word">${esc(x.detail)}</td><td>${esc(x.reason)}</td></tr>`).join('') + `</table>`;
+    };
+    draw('');
+    const q = $('#q'); if (q) q.oninput = () => draw(q.value.toLowerCase());
+    const csv = $('#csv'); if (csv) csv.onclick = () => C().downloadCsv([['time', 'by', 'action', 'target', 'detail', 'reason']].concat(rows.map(x => [x.time, x.by, x.action, x.target, x.detail, x.reason])), `INOVEX_Academy_audit_${today()}.csv`);
+  }
+
+  /* ---------------------------------------------------------------- admin: people and roles */
+  async function rolesTab(el, reload) {
+    el.innerHTML = t('loading');
+    const r = await api('adminAdmins');
+    const can = r.canManage;
+    const sel = (x, opts) => `<select class="sel" data-role="${esc(x.email)}" ${can && !x.owner && !x.you ? '' : 'disabled'}>${opts.map(o => `<option value="${o}" ${x.role === o ? 'selected' : ''}>${t('r_' + (o || 'none'))}</option>`).join('')}</select>`;
+    el.innerHTML = `<p class="hint">${esc(t('rolesD'))}</p>${can ? '' : `<div class="msg">${esc(t('onlyAdmins'))}</div>`}
+      <div class="toolbar"><h2 style="margin:0;flex:1">${t('rolesT')}</h2>${can ? `<button class="btn small gold" id="addp">＋ ${t('addPerson')}</button>` : ''}</div>
+      <table class="table"><tr><th>${t('email')}</th><th>${t('role')}</th><th>${t('groupsOf')}</th></tr>
+      ${r.admins.map(x => `<tr><td class="mono">${esc(x.email)}${x.owner ? ' <span class="pill gold">owner</span>' : ''}${x.you ? ' <span class="pill">you</span>' : ''}</td><td>${sel(x, ['admin', 'portal', 'trainer', ''])}</td><td class="hint">—</td></tr>`).join('')}
+      ${r.trainers.map(x => `<tr><td class="mono">${esc(x.email)}</td><td>${sel(x, ['trainer', ''].concat(/@inovex-group\.com$/.test(x.email) ? ['portal', 'admin'] : []))}</td><td class="mono hint">${esc(x.groups.join(', ') || '—')}</td></tr>`).join('')}</table>`;
+    $$('[data-role]', el).forEach(s => s.onchange = async () => {
+      try { await api('adminSetRole', { email: s.dataset.role, role: s.value }); reload(t('saved')); } catch (e) { toast(C().errText(e)); }
+    });
+    const add = $('#addp', el);
+    if (add) add.onclick = async () => {
+      const v = await C().dialog(t('addPerson'), [{ name: 'email', label: t('email'), type: 'email', required: true, ltr: true }, { name: 'name', label: t('fullName') },
+        { name: 'role', label: t('role'), type: 'select', value: 'trainer', options: [['trainer', t('r_trainer')], ['portal', t('r_portal')], ['admin', t('r_admin')]] }], { submit: v => api('adminSetRole', v) });
+      if (v) reload(t('saved'));
+    };
+  }
+
+  /* ---------------------------------------------------------------- admin: settings + feedback additions */
+  async function settingsExtra(el, reload) {
+    const box = document.createElement('section'); box.className = 'card'; box.style.marginTop = '18px';
+    box.innerHTML = t('loading'); el.appendChild(box);
+    const s = await api('opsSettings');
+    const F = ['name', 'nameAr', 'address', 'addressAr', 'phone', 'email', 'web', 'vatNo', 'crNo', 'bank', 'iban', 'terms', 'termsAr'];
+    box.innerHTML = `<h2>${t('opsSettings')}</h2><form id="ops"><div class="grid2">
+      <label class="field"><span>${t('pmEmail')}</span><input name="portalManager" type="email" dir="ltr" value="${esc(s.portalManager)}"></label>
+      <label class="field"><span>${t('mailFrom')}</span><input name="mailFrom" type="email" dir="ltr" value="${esc(s.mailFrom)}"><small class="hint">${esc(t('mailFromD'))}</small></label></div>
+      <h3>${t('sellerT')}</h3><div class="grid2">${F.map(k => `<label class="field"><span>${t('s_' + k)}</span><input name="s_${k}" value="${esc(s.seller[k] || '')}" ${/Ar$/.test(k) ? 'dir="rtl"' : ''}></label>`).join('')}</div>
+      <h3>${t('pricesT')}</h3><div class="grid2">${['PC-101', 'SS-101', 'PV-101'].map(c => `<label class="field"><span>${c}</span><input name="p_${c}" type="number" min="0" step="0.01" value="${s.prices[c] != null ? s.prices[c] : ''}"></label>`).join('')}</div>
+      ${s.canManage ? `<button class="btn gold">${t('save')}</button>` : `<p class="hint">${t('onlyAdmins')}</p>`}</form>
+      <p class="hint" style="margin-top:14px">${esc(t('loaderD'))} · ${t('lastRun')}: <span class="mono">${esc(s.lastDaily || '—')}</span></p>${s.canManage ? `<button class="btn small ghost" id="rund">${t('runDaily')}</button>` : ''}`;
+    $('#ops', box).onsubmit = async e => {
+      e.preventDefault(); const f = e.target, seller = {}, prices = {};
+      F.forEach(k => seller[k] = f.elements['s_' + k].value);
+      ['PC-101', 'SS-101', 'PV-101'].forEach(c => { const v = f.elements['p_' + c].value; if (v !== '') prices[c] = Number(v); });
+      try { await api('opsSaveSettings', { portalManager: f.elements.portalManager.value, mailFrom: f.elements.mailFrom.value, seller, prices }); reload(t('saved')); } catch (x) { toast(C().errText(x)); }
+    };
+    const rd = $('#rund', box);
+    if (rd) rd.onclick = async () => { C().busy(rd, true); try { const r = await api('adminRunDaily'); toast(t('dailyDone', { x: JSON.stringify(r.result) })); } catch (x) { toast(C().errText(x)); } C().busy(rd, false); };
+  }
+  async function feedbackExtra(el) {
+    const box = document.createElement('div'); el.appendChild(box);
+    const r = await api('adminFeedback');
+    const its = r.items || [];
+    const CK = Array.from({ length: 12 }, (_, i) => 'c' + (i + 1)), TK = Array.from({ length: 11 }, (_, i) => 't' + (i + 1));
+    box.innerHTML = (its.length ? `<h2 style="margin-top:22px">${t('fbItems')}</h2><table class="table"><tr><th></th>${its.map(x => `<th>${esc(x.course)}</th>`).join('')}</tr>` +
+      CK.concat(TK).map(k => `<tr><td>${esc(t(k))}</td>${its.map(x => `<td class="mono">${x[k] != null ? x[k] : '—'}</td>`).join('')}</tr>`).join('') + `</table>` : '') +
+      ((r.trainers || []).length ? `<h2 style="margin-top:22px">${t('fbTrainers')}</h2><table class="table"><tr><th>${t('trainer')}</th><th>n</th><th>★</th></tr>${r.trainers.map(x => `<tr><td>${esc(x.trainer)}</td><td>${x.n}</td><td class="mono">${x.avg != null ? x.avg : '—'}</td></tr>`).join('')}</table>` : '') +
+      (Object.keys(r.recommend || {}).length ? `<h2 style="margin-top:22px">${t('fbRec')}</h2><table class="table">${Object.keys(r.recommend).map(c => `<tr><td>${esc(c)}</td><td>${['strong', 'yes', 'neutral', 'no'].map(k => `${esc(t('rec_' + k))}: <b>${r.recommend[c][k] || 0}</b>`).join(' · ')}</td></tr>`).join('')}</table>` : '') +
+      `<h2 style="margin-top:22px">${t('mgmtFb')}</h2>` + ((r.mgmt || []).length ? `<table class="table"><tr><th>${t('certDate')}</th><th>${t('company')}</th><th>${t('mg_name')}</th><th>${t('mg_sA')}</th><th>${t('mg_sB')}</th><th>${t('fbRec')}</th><th>${t('fbAnswers')}</th></tr>` +
+        r.mgmt.map(x => { const a = x.answers || {}, av = ks => { const v = ks.map(k => Number(a[k])).filter(Boolean); return v.length ? (v.reduce((s, y) => s + y, 0) / v.length).toFixed(1) : '—'; };
+          return `<tr><td>${fd(x.time)}</td><td>${esc(x.company)}</td><td>${esc(x.name)}<div class="hint">${esc(x.title || '')}</div></td><td class="mono">${av(['a1', 'a2', 'a3', 'a4', 'a5'])}/5</td><td class="mono">${av(['b1', 'b2', 'b3', 'b4', 'b5'])}/4</td><td>${a.rec ? esc(t('mrec_' + a.rec)) : '—'}</td><td class="hint" style="max-width:360px">${esc([a.strengths, a.improve, a.topics].filter(Boolean).join(' · '))}</td></tr>`; }).join('') + `</table>` : `<p class="hint">${t('noMgmt')}</p>`);
+    const csv = $('#csv');
+    if (csv) csv.onclick = () => {
+      const rows = [['time', 'name', 'email', 'company', 'course', 'group', 'trainerName', 'content', 'trainer', 'overall'].concat(CK, TK, ['rec', 'co1', 'co2', 'co3', 'co4', 'to1', 'to2', 'to3'])]
+        .concat(r.feedback.map(f => { let a = {}; try { a = JSON.parse(f.answers || '{}'); } catch (e) {} return [f.time, f.name, f.email, f.company, f.course, f.group, f.trainerName, f.content, f.trainer, f.overall].concat(CK.concat(TK, ['rec', 'co1', 'co2', 'co3', 'co4', 'to1', 'to2', 'to3']).map(k => a[k] == null ? '' : a[k])); }));
+      C().downloadCsv(rows, `INOVEX_Academy_feedback_${today()}.csv`);
+    };
+  }
+
+  /* ---------------------------------------------------------------- admin: request page (whole workflow) */
+  async function request(ref) {
+    const { view, msgBox, dialog, busy, errText } = C();
+    view(`<p>${t('loading')}</p>`);
+    const d = await api('adminRequest', { ref: ref });
+    const a = d.request, reg = d.registration, g = d.group, st = stageKey(a.stage), si = STAGES.indexOf(st);
+    let quote = null; try { quote = a.quoteData ? JSON.parse(a.quoteData) : null; } catch (e) {}
+    const reload = m => { if (m) flash(m); request(ref); };
+    const kv = (k, v) => v === '' || v == null ? '' : `<div class="okv"><span>${esc(k)}</span><b>${v}</b></div>`;
+    const link = (u, l) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l || t('viewFile'))}</a>` : '';
+    const step = (n, key, title, done, body, locked) => `<section class="card wstep ${done ? 'done' : ''} ${locked ? 'locked' : ''}" id="w_${key}"><h2><span class="wn">${done ? '✓' : n}</span>${esc(title)}</h2>${body}</section>`;
+    const seats0 = a.invSeats || a.poSeats || (reg && reg.trainees) || a.trainees || '';
+    const course0 = a.course || (reg && reg.course) || 'PC-101';
+    const lines = quote && quote.items && quote.items.length ? quote.items : [{ desc: t('q_def'), descAr: I18N.ar.q_def, course: course0, qty: Number(seats0) || 1, price: (d.prices || {})[course0] || '' }];
+    const qForm = `<form id="qf"><table class="table qt"><tr><th>${t('q_desc')}</th><th>${t('q_descAr')}</th><th>${t('q_qty')}</th><th>${t('q_price')}</th><th>${t('q_lineTotal')}</th><th></th></tr>
+      <tbody id="ql">${lines.map(l => qLine(l)).join('')}</tbody></table><button type="button" class="btn small ghost" id="qadd">＋ ${t('q_addLine')}</button>
+      <div class="grid4"><label class="field"><span>${t('q_discount')}</span><input name="discount" type="number" min="0" step="0.01" value="${quote ? quote.discount : 0}"></label>
+      <label class="field"><span>${t('q_vat')}</span><input name="vatPct" type="number" min="0" max="100" step="0.01" value="${quote ? quote.vatPct : 15}"></label>
+      <label class="field"><span>${t('q_valid')}</span><input name="validDays" type="number" min="1" max="180" value="${quote ? quote.validDays : 30}"></label>
+      <label class="field"><span>${t('q_attn')}</span><input name="attn" value="${esc(quote ? quote.attn : (reg ? reg.managerName : a.contact) || '')}"></label></div>
+      <div class="grid2"><label class="field"><span>${t('q_notes')}</span><textarea name="notes" rows="2">${esc(quote ? quote.notes : d.seller.terms || '')}</textarea></label>
+      <label class="field"><span>${t('q_notesAr')}</span><textarea name="notesAr" rows="2" dir="rtl">${esc(quote ? quote.notesAr : d.seller.termsAr || '')}</textarea></label></div>
+      <div class="qtot" id="qtot"></div>
+      <div class="acts"><button type="button" class="btn small ghost" id="qpv">${t('q_preview')}</button> <button class="btn small dark" data-send="0">${t('q_save')}</button> <button class="btn small gold" data-send="1">${t('q_send')}</button></div></form>
+      ${a.quoteNo ? `<p class="hint">${t('q_no')}: <b class="mono">${esc(a.quoteNo)}</b> · ${fd(a.quoteDate)} ${link(a.quoteUrl)} ${a.quoteSentAt ? ` · ✉ ${fd(a.quoteSentAt)}` : ''}</p>` : ''}`;
+    const sf = (id, fields, label, locked) => `<form id="${id}" class="grid4">${fields.map(f => `<label class="field"><span>${esc(f[1])}</span><input name="${f[0]}" type="${f[2] || 'text'}" value="${esc(f[3] == null ? '' : f[3])}" ${f[2] === 'file' ? 'accept="application/pdf,image/*"' : ''} ${locked ? 'disabled' : ''}></label>`).join('')}<div class="acts" style="align-self:end"><button class="btn small gold" ${locked ? 'disabled' : ''}>${esc(label)}</button></div></form>`;
+    const lastSug = addD(today(), 7);
+    const openForm = g ? `<div class="msg ok"><b>✓ ${t('opened')}</b> — <a href="#/admin-group/${encodeURIComponent(g.id)}">${esc(g.name)}</a> · ${g.members} ${t('trainees')}<br>${t('windows', { a: g.assessFrom, b: g.assessTo, c: g.accessTo, d: g.mgmtDay })}</div>`
+      : `<p class="hint">${esc(t('open_D'))}</p><form id="of" class="grid4">
+      <label class="field"><span>${t('courses')}</span><select name="course" class="sel">${(d.courses || ['PC-101']).map(c => `<option ${c === course0 ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
+      <label class="field"><span>${t('startDate')}</span><input name="startDate" type="date" value="${addD(lastSug, -2)}"></label>
+      <label class="field"><span>${t('lastDay')}</span><input name="lastDay" type="date" value="${lastSug}"></label>
+      <label class="field"><span>${t('seats')}</span><input name="seats" type="number" min="1" value="${esc(seats0)}"></label>
+      <label class="field"><span>${t('codeMode')}</span><select name="codeMode" class="sel"><option value="shared">${t('cm_shared')}</option><option value="perSeat">${t('cm_perSeat')}</option></select></label>
+      <label class="field"><span>${t('audience')}</span><select name="audience" class="sel">${['all', 'trainees', 'management'].map(k => `<option value="${k}">${t('au_' + k)}</option>`).join('')}</select></label>
+      <label class="field"><span>${t('trainersF')}</span><input name="trainers" dir="ltr" list="trl"><datalist id="trl">${(d.trainersKnown || []).map(x => `<option value="${esc(x)}">`).join('')}</datalist></label>
+      <label class="field"><span>${t('trainerName')}</span><input name="trainerName"></label>
+      <label class="field"><span>${t('dayStart')}</span><input name="dayStart" type="time"></label><label class="field"><span>${t('dayEnd')}</span><input name="dayEnd" type="time"></label>
+      <label class="field"><span>${t('location')}</span><input name="location" value="${esc(reg ? reg.location : '')}"></label>
+      <label class="check"><input type="checkbox" name="notify" checked> <span>${t('notifyMgr')}</span></label>
+      <p class="hint wide" id="ofw"></p><div class="acts wide"><button class="btn gold" ${a.receiptNo ? '' : 'disabled'}>${t('openBtn')}</button></div></form>`;
+    view(`${msgBox()}<div class="crumbs"><a href="#/admin/pipeline">${t('pipelineTab')}</a> / ${esc(a.ref)}</div>
+      <div class="toolbar"><div style="flex:1"><h1 style="margin:0">${esc(a.company || a.ref)}</h1><p class="hint" style="margin:4px 0 0"><span class="mono">${esc(a.ref)}</span> · ${fd(a.time)} · ${esc(a.contact || '')} · <span class="mono">${esc(a.email || '')}</span> · ${esc(a.phone || '')}</p></div>
+      <button class="btn small ghost" id="redit">${t('editData')}</button></div>
+      <div class="wsteps">${STAGES.map((s, i) => `<span class="${i < si ? 'done' : i === si ? 'now' : ''}">${esc(t('st_' + s))}</span>`).join('')}</div>
+      ${step(1, 'reg', t('regT'), !!reg, reg ? `<div class="okvs">${kv(t('company'), esc(reg.company))}${kv('Manager', esc(reg.managerName) + ' · <span class="mono">' + esc(reg.managerEmail) + '</span>')}${kv(t('courses'), esc(reg.course))}${kv(t('trainees'), esc(reg.trainees))}${kv(t('location'), esc(reg.location))}${kv('CR', esc(reg.crNo))}</div><button class="btn small ghost" id="regb">${t('regEdit')}</button>`
+        : `<p class="hint">${t('regEdit')}: <a href="${esc(d.regLink)}" target="_blank">${esc(d.regLink)}</a></p><button class="btn small gold" id="regb">${t('regEdit')}</button>`)}
+      ${step(2, 'quote', t('q_title'), !!a.quoteNo, qForm)}
+      ${step(3, 'po', t('po_t'), !!a.poNo, sf('pof', [['poNo', 'PO no.', 'text', a.poNo], ['poDate', t('certDate'), 'date', d10(a.poDate)], ['poAmount', t('rc_amount'), 'number', a.poAmount], ['poSeats', t('seats'), 'number', a.poSeats || seats0], ['pdf', t('file'), 'file']], t('save')) + (a.poPdf ? `<p>${link(a.poPdf)}</p>` : ''))}
+      ${step(4, 'inv', t('inv_t'), !!a.invNo, sf('invf', [['invNo', t('inv_no'), 'text', a.invNo], ['invDate', t('certDate'), 'date', d10(a.invDate)], ['invAmount', t('rc_amount'), 'number', a.invAmount], ['invSeats', t('seats'), 'number', a.invSeats || a.poSeats || seats0], ['pdf', t('file'), 'file']], t('save'), !a.poNo) + (a.invPdf ? `<p>${link(a.invPdf)}</p>` : '') + (a.wmsStatus ? `<p class="hint">WMS: ${esc(a.wmsStatus)}</p>` : ''), !a.poNo)}
+      ${step(5, 'rc', t('rc_t'), !!a.receiptNo, sf('rcf', [['receiptNo', t('rc_no'), 'text', a.receiptNo], ['receiptDate', t('rc_date'), 'date', d10(a.receiptDate)], ['receiptAmount', t('rc_amount'), 'number', a.receiptAmount], ['pdf', t('file'), 'file']], t('save'), !a.invNo) + (a.receiptPdf ? `<p>${link(a.receiptPdf)}</p>` : ''), !a.invNo)}
+      ${step(6, 'open', t('open_t'), !!g, openForm, !a.receiptNo)}
+      <p class="hint"><a href="#/admin-req-classic/${encodeURIComponent(a.ref)}">${t('classic')}</a></p>`);
+    // quotation
+    const qtot = () => {
+      const f = $('#qf'); let sub = 0;
+      $$('#ql tr', f).forEach(r => { const q = Number($('[name=qty]', r).value) || 0, p = Number($('[name=price]', r).value) || 0; $('.lt', r).textContent = money(q * p); sub += q * p; });
+      const disc = Math.min(sub, Number(f.elements.discount.value) || 0), net = sub - disc, vat = net * (Number(f.elements.vatPct.value) || 0) / 100;
+      $('#qtot').innerHTML = `${t('q_sub')} <b class="mono">${money(sub)}</b> · ${t('q_discount')} <b class="mono">${money(disc)}</b> · ${t('q_net')} <b class="mono">${money(net)}</b> · VAT <b class="mono">${money(vat)}</b> · ${t('q_total')} <b class="mono big">${money(net + vat)}</b>`;
+    };
+    const bindLines = () => { $$('#ql [data-qrm]').forEach(b => b.onclick = () => { b.closest('tr').remove(); qtot(); }); $$('#qf input').forEach(i => i.oninput = qtot); };
+    $('#qadd').onclick = () => { $('#ql').insertAdjacentHTML('beforeend', qLine({ qty: 1 })); bindLines(); qtot(); };
+    bindLines(); qtot();
+    const qData = () => {
+      const f = $('#qf');
+      return { items: $$('#ql tr').map(r => ({ desc: $('[name=desc]', r).value, descAr: $('[name=descAr]', r).value, qty: Number($('[name=qty]', r).value) || 0, price: Number($('[name=price]', r).value) || 0, course: course0 })).filter(x => x.desc && x.qty > 0),
+        discount: Number(f.elements.discount.value) || 0, vatPct: f.elements.vatPct.value, validDays: Number(f.elements.validDays.value) || 30, attn: f.elements.attn.value, notes: f.elements.notes.value, notesAr: f.elements.notesAr.value };
+    };
+    const calc = q => { const sub = q.items.reduce((s, x) => s + x.qty * x.price, 0), disc = Math.min(sub, q.discount), net = sub - disc, vp = q.vatPct === '' ? 15 : Number(q.vatPct), vat = Math.round(net * vp) / 100; return Object.assign({}, q, { subtotal: sub, discount: disc, net, vatPct: vp, vat, total: Math.round((net + vat) * 100) / 100 }); };
+    $('#qpv').onclick = async e => { busy(e.target, true); try { const pdf = await quotePdf(calc(qData()), a, reg, d.seller, a.quoteNo || 'DRAFT'); window.open(pdf.output('bloburl'), '_blank'); } catch (x) { toast(errText(x)); } busy(e.target, false); };
+    $$('#qf [data-send]').forEach(b => b.onclick = async e => {
+      e.preventDefault(); busy(b, true);
+      try {
+        const q = qData(); if (!q.items.length) throw new Error('missing_fields:items');
+        const r1 = await api('adminSaveQuote', { ref: a.ref, quote: q });   // gets the number
+        const pdf = await quotePdf(r1.quote, r1.request, reg, d.seller, r1.request.quoteNo);
+        const data = pdf.output('datauristring').split(',')[1];
+        const r2 = await api('adminSaveQuote', { ref: a.ref, quote: q, pdf: { data, type: 'application/pdf' }, send: b.dataset.send === '1' });
+        reload(r2.sent ? t('q_sentTo') + ' ' + r2.sent : t('saved'));
+      } catch (x) { toast(errText(x)); busy(b, false); }
+    });
+    // PO / invoice / receipt
+    const sub = (id, action, nums) => { const f = $('#' + id); if (!f) return; f.onsubmit = async e => {
+      e.preventDefault(); const b = f.querySelector('button'); busy(b, true);
+      try { const o = { ref: a.ref }; $$('input', f).forEach(i => { if (i.type === 'file') return; o[i.name] = i.value; }); const fi = f.querySelector('input[type=file]'); if (fi && fi.files[0]) o.pdf = await fileObj(fi.files[0]); await api(action, o); reload(t('saved')); }
+      catch (x) { toast(errText(x)); busy(b, false); } }; };
+    sub('pof', 'adminPO'); sub('invf', 'adminInvoice'); sub('rcf', 'adminReceipt');
+    // open the course
+    const of = $('#of');
+    if (of) {
+      const win = () => { const l = of.elements.lastDay.value; $('#ofw').textContent = l ? t('windows', { a: l, b: addD(l, 6), c: addD(l, 29), d: addD(l, 28) }) : ''; };
+      of.elements.lastDay.oninput = win; win();
+      of.onsubmit = async e => {
+        e.preventDefault(); const b = of.querySelector('button.gold'); busy(b, true);
+        const o = { ref: a.ref }; $$('input,select', of).forEach(i => o[i.name] = i.type === 'checkbox' ? i.checked : i.value);
+        try { const r = await api('adminOpenCourse', o); flash(t('opened') + (r.notified ? ' · ' + r.notified : '')); C().go('/admin-group/' + encodeURIComponent(r.group)); }
+        catch (x) { toast(errText(x)); busy(b, false); }
+      };
+    }
+    // registration + manual edit
+    $('#regb').onclick = async () => {
+      const R = ['company', 'country', 'city', 'address', 'companyEmail', 'companyPhone', 'managerName', 'managerTitle', 'managerEmail', 'managerMobile', 'course', 'trainees', 'preferredDates', 'location', 'crNo'];
+      const v0 = reg || d.prefill || {};
+      const v = await dialog(t('regEdit'), R.map(k => ({ name: k, label: regLabel(k), value: v0[k] || (k === 'course' ? course0 : ''), type: /Email/.test(k) ? 'email' : k === 'trainees' ? 'number' : 'text' })),
+        { submit: v => api('adminRegister', Object.assign({ ref: a.ref }, v)) });
+      if (v) reload(t('saved'));
+    };
+    $('#redit').onclick = async () => {
+      const F = [['company', t('company')], ['contact', 'Contact'], ['email', t('email'), 'email'], ['phone', 'Phone'], ['trainees', t('trainees'), 'number'], ['course', t('courses')], ['quoteNo', t('q_no')], ['quoteDate', t('q_no') + ' — ' + t('certDate'), 'date'],
+        ['poNo', 'PO no.'], ['poDate', 'PO ' + t('certDate'), 'date'], ['poAmount', 'PO ' + t('rc_amount'), 'number'], ['poSeats', 'PO ' + t('seats'), 'number'], ['invNo', t('inv_no')], ['invDate', t('inv_no') + ' — ' + t('certDate'), 'date'], ['invAmount', t('rc_amount'), 'number'], ['invSeats', t('seats'), 'number'],
+        ['receiptNo', t('rc_no')], ['receiptDate', t('rc_date'), 'date'], ['receiptAmount', t('rc_amount'), 'number'], ['note', 'Note']];
+      const v = await dialog(t('editData') + ' — ' + a.ref, F.map(f => ({ name: f[0], label: f[1], type: f[2] || 'text', value: f[2] === 'date' ? d10(a[f[0]]) : a[f[0]] })).concat([{ name: 'reason', label: t('reasonF'), type: 'textarea' }]),
+        { submit: v => { const fields = {}; F.forEach(f => { const old = f[2] === 'date' ? d10(a[f[0]]) : String(a[f[0]] == null ? '' : a[f[0]]); if (String(v[f[0]]) !== old) fields[f[0]] = v[f[0]]; }); return api('adminSaveRequest', { ref: a.ref, fields, reason: v.reason }); } });
+      if (v) reload(t('saved'));
+    };
+  }
+  function qLine(l) {
+    return `<tr><td><input name="desc" value="${esc(l.desc || '')}"></td><td><input name="descAr" dir="rtl" value="${esc(l.descAr || '')}"></td><td><input name="qty" type="number" min="0" step="1" value="${esc(l.qty == null ? 1 : l.qty)}" style="width:70px"></td>
+      <td><input name="price" type="number" min="0" step="0.01" value="${esc(l.price == null ? '' : l.price)}" style="width:110px"></td><td class="mono lt"></td><td><button type="button" class="btn small ghost" data-qrm>✕</button></td></tr>`;
+  }
+  async function quotePdf(q, a, reg, s, no) {
+    await C().pdfLibs();
+    const off = $('#offscreen'), date = a.quoteDate ? new Date(a.quoteDate) : new Date(), until = new Date(date.getTime() + (q.validDays || 30) * 864e5);
+    const f = d => d.toISOString().slice(0, 10);
+    const to = reg || {};
+    off.innerHTML = `<div class="qpage" id="qp"><div class="qh"><img src="/img/inovex.png" alt=""><div class="qhr"><b>QUOTATION</b><b dir="rtl">عرض سعر</b><span class="mono">${esc(no)}</span></div></div>
+      <div class="qmeta"><div><span>Date / التاريخ</span><b class="mono">${f(date)}</b></div><div><span>Valid until / ساري حتى</span><b class="mono">${f(until)}</b></div><div><span>Request / الطلب</span><b class="mono">${esc(a.ref)}</b></div></div>
+      <div class="qparties"><div><span>From / من</span><b>${esc(s.name)}</b><b dir="rtl">${esc(s.nameAr)}</b><i>${esc(s.address)}</i><i dir="rtl">${esc(s.addressAr)}</i><i>${esc(s.phone)} · ${esc(s.email)} · ${esc(s.web)}</i>${s.vatNo ? `<i>VAT / الرقم الضريبي: ${esc(s.vatNo)}</i>` : ''}${s.crNo ? `<i>CR / السجل التجاري: ${esc(s.crNo)}</i>` : ''}</div>
+        <div><span>To / إلى</span><b>${esc(to.company || a.company || '')}</b>${q.attn ? `<i>Attn / عناية: ${esc(q.attn)}</i>` : ''}<i>${esc([to.address, to.city, to.country].filter(Boolean).join(', '))}</i><i>${esc(to.managerEmail || a.email || '')} · ${esc(to.managerMobile || a.phone || '')}</i>${to.crNo ? `<i>CR: ${esc(to.crNo)}</i>` : ''}</div></div>
+      <table class="qtab"><tr><th>#</th><th>Description / الوصف</th><th>Qty<br>الكمية</th><th>Unit price<br>سعر الوحدة</th><th>Amount<br>المبلغ</th></tr>
+      ${q.items.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.desc)}${x.descAr ? `<div dir="rtl">${esc(x.descAr)}</div>` : ''}</td><td class="n">${x.qty}</td><td class="n">${money(x.price)}</td><td class="n">${money(x.qty * x.price)}</td></tr>`).join('')}</table>
+      <table class="qsum"><tr><td>Subtotal / المجموع</td><td class="n">${money(q.subtotal)}</td></tr>${q.discount ? `<tr><td>Discount / الخصم</td><td class="n">- ${money(q.discount)}</td></tr><tr><td>Net / الصافي</td><td class="n">${money(q.net)}</td></tr>` : ''}
+        <tr><td>VAT ${q.vatPct}% / ضريبة القيمة المضافة</td><td class="n">${money(q.vat)}</td></tr><tr class="tot"><td>Total SAR / الإجمالي بالريال</td><td class="n">${money(q.total)}</td></tr></table>
+      ${q.notes || q.notesAr ? `<div class="qnotes"><div>${esc(q.notes || '')}</div><div dir="rtl">${esc(q.notesAr || '')}</div></div>` : ''}
+      ${s.bank || s.iban ? `<div class="qbank">Bank / البنك: <b>${esc(s.bank)}</b> · IBAN: <b class="mono">${esc(s.iban)}</b> · ${esc(s.name)}</div>` : ''}
+      <div class="qfoot">INOVEX Academy · Authorised by WAGNER Group · In association with Al Qemma Training Institute · academy.inovex-group.com</div></div>`;
+    try {
+      await Promise.all([...off.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+      const c = await C().snap($('#qp'));
+      const pdf = new jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+      pdf.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, Math.min(297, 210 * c.height / c.width));
+      return pdf;
+    } finally { off.innerHTML = ''; }
+  }
+
+  /* ---------------------------------------------------------------- course page (admin + trainer): plan, codes, emails, import, overrides */
+  async function readTrainees(file) {
+    const name = file.name.toLowerCase();
+    if (/\.(xlsx|xls|csv)$/.test(name)) return C().excelRows(file);
+    let text = '';
+    if (/\.docx$/.test(name)) { await lib('mammoth'); text = (await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() })).value; }
+    else if (/\.pdf$/.test(name)) {
+      await lib('pdfjs'); pdfjsLib.GlobalWorkerOptions.workerSrc = EXTRA.pdfworker;
+      const doc = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+      for (let p = 1; p <= doc.numPages; p++) {
+        const c = await (await doc.getPage(p)).getTextContent(), lines = {};
+        c.items.forEach(it => { const y = Math.round(it.transform[5]); (lines[y] = lines[y] || []).push(it); });
+        text += Object.keys(lines).sort((x, y) => y - x).map(y => lines[y].sort((u, v) => u.transform[4] - v.transform[4]).map(i => i.str).join(' ')).join('\n') + '\n';
+      }
+    } else text = await file.text();
+    return parseList(text);
+  }
+  function parseList(text) {
+    const out = [], seen = {};
+    String(text).split(/\r?\n/).forEach(line => {
+      const m = line.match(/[\w.+'-]+@[\w-]+(\.[\w-]+)+/);
+      if (!m) return;
+      const email = m[0].toLowerCase(); if (seen[email]) return; seen[email] = 1;
+      const name = line.replace(m[0], ' ').replace(/^\s*\d+[.)-]?\s+/, '').replace(/[|,;\t:]+/g, ' ').replace(/\s+/g, ' ').trim();
+      out.push({ name: name, email: email });
+    });
+    return out;
+  }
+  function groupPanel(d, reload, el) {
+    const g = d.group, S = C().S, admin = S.user && S.user.admin, { dialog, busy, errText } = C();
+    if (!admin) $$('#ged,#gdel,#sadd,#madd,[data-sed],[data-sdel],[data-mrm],[data-ovon],[data-ovoff],[data-dates]').forEach(x => x.remove());
+    if (!admin) { const cr = $('.crumbs'); if (cr) cr.innerHTML = `<a href="#/trainer">${t('trainerNav')}</a> / ${esc(g.id)}`; }
+    if (!el) return;
+    const flags = [['openSentAt', 'fl_open'], ['remindSentAt', 'fl_remind'], ['resultsSentAt', 'fl_results'], ['mgmtSentAt', 'fl_mgmt']].map(f => `<span class="pill ${g[f[0]] ? 'ok' : ''}">${g[f[0]] ? '✓' : '○'} ${t(f[1])}</span>`).join(' ');
+    const ci = d.companyInfo;
+    el.innerHTML = (g.flow ? `<section class="card" style="margin:16px 0"><div class="toolbar"><h2 style="margin:0;flex:1">${t('flowT')}</h2>${admin ? `<button class="btn small ghost" id="fpe">${t('editPlan')}</button>` : ''}</div>
+      <div class="okvs"><div class="okv"><span>${t('startDate')} – ${t('lastDay')}</span><b class="mono">${g.startDate} → ${g.lastDay}</b></div><div class="okv"><span>${t('assessWin')}</span><b class="mono">${g.assessFrom} → ${g.assessTo}</b></div>
+      <div class="okv"><span>${t('accessUntil')}</span><b class="mono">${g.accessTo}</b></div><div class="okv"><span>${t('mgmtDay')}</span><b class="mono">${g.mgmtDay}</b></div>
+      <div class="okv"><span>${t('audience')}</span><b>${t('au_' + (g.audience || 'all'))}</b></div><div class="okv"><span>${t('trainer')}</span><b class="mono">${esc(g.trainers || '—')}</b></div>
+      ${g.ref ? `<div class="okv"><span>${t('requestRef')}</span><b class="mono">${admin ? `<a href="#/admin-req/${encodeURIComponent(g.ref)}">${esc(g.ref)}</a>` : esc(g.ref)}</b></div>` : ''}<div class="okv"><span>${t('codeMode')}</span><b>${g.codeMode ? t('cm_' + g.codeMode) : '—'}</b></div></div>
+      <p>${t('sentFlags')}: ${flags}</p>
+      ${admin && d.codes && d.codes.length ? `<details><summary>${t('codesT')} (${d.codes.length})</summary><table class="table"><tr><th>${t('accessCode')}</th><th>${t('seats')}</th><th></th></tr>${d.codes.map(c => `<tr><td class="mono">${esc(c.code)} <button class="btn small ghost" data-cp="${esc(c.code)}">${t('copy')}</button></td><td class="mono">${c.used}/${c.seats}</td><td class="hint mono">${esc(c.redeemedBy)}</td></tr>`).join('')}</table></details>` : ''}
+      ${admin && ci ? `<details><summary>${t('companyInfo')}</summary><div class="okvs">${['company', 'managerName', 'managerTitle', 'managerEmail', 'managerMobile', 'companyEmail', 'companyPhone', 'city', 'address', 'crNo'].filter(k => ci[k]).map(k => `<div class="okv"><span>${esc(regLabel(k))}</span><b>${esc(ci[k])}</b></div>`).join('')}</div></details>` : ''}
+      ${admin ? `<details><summary>${t('mgmtFb')} (${(d.mgmt || []).length})</summary>${(d.mgmt || []).length ? d.mgmt.map(m => `<p><b>${esc(m.name)}</b> ${esc(m.title || '')} · ${fd(m.time)} · ${m.answers.rec ? esc(t('mrec_' + m.answers.rec)) : ''}<br><span class="hint">${esc([m.answers.strengths, m.answers.improve, m.answers.topics].filter(Boolean).join(' · '))}</span></p>`).join('') : `<p class="hint">${t('noMgmt')}</p>`}</details>` : ''}
+      </section>` : '') +
+      (admin ? `<div class="toolbar ops-acts"><button class="btn small gold" id="fadd">＋ ${t('addOne')}</button> <button class="btn small ghost" id="fimp">${t('importT')}</button> <button class="btn small ghost" id="ftpl">${t('template')}</button>
+        <button class="btn small ghost" id="fres">${t('sendResults')}</button> <button class="btn small ghost" id="fdet">${t('sendDetailed')}</button> <button class="btn small ghost" id="fmg">${t('sendMgmt')}</button> <button class="btn small ghost" id="fml">${t('mgmtLink')}</button></div>` : '');
+    // per-member: certificate state + override
+    $$('table.table tr').forEach(tr => {
+      const em = tr.querySelector('.hint.mono'); if (!em) return;
+      const m = d.members.find(x => x.email === em.textContent.trim()); if (!m) return;
+      const cell = tr.querySelector('td.acts'); if (!cell) return;
+      if (m.certMailed) cell.insertAdjacentHTML('afterbegin', `<span class="pill ok" title="${esc(m.certMailed)}">✉ ${t('certSent')}</span> `);
+      if (admin) cell.insertAdjacentHTML('beforeend', ` <button class="btn small ghost" data-force="${esc(m.email)}">${t('forceCert')}</button>`);
+    });
+    $$('[data-cp]').forEach(b => b.onclick = () => copy(b.dataset.cp));
+    $$('[data-force]').forEach(b => b.onclick = async () => {
+      const m = d.members.find(x => x.email === b.dataset.force);
+      const v = await dialog(t('forceCert') + ' — ' + m.name, [{ name: 'type', label: t('certType'), type: 'select', value: 'Completion', options: [['Completion', 'Completion'], ['Attendance', 'Attendance'], ['Qualification', 'Qualification']] }, { name: 'reason', label: t('reasonF'), type: 'textarea' }],
+        { text: t('forceCertD'), submit: v => api('adminForceCert', { email: m.email, course: g.course, type: v.type, reason: v.reason }) });
+      if (v) reload(t('certSent'));
+    });
+    const fpe = $('#fpe');
+    if (fpe) fpe.onclick = async () => {
+      const v = await dialog(t('editPlan'), [{ name: 'startDate', label: t('startDate'), type: 'date', value: g.startDate }, { name: 'lastDay', label: t('lastDay'), type: 'date', value: g.lastDay },
+        { name: 'audience', label: t('audience'), type: 'select', value: g.audience || 'all', options: ['all', 'trainees', 'management'].map(k => [k, t('au_' + k)]) }, { name: 'trainers', label: t('trainersF'), value: g.trainers, ltr: true },
+        { name: 'location', label: t('location'), value: g.location }, { name: 'reason', label: t('reasonF'), type: 'textarea' }], { submit: v => api('adminSaveFlow', Object.assign({ id: g.id }, v)) });
+      if (v) reload(t('saved'));
+    };
+    const addList = async list => {
+      if (!list.length) return toast(t('importNone'));
+      const ok = await dialog(t('importT'), [], { text: t('importFound', { n: list.length }) + '\n' + list.slice(0, 30).map(x => `${x.name || '—'} <${x.email}>`).join('\n') + (list.length > 30 ? '\n…' : ''), ok: t('addOne') });
+      if (!ok) return;
+      try { const r = await api('managerAddTrainees', { company: g.company, trainees: list }); reload(`${t('saved')} · +${r.added.length}${r.skipped.length ? ' · ' + r.skipped.length + ' ↺' : ''}`); }
+      catch (x) { toast(errText(x)); }
+    };
+    const fadd = $('#fadd');
+    if (fadd) fadd.onclick = async () => { const v = await dialog(t('addOne'), [{ name: 'list', label: t('addOneD'), type: 'textarea', max: 20000 }], {}); if (v) addList(parseList(v.list.split(/\n/).map(l => l.replace(/^(.*?)[,;\t]\s*(\S+@\S+)/, '$1 $2')).join('\n'))); };
+    const fimp = $('#fimp');
+    if (fimp) fimp.onclick = async () => { const f = await fileInput('.xlsx,.xls,.csv,.docx,.pdf,.txt'); if (!f) return; try { addList(await readTrainees(f)); } catch (x) { toast(errText(x)); } };
+    const ftpl = $('#ftpl'); if (ftpl) ftpl.onclick = () => C().excelTemplate();
+    const send = async (b, detailed) => {
+      const v = await dialog(detailed ? t('sendDetailed') : t('sendResults'), [{ name: 'to', label: t('sendTo'), type: 'email', ltr: true }], { submit: v => api('adminSendResults', { id: g.id, detailed: detailed, to: v.to }) });
+      if (v) reload(t('q_sentTo') + ' ' + (v.sent || ''));
+    };
+    const fres = $('#fres'); if (fres) fres.onclick = e => send(e.target, false);
+    const fdet = $('#fdet'); if (fdet) fdet.onclick = e => send(e.target, true);
+    const fmg = $('#fmg'); if (fmg) fmg.onclick = async () => { const v = await dialog(t('sendMgmt'), [{ name: 'to', label: t('sendTo'), type: 'email', ltr: true }], { submit: v => api('adminSendMgmt', { id: g.id, to: v.to }) }); if (v) reload(t('q_sentTo') + ' ' + (v.sent || '')); };
+    const fml = $('#fml'); if (fml) fml.onclick = async () => { try { const r = await api('adminSendMgmt', { id: g.id, to: C().S.user.email }); copy(r.link); } catch (x) { toast(errText(x)); } };
+  }
+
+  /* ---------------------------------------------------------------- trainer home */
+  async function trainerHome() {
+    const { view } = C();
+    view(`<p>${t('loading')}</p>`);
+    const r = await api('adminGroups');
+    view(`<h1>${t('trainerHomeT')}</h1><p class="hint">${t('trainerHomeD')}</p><div class="cards">${r.groups.map(g => `<section class="card"><h2 style="margin-top:0">${esc(g.name)}</h2>
+      <p class="hint">${esc(g.company)} · ${esc(g.course)} · ${g.members} ${t('trainees')} · ${g.from ? fd(g.from) + ' – ' + fd(g.to) : ''}</p>
+      <a class="btn small gold" href="#/admin-group/${encodeURIComponent(g.id)}">${t('open')}</a> <a class="btn small ghost" href="#/c/${encodeURIComponent(g.course)}">${t('material')}</a></section>`).join('') || `<p class="hint">${t('noCards')}</p>`}</div>`);
+  }
+
+  /* ---------------------------------------------------------------- trainee course banner */
+  function courseBanner(id) {
+    const f = C().S.flow;
+    if (!f || f.course !== id) return '';
+    const d = today();
+    const msg = f.attempted ? t('flow_done') : d < f.assessFrom ? t('flow_soon', { d: f.assessFrom }) : d <= f.assessTo ? t('flow_open', { d: f.assessTo }) : t('flow_closed', { d: f.assessTo });
+    return `<div class="msg ${!f.attempted && d >= f.assessFrom && d <= f.assessTo ? 'ok' : ''}">${esc(msg)} ${esc(t('flow_access', { d: f.accessTo }))}</div>`;
+  }
+
+  /* ---------------------------------------------------------------- public certificate PDF */
+  async function certPdfButton(r, id, out) {
+    if (!r || !r.valid) return;
+    const b = document.createElement('button'); b.className = 'btn small gold'; b.style.marginTop = '10px'; b.textContent = t('certPdf');
+    out.appendChild(b);
+    b.onclick = async () => {
+      C().busy(b, true);
+      try {
+        const p = String(r.percent || '').replace('%', '');
+        await C().certificatePdf({ manual: true, name: r.name, courseId: r.course, courseTitle: r.course, type: r.type || 'Completion', date: r.date, score: p && !isNaN(p) ? p + '%' : (r.percent || ''), company: r.company,
+          certificateId: id, traineeNo: r.traineeNo, from: r.from, to: r.to, hoursTheory: r.hoursTheory, hoursPractical: r.hoursPractical });
+      } catch (e) { toast(C().errText(e)); }
+      C().busy(b, false);
+    };
+  }
+
+  window.IA_OPS = { feedbackForm, mgmtForm, board, auditTab, rolesTab, settingsExtra, feedbackExtra, request, groupPanel, trainerHome, courseBanner, certPdfButton, parseList, quotePdf };
+})();
