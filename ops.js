@@ -6,6 +6,11 @@
   /* ---------------------------------------------------------------- text */
   const TX = {
     en: {
+      salesT: 'Sales Reports link', salesRfq: 'Sales RFQ no.', salesEng: 'Sales engineer', salesSynced: 'Last synced', salesSync: 'Sync with Sales now',
+      salesD: 'Sales numbers are official: the quotation number comes from Sales Reports. PO, Daftara invoice and receipt numbers are copied both ways; the WMS movement is posted from the Sales invoice.',
+      salesNew: 'Choose the sales engineer who sold this training. A deal is created in Sales Reports for this company and counts in that engineer\'s targets.', salesCreate: 'Create the Sales deal',
+      salesQuote: 'Linked to Sales Reports: the quotation number is the Sales quotation code.', salesOn: 'Linked · {n} sales engineers · last sync {d}', salesOff: 'Not linked (Sales Reports database not found).', salesDone: 'Sync: {x}',
+      e_sales_customer_taken: 'This company belongs to another engineer in Sales Reports: {n}. Choose that engineer, or ask an admin to transfer the customer in Sales Reports.', e_sales_off: 'Sales Reports is not linked.', e_sales_linked: 'Already linked to Sales deal {n}.', e_sales_table_missing: 'Sales Reports table missing: {n}',
       pipelineTab: 'Pipeline', auditTab: 'Audit log', trainerNav: 'My courses (trainer)', rolesT: 'People and roles', role: 'Role', r_admin: 'Admin', r_portal: 'Portal manager', r_trainer: 'Trainer', r_none: 'No role',
       rolesD: 'Admins manage everything, including people and settings. Portal managers run requests, courses, trainees and certificates. Trainers see only the courses assigned to them (any email address).',
       addPerson: 'Add person', assignCourses: 'Assign courses', groupsN: '{n} training groups', assignD: 'Tick the courses this trainer is responsible for. The trainer sees every training group of these courses, now and in future, and nothing else.', onlyAdmins: 'Only admins can change roles.', groupsOf: 'Courses',
@@ -66,6 +71,11 @@
       certPdf: 'Download PDF', loaderD: 'Daily emails run automatically on the first portal visit of the day. Install loader v2 in Apps Script for a fixed 7:00 run.'
     },
     ar: {
+      salesT: 'الربط مع تقارير المبيعات', salesRfq: 'رقم طلب العرض في المبيعات', salesEng: 'مهندس المبيعات', salesSynced: 'آخر مزامنة', salesSync: 'مزامنة مع المبيعات الآن',
+      salesD: 'أرقام المبيعات هي الأرقام الرسمية: رقم عرض السعر يأتي من تقارير المبيعات. تُنسخ أرقام أمر الشراء وفاتورة دفترة وسند القبض في الاتجاهين، وتُرحّل حركة المستودع من فاتورة المبيعات.',
+      salesNew: 'اختر مهندس المبيعات الذي باع هذا التدريب. ستُنشأ صفقة في تقارير المبيعات لهذه الشركة وتُحسب ضمن أهداف المهندس.', salesCreate: 'إنشاء صفقة المبيعات',
+      salesQuote: 'مرتبط بتقارير المبيعات: رقم عرض السعر هو رمز العرض في المبيعات.', salesOn: 'مرتبط · {n} مهندس مبيعات · آخر مزامنة {d}', salesOff: 'غير مرتبط (لم يتم العثور على قاعدة بيانات المبيعات).', salesDone: 'المزامنة: {x}',
+      e_sales_customer_taken: 'هذه الشركة تابعة لمهندس آخر في تقارير المبيعات: {n}. اختر ذلك المهندس أو اطلب من المسؤول نقل العميل.', e_sales_off: 'تقارير المبيعات غير مرتبطة.', e_sales_linked: 'مرتبط بالفعل بصفقة المبيعات {n}.', e_sales_table_missing: 'جدول ناقص في تقارير المبيعات: {n}',
       pipelineTab: 'مسار الطلبات', auditTab: 'سجل التدقيق', trainerNav: 'دوراتي (مدرب)', rolesT: 'الأشخاص والصلاحيات', role: 'الصلاحية', r_admin: 'مسؤول', r_portal: 'مدير البوابة', r_trainer: 'مدرب', r_none: 'بدون صلاحية',
       rolesD: 'المسؤول يدير كل شيء بما في ذلك الأشخاص والإعدادات. مدير البوابة يدير الطلبات والدورات والمتدربين والشهادات. المدرب يرى الدورات المسندة إليه فقط (أي بريد).',
       addPerson: 'إضافة شخص', assignCourses: 'تحديد الدورات', groupsN: '{n} مجموعات تدريب', assignD: 'اختر الدورات التي يتولاها هذا المدرب. سيرى جميع مجموعات التدريب لهذه الدورات حالياً ومستقبلاً، ولا شيء غيرها.', onlyAdmins: 'المسؤولون فقط يغيرون الصلاحيات.', groupsOf: 'الدورات',
@@ -325,6 +335,7 @@
       <h3>${t('sellerT')}</h3><div class="grid2">${F.map(k => `<label class="field"><span>${t('s_' + k)}</span><input name="s_${k}" value="${esc(s.seller[k] || '')}" ${/Ar$/.test(k) ? 'dir="rtl"' : ''}></label>`).join('')}</div>
       <h3>${t('pricesT')}</h3><div class="grid2">${['PC-101', 'SS-101', 'PV-101'].map(c => `<label class="field"><span>${c}</span><input name="p_${c}" type="number" min="0" step="0.01" value="${s.prices[c] != null ? s.prices[c] : ''}"></label>`).join('')}</div>
       ${s.canManage ? `<button class="btn gold">${t('save')}</button>` : `<p class="hint">${t('onlyAdmins')}</p>`}</form>
+      <h3>${t('salesT')}</h3><p class="hint" id="slk">…</p>${s.canManage ? `<button type="button" class="btn small ghost" id="ssall">${t('salesSync')}</button>` : ''}
       <p class="hint" style="margin-top:14px">${esc(t('loaderD'))} · ${t('lastRun')}: <span class="mono">${esc(s.lastDaily || '—')}</span></p>${s.canManage ? `<button class="btn small ghost" id="rund">${t('runDaily')}</button>` : ''}`;
     $('#ops', box).onsubmit = async e => {
       e.preventDefault(); const f = e.target, seller = {}, prices = {};
@@ -332,6 +343,9 @@
       ['PC-101', 'SS-101', 'PV-101'].forEach(c => { const v = f.elements['p_' + c].value; if (v !== '') prices[c] = Number(v); });
       try { await api('opsSaveSettings', { portalManager: f.elements.portalManager.value, mailFrom: f.elements.mailFrom.value, seller, prices }); reload(t('saved')); } catch (x) { toast(C().errText(x)); }
     };
+    api('adminSalesInfo').then(x => { $('#slk', box).textContent = x.on ? t('salesOn', { n: (x.engineers || []).length, d: x.lastSync ? new Date(x.lastSync).toLocaleString() : '—' }) : t('salesOff'); }).catch(() => {});
+    const ssall = $('#ssall', box);
+    if (ssall) ssall.onclick = async () => { C().busy(ssall, true); try { const r = await api('adminSalesSync'); toast(t('salesDone', { x: JSON.stringify(r.result) })); } catch (x) { toast(C().errText(x)); } C().busy(ssall, false); };
     const rd = $('#rund', box);
     if (rd) rd.onclick = async () => { C().busy(rd, true); try { const r = await api('adminRunDaily'); toast(t('dailyDone', { x: JSON.stringify(r.result) })); } catch (x) { toast(C().errText(x)); } C().busy(rd, false); };
   }
@@ -359,7 +373,7 @@
   async function request(ref) {
     const { view, msgBox, dialog, busy, errText } = C();
     view(`<p>${t('loading')}</p>`);
-    const d = await api('adminRequest', { ref: ref });
+    const [d, sinfo] = await Promise.all([api('adminRequest', { ref: ref }), api('adminSalesInfo').catch(() => ({ on: false }))]);
     const a = d.request, reg = d.registration, g = d.group, st = stageKey(a.stage), si = STAGES.indexOf(st);
     let quote = null; try { quote = a.quoteData ? JSON.parse(a.quoteData) : null; } catch (e) {}
     const reload = m => { if (m) flash(m); request(ref); };
@@ -379,7 +393,7 @@
       <label class="field"><span>${t('q_notesAr')}</span><textarea name="notesAr" rows="2" dir="rtl">${esc(quote ? quote.notesAr : d.seller.termsAr || '')}</textarea></label></div>
       <div class="qtot" id="qtot"></div>
       <div class="acts"><button type="button" class="btn small ghost" id="qpv">${t('q_preview')}</button> <button class="btn small dark" data-send="0">${t('q_save')}</button> <button class="btn small gold" data-send="1">${t('q_send')}</button></div></form>
-      ${a.quoteNo ? `<p class="hint">${t('q_no')}: <b class="mono">${esc(a.quoteNo)}</b> · ${fd(a.quoteDate)} ${link(a.quoteUrl)} ${a.quoteSentAt ? ` · ✉ ${fd(a.quoteSentAt)}` : ''}</p>` : ''}`;
+      ${a.salesDealId ? `<p class="hint">${esc(t('salesQuote'))}</p>` : ''}${a.quoteNo ? `<p class="hint">${t('q_no')}: <b class="mono">${esc(a.quoteNo)}</b> · ${fd(a.quoteDate)} ${link(a.quoteUrl)} ${a.quoteSentAt ? ` · ✉ ${fd(a.quoteSentAt)}` : ''}</p>` : ''}`;
     const sf = (id, fields, label, locked) => `<form id="${id}" class="grid4">${fields.map(f => `<label class="field"><span>${esc(f[1])}</span><input name="${f[0]}" type="${f[2] || 'text'}" value="${esc(f[3] == null ? '' : f[3])}" ${f[2] === 'file' ? 'accept="application/pdf,image/*"' : ''} ${locked ? 'disabled' : ''}></label>`).join('')}<div class="acts" style="align-self:end"><button class="btn small gold" ${locked ? 'disabled' : ''}>${esc(label)}</button></div></form>`;
     const lastSug = addD(today(), 7);
     const openForm = g ? `<div class="msg ok"><b>✓ ${t('opened')}</b> — <a href="#/admin-group/${encodeURIComponent(g.id)}">${esc(g.name)}</a> · ${g.members} ${t('trainees')}<br>${t('windows', { a: g.assessFrom, b: g.assessTo, c: g.accessTo, d: g.mgmtDay })}</div>`
@@ -399,6 +413,11 @@
     view(`${msgBox()}<div class="crumbs"><a href="#/admin/pipeline">${t('pipelineTab')}</a> / ${esc(a.ref)}</div>
       <div class="toolbar"><div style="flex:1"><h1 style="margin:0">${esc(a.company || a.ref)}</h1><p class="hint" style="margin:4px 0 0"><span class="mono">${esc(a.ref)}</span> · ${fd(a.time)} · ${esc(a.contact || '')} · <span class="mono">${esc(a.email || '')}</span> · ${esc(a.phone || '')}</p></div>
       <button class="btn small ghost" id="redit">${t('editData')}</button></div>
+      ${sinfo.on ? `<section class="card wstep" id="w_sales"><h2><span class="wn">S</span>${esc(t('salesT'))}</h2>${a.salesDealId
+        ? `<div class="okvs"><div class="okv"><span>${t('salesRfq')}</span><b class="mono">${esc(a.salesRfq)}</b></div><div class="okv"><span>${t('salesEng')}</span><b>${esc(((sinfo.engineers || []).find(x => x.code === a.salesOwner) || {}).name || a.salesOwner)} <span class="mono hint">${esc(a.salesOwner)}</span></b></div>
+          <div class="okv"><span>${t('salesSynced')}</span><b>${a.salesSyncAt ? fd(a.salesSyncAt) : '—'}</b></div></div><p class="hint">${esc(t('salesD'))}</p><button class="btn small ghost" id="ssync">${t('salesSync')}</button>`
+        : `<p class="hint">${esc(t('salesNew'))}</p><form id="sof" class="grid4"><label class="field"><span>${t('salesEng')}</span><select name="owner" class="sel"><option value=""></option>${(sinfo.engineers || []).map(x => `<option value="${esc(x.code)}" ${x.code === a.salesOwner ? 'selected' : ''}>${esc(x.name)} · ${esc(x.code)}</option>`).join('')}</select></label><div class="acts" style="align-self:end"><button class="btn small gold">${t('salesCreate')}</button></div></form>`}
+        ${a.salesNote ? `<div class="msg err">${esc(C().errText(new Error(a.salesNote)))}</div>` : ''}</section>` : ''}
       <div class="wsteps">${STAGES.map((s, i) => `<span class="${i < si ? 'done' : i === si ? 'now' : ''}">${esc(t('st_' + s))}</span>`).join('')}</div>
       ${step(1, 'reg', t('regT'), !!reg, reg ? `<div class="okvs">${kv(t('company'), esc(reg.company))}${kv('Manager', esc(reg.managerName) + ' · <span class="mono">' + esc(reg.managerEmail) + '</span>')}${kv(t('courses'), esc(reg.course))}${kv(t('trainees'), esc(reg.trainees))}${kv(t('location'), esc(reg.location))}${kv('CR', esc(reg.crNo))}</div><button class="btn small ghost" id="regb">${t('regEdit')}</button>`
         : `<p class="hint">${t('regEdit')}: <a href="${esc(d.regLink)}" target="_blank">${esc(d.regLink)}</a></p><button class="btn small gold" id="regb">${t('regEdit')}</button>`)}
@@ -408,6 +427,11 @@
       ${step(5, 'rc', t('rc_t'), !!a.receiptNo, sf('rcf', [['receiptNo', t('rc_no'), 'text', a.receiptNo], ['receiptDate', t('rc_date'), 'date', d10(a.receiptDate)], ['receiptAmount', t('rc_amount'), 'number', a.receiptAmount], ['pdf', t('file'), 'file']], t('save'), !a.invNo) + (a.receiptPdf ? `<p>${link(a.receiptPdf)}</p>` : ''), !a.invNo)}
       ${step(6, 'open', t('open_t'), !!g, openForm, !a.receiptNo)}
       <p class="hint"><a href="#/admin-req-classic/${encodeURIComponent(a.ref)}">${t('classic')}</a></p>`);
+    // sales link
+    const sof = $('#sof');
+    if (sof) sof.onsubmit = async e => { e.preventDefault(); const b = sof.querySelector('button'); if (!sof.elements.owner.value) return; busy(b, true); try { await api('adminSetSalesOwner', { ref: a.ref, owner: sof.elements.owner.value }); reload(t('saved')); } catch (x) { toast(errText(x)); busy(b, false); } };
+    const ssync = $('#ssync');
+    if (ssync) ssync.onclick = async () => { busy(ssync, true); try { await api('adminSalesSync', { ref: a.ref }); reload(t('saved')); } catch (x) { toast(errText(x)); busy(ssync, false); } };
     // quotation
     const qtot = () => {
       const f = $('#qf'); let sub = 0;
