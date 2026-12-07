@@ -6,6 +6,8 @@
   /* ---------------------------------------------------------------- text */
   const TX = {
     en: {
+      st_name: 'Name', st_title: 'Job title', st_phone: 'Mobile', st_courses: 'Courses (trainers)', st_coursesD: 'Trainer: tick the courses this person is responsible for (all training groups, now and later).', st_invite: 'Email a confirmation code so the person creates their own password', st_edit: 'Edit', st_editT: 'Edit staff member', st_resend: 'Send sign-in email', st_pw: 'Password set', st_code: 'Signs in with an email code', st_nopw: 'Waiting for password', st_invited: 'Code sent {d}', st_sent: 'Sign-in email sent to {e}.', st_last: 'Last sign-in', e_trainer_course: 'Choose at least one course for a trainer.', st_emailFixed: 'The email can\'t be changed. To use another email, remove this person and add the new email.',
+      ss_title: 'Create your password', ss_sub: 'Enter the 6-digit code from the invitation email and choose a password. Next time, sign in with your email and this password.', ss_btn: 'Confirm and sign in', ss_link: 'Trainer or staff? First time here — create your password',
       salesT: 'Sales Reports link', salesRfq: 'Sales RFQ no.', salesEng: 'Sales engineer', salesSynced: 'Last synced', salesSync: 'Sync with Sales now',
       salesD: 'Sales numbers are official: the quotation number comes from Sales Reports. PO, Daftara invoice and receipt numbers are copied both ways; the WMS movement is posted from the Sales invoice.',
       salesNew: 'Choose the sales engineer who sold this training. A deal is created in Sales Reports for this company and counts in that engineer\'s targets.', salesCreate: 'Create the Sales deal',
@@ -71,6 +73,8 @@
       certPdf: 'Download PDF', loaderD: 'Daily emails run automatically on the first portal visit of the day. Install loader v2 in Apps Script for a fixed 7:00 run.'
     },
     ar: {
+      st_name: 'الاسم', st_title: 'المسمى الوظيفي', st_phone: 'الجوال', st_courses: 'الدورات (للمدربين)', st_coursesD: 'المدرب: اختر الدورات التي يتولاها (جميع مجموعات التدريب حالياً ومستقبلاً).', st_invite: 'إرسال رمز تأكيد بالبريد لينشئ الشخص كلمة المرور بنفسه', st_edit: 'تعديل', st_editT: 'تعديل بيانات عضو الفريق', st_resend: 'إرسال بريد الدخول', st_pw: 'تم إنشاء كلمة المرور', st_code: 'يدخل برمز يصله بالبريد', st_nopw: 'بانتظار إنشاء كلمة المرور', st_invited: 'أُرسل الرمز {d}', st_sent: 'تم إرسال بريد الدخول إلى {e}.', st_last: 'آخر دخول', e_trainer_course: 'اختر دورة واحدة على الأقل للمدرب.', st_emailFixed: 'لا يمكن تغيير البريد. لاستخدام بريد آخر احذف الشخص وأضف البريد الجديد.',
+      ss_title: 'إنشاء كلمة المرور', ss_sub: 'أدخل الرمز المكوّن من 6 أرقام من بريد الدعوة واختر كلمة مرور. في المرات القادمة سجّل الدخول ببريدك وكلمة المرور هذه.', ss_btn: 'تأكيد وتسجيل الدخول', ss_link: 'مدرب أو من فريق العمل؟ أول مرة — أنشئ كلمة المرور',
       salesT: 'الربط مع تقارير المبيعات', salesRfq: 'رقم طلب العرض في المبيعات', salesEng: 'مهندس المبيعات', salesSynced: 'آخر مزامنة', salesSync: 'مزامنة مع المبيعات الآن',
       salesD: 'أرقام المبيعات هي الأرقام الرسمية: رقم عرض السعر يأتي من تقارير المبيعات. تُنسخ أرقام أمر الشراء وفاتورة دفترة وسند القبض في الاتجاهين، وتُرحّل حركة المستودع من فاتورة المبيعات.',
       salesNew: 'اختر مهندس المبيعات الذي باع هذا التدريب. ستُنشأ صفقة في تقارير المبيعات لهذه الشركة وتُحسب ضمن أهداف المهندس.', salesCreate: 'إنشاء صفقة المبيعات',
@@ -298,28 +302,58 @@
   /* ---------------------------------------------------------------- admin: people and roles */
   async function rolesTab(el, reload) {
     el.innerHTML = t('loading');
-    const [r, gl] = await Promise.all([api('adminAdmins'), api('adminGroups').catch(() => ({ groups: [] }))]);
-    const can = r.canManage, gname = id => { const g = gl.groups.find(x => String(x.id) === String(id)); return g ? g.name : id; };
-    const sel = (x, opts) => `<select class="sel" data-role="${esc(x.email)}" ${can && !x.owner && !x.you ? '' : 'disabled'}>${opts.map(o => `<option value="${o}" ${x.role === o ? 'selected' : ''}>${t('r_' + (o || 'none'))}</option>`).join('')}</select>`;
+    const r = await api('adminAdmins');
+    const can = r.canManage, all = r.admins.concat(r.trainers), courses = r.allCourses || ['PC-101'];
+    const roleOpts = isCo => [['trainer', t('r_trainer')]].concat(isCo ? [['portal', t('r_portal')], ['admin', t('r_admin')]] : []);
+    const status = x => !x.hasPassword && !x.invited && x.role !== 'trainer' ? `<span class="pill">${t('st_code')}</span>` : x.hasPassword ? `<span class="pill ok">${t('st_pw')}</span>` : `<span class="pill gold">${t('st_nopw')}</span>${x.invited ? `<div class="hint">${esc(t('st_invited', { d: fd(x.invited) }))}</div>` : ''}`;
     el.innerHTML = `<p class="hint">${esc(t('rolesD'))}</p>${can ? '' : `<div class="msg">${esc(t('onlyAdmins'))}</div>`}
       <div class="toolbar"><h2 style="margin:0;flex:1">${t('rolesT')}</h2>${can ? `<button class="btn small gold" id="addp">＋ ${t('addPerson')}</button>` : ''}</div>
-      <table class="table"><tr><th>${t('email')}</th><th>${t('role')}</th><th>${t('groupsOf')}</th></tr>
-      ${r.admins.map(x => `<tr><td class="mono">${esc(x.email)}${x.owner ? ' <span class="pill gold">owner</span>' : ''}${x.you ? ' <span class="pill">you</span>' : ''}</td><td>${sel(x, ['admin', 'portal', 'trainer', ''])}</td><td class="hint">—</td></tr>`).join('')}
-      ${r.trainers.map(x => `<tr><td class="mono">${esc(x.email)}</td><td>${sel(x, ['trainer', ''].concat(/@inovex-group\.com$/.test(x.email) ? ['portal', 'admin'] : []))}</td><td>${x.courses.length ? `<b class="mono">${esc(x.courses.join(', '))}</b>` : '<span class="hint">—</span>'}<div class="hint">${esc(t('groupsN', { n: x.groups.length }))}</div><button class="btn small ghost" data-tg="${esc(x.email)}">${t('assignCourses')}</button></td></tr>`).join('')}</table>`;
-    $$('[data-role]', el).forEach(s => s.onchange = async () => {
-      try { await api('adminSetRole', { email: s.dataset.role, role: s.value }); reload(t('saved')); } catch (e) { toast(C().errText(e)); }
-    });
-    $$('[data-tg]', el).forEach(b => b.onclick = async () => {
-      const x = r.trainers.find(y => y.email === b.dataset.tg);
-      const v = await C().dialog(t('assignCourses') + ' — ' + x.email, (r.allCourses || ['PC-101']).map(c => ({ name: 'c_' + c, type: 'checkbox', label: c, value: x.courses.indexOf(c) >= 0 })),
-        { text: t('assignD'), submit: v => api('adminSetTrainerCourses', { email: x.email, courses: Object.keys(v).filter(k => v[k]).map(k => k.slice(2)) }) });
+      <div class="tablewrap"><table class="table"><tr><th>${t('st_name')} / ${t('email')}</th><th>${t('role')}</th><th>${t('groupsOf')}</th><th>${t('status')}</th><th></th></tr>
+      ${all.map(x => `<tr><td><b>${esc(x.name || '—')}</b>${x.title ? `<div class="hint">${esc(x.title)}</div>` : ''}<div class="mono hint">${esc(x.email)}${x.phone ? ' · ' + esc(x.phone) : ''}</div>${x.owner ? ' <span class="pill gold">owner</span>' : ''}${x.you ? ' <span class="pill">you</span>' : ''}</td>
+        <td>${esc(t('r_' + x.role))}</td>
+        <td>${x.role === 'trainer' ? (x.courses.length ? `<b class="mono">${esc(x.courses.join(', '))}</b><div class="hint">${esc(t('groupsN', { n: x.groups.length }))}</div>` : '<span class="hint">—</span>') : '<span class="hint">—</span>'}</td>
+        <td>${status(x)}${x.lastLogin ? `<div class="hint">${t('st_last')}: ${fd(x.lastLogin)}</div>` : ''}</td>
+        <td style="white-space:nowrap">${can ? `<button class="btn small ghost" data-ed="${esc(x.email)}">✎ ${t('st_edit')}</button> ${!x.owner && !x.you ? `<button class="btn small ghost" data-inv="${esc(x.email)}">✉ ${t('st_resend')}</button>` : ''}` : ''}</td></tr>`).join('')}</table></div>`;
+    const courseFields = sel => courses.map(c => ({ name: 'c_' + c, type: 'checkbox', label: c, value: sel.indexOf(c) >= 0 }));
+    const pick = v => Object.keys(v).filter(k => k.indexOf('c_') === 0 && v[k]).map(k => k.slice(2));
+    const check = v => { if (v.role === 'trainer' && !pick(v).length) throw new Error('trainer_course'); };
+    $$('[data-ed]', el).forEach(b => b.onclick = async () => {
+      const x = all.find(y => y.email === b.dataset.ed), isCo = /@inovex-group\.com$/i.test(x.email);
+      const fields = [{ name: 'name', label: t('st_name'), value: x.name, required: true }, { name: 'title', label: t('st_title'), value: x.title },
+        { name: 'phone', label: t('st_phone'), value: x.phone, ltr: true }];
+      if (!x.owner && !x.you) fields.push({ name: 'role', label: t('role'), type: 'select', value: x.role, options: roleOpts(isCo).concat([['', t('r_none')]]) });
+      const v = await C().dialog(t('st_editT') + ' — ' + x.email, fields.concat(courseFields(x.courses)), { text: t('st_emailFixed') + ' ' + t('st_coursesD'),
+        submit: v => { if (v.role === '') return api('adminSetRole', { email: x.email, role: '' }); v.role = v.role || x.role; check(v); return api('adminEditStaff', { email: x.email, name: v.name, title: v.title, phone: v.phone, role: v.role, courses: pick(v) }); } });
       if (v) reload(t('saved'));
+    });
+    $$('[data-inv]', el).forEach(b => b.onclick = async () => {
+      C().busy(b, true);
+      try { await api('adminStaffInvite', { email: b.dataset.inv }); reload(t('st_sent', { e: b.dataset.inv })); } catch (e) { toast(C().errText(e)); C().busy(b, false); }
     });
     const add = $('#addp', el);
     if (add) add.onclick = async () => {
-      const v = await C().dialog(t('addPerson'), [{ name: 'email', label: t('email'), type: 'email', required: true, ltr: true }, { name: 'name', label: t('fullName') },
-        { name: 'role', label: t('role'), type: 'select', value: 'trainer', options: [['trainer', t('r_trainer')], ['portal', t('r_portal')], ['admin', t('r_admin')]] }], { submit: v => api('adminSetRole', v) });
+      const v = await C().dialog(t('addPerson'), [{ name: 'email', label: t('email'), type: 'email', required: true, ltr: true }, { name: 'name', label: t('st_name'), required: true },
+        { name: 'title', label: t('st_title') }, { name: 'phone', label: t('st_phone'), ltr: true },
+        { name: 'role', label: t('role'), type: 'select', value: 'trainer', options: roleOpts(true) }].concat(courseFields([]), [{ name: 'invite', type: 'checkbox', label: t('st_invite'), value: true }]),
+        { text: t('st_coursesD'), submit: v => { check(v); return api('adminSetRole', { email: v.email, name: v.name, title: v.title, phone: v.phone, role: v.role, courses: v.role === 'trainer' ? pick(v) : [], invite: v.invite }); } });
       if (v) reload(t('saved'));
+    };
+  }
+
+  /* ---------------------------------------------------------------- staff: confirm the invitation code + create a password */
+  function staffSetup(email) {
+    const { view, msgBox, busy, errText } = C();
+    email = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email || '') ? email : '';
+    view(`<div class="card auth"><h2>${t('ss_title')}</h2><p class="hint">${t('ss_sub')}</p>${msgBox()}
+      <form id="ssf"><label class="field"><span>${t('email')}</span><input name="email" type="email" required dir="ltr" value="${esc(email)}" autocomplete="username"></label>
+      <label class="field"><span>${t('code')}</span><input class="code" name="code" inputmode="numeric" maxlength="6" required autocomplete="one-time-code"></label>
+      <label class="field"><span>${t('newPassword')}</span><input name="password" type="password" required minlength="8" dir="ltr" autocomplete="new-password"><div class="hint">${t('pwRule')}</div></label>
+      <button class="btn gold" style="width:100%">${t('ss_btn')}</button></form>
+      <div class="links"><a href="#/login">${t('signIn')}</a></div></div>`);
+    $('#ssf').onsubmit = async e => {
+      e.preventDefault(); const f = e.target, b = f.querySelector('button'); busy(b, true);
+      try { C().startSession(await api('staffSetup', { email: f.email.value, code: f.code.value, password: f.password.value, lang: C().S.lang })); }
+      catch (err) { let m = f.parentNode.querySelector('.msg'); if (m) m.remove(); m = document.createElement('div'); m.className = 'msg err'; m.textContent = errText(err); f.parentNode.insertBefore(m, f); busy(b, false); }
     };
   }
 
@@ -650,5 +684,5 @@
     };
   }
 
-  window.IA_OPS = { feedbackForm, mgmtForm, board, auditTab, rolesTab, settingsExtra, feedbackExtra, request, groupPanel, trainerHome, courseBanner, certPdfButton, parseList, quotePdf };
+  window.IA_OPS = { staffSetup, feedbackForm, mgmtForm, board, auditTab, rolesTab, settingsExtra, feedbackExtra, request, groupPanel, trainerHome, courseBanner, certPdfButton, parseList, quotePdf };
 })();

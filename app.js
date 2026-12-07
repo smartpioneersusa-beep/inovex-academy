@@ -144,6 +144,7 @@
       if (!p.length) return IA_PUBLIC.landing(H);
       if (p[0] === 'request') return IA_PUBLIC.request(H);
       if (p[0] === 'register' && p[1] && p[2]) return viewCompanyReg(decodeURIComponent(p[1]), p[2]);
+      if (p[0] === 'staff-setup') return IA_OPS.staffSetup(p[1] ? decodeURIComponent(p[1]) : '');
       if (p[0] === 'admin-login') return viewAdminLogin();
       if (p[0] === 'manager-login') return viewAdminLogin(true);
       if (!S.token) {
@@ -248,7 +249,7 @@
   function startSession(r) {
     S.token = r.token; S.user = r.user; store.set('token', r.token); store.set('pending', null);
     if (r.user.lang && r.user.lang !== S.lang && !store.get('lang')) { S.lang = r.user.lang; }
-    applyLang(); go(r.user.access || r.user.admin ? '/home' : r.user.manager ? '/manager' : '/access');
+    applyLang(); go(r.user.trainer ? '/trainer' : r.user.access || r.user.admin ? '/home' : r.user.manager ? '/manager' : '/access');
   }
   function showErr(form, err) {
     let m = form.parentNode.querySelector('.msg'); if (m) m.remove();
@@ -258,7 +259,7 @@
   function viewLogin() {
     view(`<div class="card auth"><h2>${t('signIn')}</h2>${msgBox()}${loginForm()}
       <div class="links"><span>${t('noAccount')}</span><a href="#/signup">${t('createAccount')}</a><a href="#/forgot">${t('forgot')}</a><a href="#/admin-login">${t('adminSignIn')}</a></div>
-      <div class="links" style="margin-top:6px"><a href="#/manager-login">${t('managerLink')}</a></div></div>`);
+      <div class="links" style="margin-top:6px"><a href="#/manager-login">${t('managerLink')}</a><a href="#/staff-setup">${t('ss_link')}</a></div></div>`);
     bindLogin();
   }
   function viewSignup(invited) {
@@ -773,7 +774,7 @@
     };
     $('#af2').onsubmit = async e => {
       e.preventDefault(); const f = e.target, b = f.querySelector('button'); busy(b, true);
-      try { const r = await api(mgr ? 'managerLogin' : 'adminLogin', { email: email, code: f.code.value }); S.token = r.token; S.user = r.user; store.set('token', r.token); applyLang(); go(mgr ? '/manager' : '/admin'); }
+      try { const r = await api(mgr ? 'managerLogin' : 'adminLogin', { email: email, code: f.code.value }); S.token = r.token; S.user = r.user; store.set('token', r.token); applyLang(); go(mgr ? '/manager' : r.user.trainer ? '/trainer' : '/admin'); }
       catch (err) { showErr(f, err); busy(b, false); }
     };
   }
@@ -1638,7 +1639,7 @@
   }
 
   /* ---------------------------------------------------------------- start */
-  window.IA_CORE = { S, api, t, esc, view, msgBox, busy, dialog, fmtDate, errText, go, loadScript, pdfLibs, snap, fileB64, excelRows, excelTemplate, alertless, downloadCsv, certificatePdf, route };
+  window.IA_CORE = { S, startSession, api, t, esc, view, msgBox, busy, dialog, fmtDate, errText, go, loadScript, pdfLibs, snap, fileB64, excelRows, excelTemplate, alertless, downloadCsv, certificatePdf, route };
   applyLang();
   route();
 })();
