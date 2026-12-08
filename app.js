@@ -752,7 +752,7 @@
       <h2 style="margin-top:10px">${t('accessT')}</h2><p>${t('accessD')}</p>${msgBox()}
       <form id="xf"><label class="field"><span>${t('accessCode')}</span><input name="code" class="mono code" style="font-size:22px;letter-spacing:.15em" dir="ltr" maxlength="20" placeholder="INX-XXXX-XXXX" required></label>
       <button class="btn gold" style="width:100%">${t('redeem')}</button></form>
-      <div class="links"><a href="#/request">${t('requestTraining')}</a><a href="https://wa.me/966509620944" target="_blank" rel="noopener">WhatsApp +966 50 962 0944</a><a href="mailto:j.alnajar@inovex-group.com">j.alnajar@inovex-group.com</a></div></div>`);
+      <div class="links"><a href="#/request">${t('requestTraining')}</a><a href="https://wa.me/966509620944" target="_blank" rel="noopener">WhatsApp +966 50 962 0944</a><a href="tel:+966112714177">☎ <span dir="ltr">+966 11 271 4177</span></a><a href="mailto:j.alnajar@inovex-group.com">j.alnajar@inovex-group.com</a></div></div>`);
     $('#xf').onsubmit = async e => {
       e.preventDefault(); const f = e.target, b = f.querySelector('button'); busy(b, true);
       try { const r = await api('redeem', { code: f.code.value }); S.user = Object.assign(S.user, r.user); S.catalog = null; S.flash = { ok: t('accessOk') }; go('/home'); }

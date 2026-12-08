@@ -90,6 +90,7 @@
     bandT: L('Ready to train your team?', 'هل أنت مستعد لتدريب فريقك؟', 'کیا آپ اپنی ٹیم کی تربیت کے لیے تیار ہیں؟', 'क्या आप अपनी टीम को प्रशिक्षित करने के लिए तैयार हैं?'),
     bandD: L('Send us your training requirements and we will reply within two working days.', 'أرسل لنا متطلبات التدريب وسنرد خلال يومي عمل.', 'اپنی تربیتی ضروریات بھیجیں، ہم دو کاروباری دنوں میں جواب دیں گے۔', 'अपनी प्रशिक्षण आवश्यकताएँ भेजें, हम दो कार्य दिवसों में उत्तर देंगे।'),
     call: L('Call', 'اتصال', 'کال کریں', 'कॉल करें'),
+    landline: L('Landline', 'هاتف ثابت', 'لینڈ لائن', 'लैंडलाइन'),
     faqT: L('Frequently asked questions', 'الأسئلة الشائعة', 'اکثر پوچھے گئے سوالات', 'अक्सर पूछे जाने वाले प्रश्न'),
     formats: L('Theory · Practical · Both — at INOVEX Academy or at your factory', 'نظري · عملي · كلاهما — في أكاديمية INOVEX أو في مصنعك', 'نظری · عملی · دونوں — INOVEX اکیڈمی یا آپ کی فیکٹری میں', 'सिद्धांत · व्यावहारिक · दोनों — INOVEX अकादमी या आपकी फ़ैक्टरी में')
   };
@@ -305,7 +306,7 @@
       <section class="lp-sec lp-faq"><h2>${g(P.faqT)}</h2>${FAQ.map((f, i) => `<details ${i === 0 ? 'open' : ''}><summary>${g(f[0])}</summary><p>${g(f[1])}</p></details>`).join('')}</section>
       <section class="lp-band"><div><h2>${g(P.bandT)}</h2><p>${g(P.bandD)}</p></div>
         <div class="lp-band-cta"><a class="btn gold" href="#/request">${g(P.ctaRequest)}</a>
-        <div class="lp-contact"><a class="btn wa" href="https://wa.me/966509620944" target="_blank" rel="noopener">WhatsApp</a><a class="btn callb" href="tel:+966509620944">${g(P.call)} <span class="mono">+966 50 962 0944</span></a></div>
+        <div class="lp-contact"><a class="btn wa" href="https://wa.me/966509620944" target="_blank" rel="noopener">WhatsApp</a><a class="btn callb" href="tel:+966509620944">${g(P.call)} <span class="mono">+966 50 962 0944</span></a><a class="btn callb" href="tel:+966112714177">${g(P.landline)} <span class="mono">+966 11 271 4177</span></a></div>
         <a class="lp-mail mono" href="mailto:j.alnajar@inovex-group.com">j.alnajar@inovex-group.com</a></div></section>`);
   }
 
