@@ -710,7 +710,7 @@
       ${certFacts(d)}
       <div class="partners">${internal(d.courseId) ? '<span>INOVEX internal training</span>' : (wag(d.courseId) ? '<span>Authorised by</span><img src="/img/wagner.jpg" alt="WAGNER" class="w">' : '') + '<span>In association with</span><img src="/img/alqemma.png" alt="Al Qemma" class="q"><b>Al Qemma Training Institute</b>'}</div>
       <div class="row">${scoreCell}<div>Date<b>${fmtDate(d.date, 'en')}</b></div>
-        <div>Certificate ID<b>${esc(d.certificateId)}</b></div><div class="sig"><img src="/img/stamp.png" alt="" class="stamp">Academy Director<br><span style="font-size:12px;color:#666">INOVEX Group LLC · Riyadh</span></div></div>
+        <div>Certificate ID<b>${esc(d.certificateId)}</b></div><div class="sig"><img src="/img/stamp.png?v=20261214" alt="" class="stamp">Academy Director<br><span style="font-size:12px;color:#666">INOVEX Group LLC · Riyadh</span></div></div>
       <div style="position:absolute;left:0;right:0;bottom:16px;font-size:11px;color:#888">Verify: academy.inovex-group.com/#/cert/${esc(d.certificateId)}</div>
     </div></div></div>`;
     const dir = document.documentElement.dir;
