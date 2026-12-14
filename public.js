@@ -136,10 +136,10 @@
        'جی ہاں۔ INOVEX اکیڈمی تکمیل، حاضری یا اہلیت کے سرٹیفکیٹ جاری کرتی ہے؛ ہر سرٹیفکیٹ کا نمبر آن لائن تصدیق کیا جا سکتا ہے۔',
        'हाँ। INOVEX अकादमी पूर्णता, उपस्थिति या योग्यता प्रमाणपत्र जारी करती है; हर प्रमाणपत्र की संख्या ऑनलाइन सत्यापित की जा सकती है।')],
     [L('How do we request training for our team?', 'كيف نطلب تدريباً لفريقنا؟', 'اپنی ٹیم کے لیے تربیت کیسے طلب کریں؟', 'अपनी टीम के लिए प्रशिक्षण कैसे माँगें?'),
-     L('Fill in the training requirement form on this page or contact us on WhatsApp +966 50 962 0944. We reply within two working days with a recommended program and quotation.',
-       'املأ نموذج متطلبات التدريب في هذه الصفحة أو تواصل معنا عبر واتساب ‎+966 50 962 0944، وسنرد خلال يومي عمل بالبرنامج المقترح وعرض السعر.',
-       'اس صفحے پر تربیتی ضروریات کا فارم بھریں یا واٹس ایپ ‎+966 50 962 0944 پر رابطہ کریں۔ ہم دو کاروباری دنوں میں جواب دیتے ہیں۔',
-       'इस पेज पर प्रशिक्षण आवश्यकता फ़ॉर्म भरें या WhatsApp +966 50 962 0944 पर संपर्क करें। हम दो कार्य दिवसों में उत्तर देते हैं।')]
+     L('Fill in the training requirement form on this page or contact us on WhatsApp +966 57 353 4336. We reply within two working days with a recommended program and quotation.',
+       'املأ نموذج متطلبات التدريب في هذه الصفحة أو تواصل معنا عبر واتساب ‎+966 57 353 4336، وسنرد خلال يومي عمل بالبرنامج المقترح وعرض السعر.',
+       'اس صفحے پر تربیتی ضروریات کا فارم بھریں یا واٹس ایپ ‎+966 57 353 4336 پر رابطہ کریں۔ ہم دو کاروباری دنوں میں جواب دیتے ہیں۔',
+       'इस पेज पर प्रशिक्षण आवश्यकता फ़ॉर्म भरें या WhatsApp +966 57 353 4336 पर संपर्क करें। हम दो कार्य दिवसों में उत्तर देते हैं।')]
   ];
 
   /* ---------------------------------------------------------------- the Training Requirement Form (from the Word/PDF form) */
@@ -306,7 +306,7 @@
       <section class="lp-sec lp-faq"><h2>${g(P.faqT)}</h2>${FAQ.map((f, i) => `<details ${i === 0 ? 'open' : ''}><summary>${g(f[0])}</summary><p>${g(f[1])}</p></details>`).join('')}</section>
       <section class="lp-band"><div><h2>${g(P.bandT)}</h2><p>${g(P.bandD)}</p></div>
         <div class="lp-band-cta"><a class="btn gold" href="#/request">${g(P.ctaRequest)}</a>
-        <div class="lp-contact"><a class="btn wa" href="https://wa.me/966509620944" target="_blank" rel="noopener">WhatsApp</a><a class="btn callb" href="tel:+966509620944">${g(P.call)} <span class="mono">+966 50 962 0944</span></a><a class="btn callb" href="tel:+966112714177">${g(P.landline)} <span class="mono">+966 11 271 4177</span></a></div>
+        <div class="lp-contact"><a class="btn wa" href="https://wa.me/966573534336" target="_blank" rel="noopener">WhatsApp</a><a class="btn callb" href="tel:+966573534336">${g(P.call)} <span class="mono">+966 57 353 4336</span></a><a class="btn callb" href="tel:+966112714177">${g(P.landline)} <span class="mono">+966 11 271 4177</span></a></div>
         <a class="lp-mail mono" href="mailto:j.alnajar@inovex-group.com">j.alnajar@inovex-group.com</a></div></section>`);
   }
 
