@@ -47,7 +47,7 @@
   // Topics: id, label, answer, interest key for the lead
   var TOPICS = {
     en: [
-      { id: "machines", l: "WAGNER powder coating machines", a: "We are the authorized WAGNER reseller in the GCC and Middle East. In stock in Riyadh: WAGNER manual powder coating machines, and automatic guns with reciprocator (for dedicated booths) or without (for any booth). We also supply liquid equipment: airspray, airless, AirCoat and electrostatic." },
+      { id: "machines", l: "WAGNER powder coating machines", a: "We are WAGNER's Strategic Partner in the GCC and Middle East. In stock in Riyadh: WAGNER manual powder coating machines, and automatic guns with reciprocator (for dedicated booths) or without (for any booth). We also supply liquid equipment: airspray, airless, AirCoat and electrostatic." },
       { id: "lines", l: "Complete coating line", a: "We manufacture complete powder and liquid lines in Saudi Arabia with WAGNER Germany: pre-treatment, drying and curing ovens, conveyor, manual or automatic booths, application equipment, filtration and QC. Scope: site survey → layout & fixed quotation → manufacture in KSA → install & commission → training and IMC care. We also relocate and reinstall existing lines.", extra: { l: "Project questionnaire (10 min)", url: "https://www.inovex-group.com/ccp" } },
       { id: "filters", l: "Air filters", a: "Industrial and commercial air filters, made in Riyadh and sized to your booth. Tell us the booth size and filter type and we will quote." },
       { id: "parts", l: "Spare parts", a: "Genuine WAGNER spare parts and wear items, held in stock in Riyadh. Send the part number or a photo of the nameplate and we will check availability." },
@@ -56,7 +56,7 @@
       { id: "fab", l: "Metal fabrication + coating", a: "Send your drawings: our Metal Fabrication Division sources cutting, forming, welding and coating from qualified suppliers, inspects the parts and delivers finished, coated parts on one quote and one invoice." }
     ],
     ar: [
-      { id: "machines", l: "ماكينات WAGNER للطلاء بالبودرة", a: "نحن الموزّع المعتمد لشركة WAGNER في الخليج والشرق الأوسط. متوفر في الرياض: ماكينات WAGNER اليدوية للطلاء بالبودرة، ومسدسات آلية مع رافعة ترددية للكبائن المخصصة أو بدونها لأي كابينة. ونورّد أيضًا معدات الطلاء السائل: الرش الهوائي واللاهوائي وAirCoat والكهروستاتيكي." },
+      { id: "machines", l: "ماكينات WAGNER للطلاء بالبودرة", a: "نحن الشريك الاستراتيجي لـ WAGNER في الخليج والشرق الأوسط. متوفر في الرياض: ماكينات WAGNER اليدوية للطلاء بالبودرة، ومسدسات آلية مع رافعة ترددية للكبائن المخصصة أو بدونها لأي كابينة. ونورّد أيضًا معدات الطلاء السائل: الرش الهوائي واللاهوائي وAirCoat والكهروستاتيكي." },
       { id: "lines", l: "خط طلاء متكامل", a: "نصنّع خطوط البودرة والسائل المتكاملة في المملكة مع WAGNER الألمانية: معالجة مسبقة، وأفران تجفيف ومعالجة، وناقل، وكبائن يدوية أو آلية، ومعدات رش، وفلترة وضبط جودة. المراحل: مسح ميداني ← مخطط وعرض سعر ثابت ← تصنيع في المملكة ← تركيب وتشغيل ← تدريب وعناية IMC. وننقل الخطوط القائمة ونعيد تركيبها.", extra: { l: "استبيان المشروع (10 دقائق)", url: "https://www.inovex-group.com/ccp" } },
       { id: "filters", l: "فلاتر الهواء", a: "فلاتر هواء صناعية وتجارية مصنوعة في الرياض بمقاس كابينتك. أرسل لنا مقاس الكابينة ونوع الفلتر ونرسل لك عرض السعر." },
       { id: "parts", l: "قطع الغيار", a: "قطع غيار WAGNER الأصلية وقطع الاستهلاك متوفرة في الرياض. أرسل رقم القطعة أو صورة لوحة البيانات ونتحقق من التوفر." },
