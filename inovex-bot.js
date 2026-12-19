@@ -29,7 +29,10 @@
       send: "Send", sending: "Sending…", req: "Please add your name and a mobile number.",
       thanks: "Thank you! ✅ Your request reached our team. We'll contact you soon. For faster help, message us on WhatsApp.",
       fail: "Sorry, sending failed. Please message us on WhatsApp or email info@inovex-group.com.",
-      privacy: "We use your details only to answer this request.", open: "Need help? Ask INOVEX"
+      privacy: "We use your details only to answer this request.", open: "Need help? Ask INOVEX",
+      model: "Machine / model (e.g. WAGNER ZIP 52)", partNo: "Part number (if known)",
+      photoHint: "Tip: a photo of the machine nameplate helps us find the right part. You can send it on WhatsApp after you submit.",
+      sendPhoto: "Send nameplate photo on WhatsApp", contWa: "Continue on WhatsApp"
     },
     ar: {
       title: "مساعد انوفيكس", sub: "معدات الطلاء · الخطوط · التدريب",
@@ -40,7 +43,10 @@
       send: "إرسال", sending: "جارٍ الإرسال…", req: "فضلًا أضف الاسم ورقم الجوال.",
       thanks: "شكرًا لك! ✅ وصل طلبك إلى فريقنا وسنتواصل معك قريبًا. وللمساعدة الأسرع راسلنا على واتساب.",
       fail: "عذرًا، تعذّر الإرسال. فضلًا راسلنا على واتساب أو على info@inovex-group.com.",
-      privacy: "نستخدم بياناتك فقط للرد على طلبك.", open: "تحتاج مساعدة؟ اسأل انوفيكس"
+      privacy: "نستخدم بياناتك فقط للرد على طلبك.", open: "تحتاج مساعدة؟ اسأل انوفيكس",
+      model: "الماكينة / الموديل (مثال: WAGNER ZIP 52)", partNo: "رقم القطعة (إن وُجد)",
+      photoHint: "نصيحة: صورة لوحة بيانات الماكينة تساعدنا في تحديد القطعة الصحيحة، ويمكنك إرسالها على واتساب بعد الإرسال.",
+      sendPhoto: "أرسل صورة لوحة البيانات على واتساب", contWa: "تابع عبر واتساب"
     }
   };
 
@@ -145,13 +151,17 @@
 
   function form() {
     var t = T[lang]; say(t.formIntro);
+    var isParts = !!(current && current.id === "parts");
+    if (isParts) say(t.photoHint);
     var f = el("form", { "class": "ixb-f", novalidate: "novalidate" });
+    var partsHtml = isParts ? '<input name="model" maxlength="80" placeholder="' + esc(t.model) + '">' +
+      '<input name="partNo" maxlength="60" placeholder="' + esc(t.partNo) + '">' : "";
     f.innerHTML =
       '<input name="name" maxlength="80" autocomplete="name" placeholder="' + esc(t.f.name) + '">' +
       '<input name="company" maxlength="100" autocomplete="organization" placeholder="' + esc(t.f.company) + '">' +
       '<input name="phone" maxlength="30" type="tel" autocomplete="tel" placeholder="' + esc(t.f.phone) + '">' +
       '<input name="email" maxlength="100" type="email" autocomplete="email" placeholder="' + esc(t.f.email) + '">' +
-      '<input name="city" maxlength="60" placeholder="' + esc(t.f.city) + '">' +
+      '<input name="city" maxlength="60" placeholder="' + esc(t.f.city) + '">' + partsHtml +
       '<textarea name="message" maxlength="1000" placeholder="' + esc(t.f.msg) + '"></textarea>' +
       '<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
       '<div class="err"></div><button type="submit">' + esc(t.send) + '</button>';
@@ -162,12 +172,22 @@
       if (!d.name || d.phone.replace(/\D/g, "").length < 7) { err.textContent = t.req; return; }
       if (d.website) return; // honeypot
       var b = f.querySelector("button"); b.disabled = true; b.textContent = t.sending;
+      if (isParts) {
+        var pre = [];
+        if (d.model) pre.push("Model: " + d.model);
+        if (d.partNo) pre.push("Part no: " + d.partNo);
+        if (pre.length) d.message = (pre.join(" | ") + (d.message ? " | " + d.message : "")).slice(0, 1000);
+        delete d.model; delete d.partNo;
+      }
       d.interest = current ? current.id : "general"; d.interestLabel = current ? current.l : "";
       d.site = CFG.site; d.lang = lang; d.page = location.href.slice(0, 300);
       send(d, function (ok) {
         f.remove();
         say(ok ? t.thanks : t.fail);
-        chips([linkChip(t.wa, waLink((lang === "ar" ? "مرحبًا، أرسلت طلبًا باسم " : "Hello, I sent a request as ") + d.name), "wa"), chip(t.back, menu)]);
+        var waTxt = (lang === "ar" ? "مرحبًا، أرسلت طلبًا باسم " : "Hello, I sent a request as ") + d.name +
+          (d.interestLabel ? (lang === "ar" ? " بخصوص: " : " about: ") + d.interestLabel : "") +
+          (isParts ? (lang === "ar" ? ". سأرسل صورة لوحة البيانات." : ". I will send the nameplate photo.") : "");
+        chips([linkChip(isParts ? t.sendPhoto : t.contWa, waLink(waTxt), "wa"), chip(t.back, menu)]);
         try { if (ok && window.gtag) gtag("event", "generate_lead", { method: "inovex_bot", interest: d.interest }); } catch (e) {}
       });
     };
