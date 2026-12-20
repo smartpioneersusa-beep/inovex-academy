@@ -1,0 +1,24 @@
+{
+  "_note": "Technical terms stay in English in every translation (trainees see these words on the machines). 'ar' = how the trainer may say it in Arabic. 'prompt' helps Whisper recognise the terms; keep it short.",
+  "prompt": "Powder coating course by INOVEX and WAGNER: spray gun, booth, hopper, cyclone, curing oven, pretreatment, grounding, high voltage, kV, film thickness, microns, Faraday cage, adhesion. طلاء بودرة، مسدس الرش، الكابينة، فرن المعالجة، المعالجة المسبقة، التأريض، الجهد العالي.",
+  "terms": [
+    {"en": "powder coating", "ar": ["الطلاء بالبودرة", "طلاء البودرة", "طلاء بودرة", "دهان البودرة", "دهان بودرة"], "keep": "Powder coating"},
+    {"en": "spray gun", "ar": ["مسدس الرش", "مسدس رش"], "keep": "Spray gun"},
+    {"en": "gun", "ar": ["المسدس"], "keep": "Gun"},
+    {"en": "spray booth", "ar": ["كابينة الرش", "غرفة الرش"], "keep": "Spray booth"},
+    {"en": "booth", "ar": ["الكابينة"], "keep": "Booth"},
+    {"en": "hopper", "ar": ["الهوبر"], "keep": "Hopper"},
+    {"en": "cyclone", "ar": ["السيكلون", "الإعصار"], "keep": "Cyclone"},
+    {"en": "curing oven", "ar": ["فرن المعالجة", "فرن التجفيف"], "keep": "Curing oven"},
+    {"en": "pretreatment", "ar": ["المعالجة المسبقة", "المعالجة الأولية"], "keep": "Pretreatment"},
+    {"en": "grounding", "ar": ["التأريض", "الأرضي"], "keep": "Grounding"},
+    {"en": "earthing", "ar": [], "keep": "Grounding"},
+    {"en": "high voltage", "ar": ["الجهد العالي", "الفولتية العالية"], "keep": "High voltage"},
+    {"en": "film thickness", "ar": ["سماكة الطبقة", "سمك الطبقة", "سماكة الفيلم"], "keep": "Film thickness"},
+    {"en": "Faraday cage", "ar": ["قفص فاراداي", "قفص فارادي"], "keep": "Faraday cage"},
+    {"en": "adhesion", "ar": ["الالتصاق"], "keep": "Adhesion"},
+    {"en": "conveyor", "ar": ["السير الناقل", "الناقل"], "keep": "Conveyor"},
+    {"en": "WAGNER", "ar": ["واجنر", "فاغنر", "فاجنر"], "keep": "WAGNER"},
+    {"en": "INOVEX", "ar": ["إينوفكس", "انوفكس"], "keep": "INOVEX"}
+  ]
+}

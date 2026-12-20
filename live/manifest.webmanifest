@@ -1,0 +1,15 @@
+{
+  "name": "INOVEX Live Translation",
+  "short_name": "INOVEX Live",
+  "description": "Live Arabic/English to Bengali subtitles for INOVEX Academy classes.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1C1C1C",
+  "theme_color": "#1C1C1C",
+  "icons": [
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

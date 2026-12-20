@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1C1C1C">
+<title>Live translation · INOVEX Academy</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/favicon-32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="stylesheet" href="css/app.css">
+<style>
+  .langbar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; background:var(--ink); padding:0 14px 10px; position:sticky; top:41px; z-index:4 }
+  .langbar button { border:1px solid #444; background:transparent; color:#fff; border-radius:999px; padding:6px 12px; font:inherit; font-size:15px; cursor:pointer }
+  .langbar button.sel { background:var(--gold); border-color:var(--gold); color:var(--ink); font-weight:600 }
+  .langbar .sp { flex:1 }
+  #jump { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); display:none; background:var(--ink); color:#fff; border:0; border-radius:999px; padding:10px 18px; font:inherit; font-size:15px; box-shadow:0 4px 14px rgba(0,0,0,.25) }
+  /* projector view: ?screen=1 */
+  body.screen { background:#000; color:#fff; overflow:hidden; height:100vh }
+  body.screen header.top, body.screen .langbar, body.screen main { display:none }
+  #stage { display:none }
+  body.screen #stage { display:flex; position:fixed; left:4vw; right:4vw; bottom:6vh; flex-direction:column; gap:2.4vh }
+  #stage .tr { font-size:5.2vw; line-height:1.35; font-weight:600 }
+  #stage .src { font-size:2.2vw; color:#bbb; margin-top:.6vh }
+  #stage .old { opacity:.45 } #stage .old .tr { font-size:3.6vw } #stage .old .src { display:none }
+  #brand { display:none } body.screen #brand { display:flex; position:fixed; top:3vh; left:2.5vw; align-items:center; gap:12px; color:#aaa; font-size:clamp(12px,1.2vw,18px) }
+  #brand img { height:clamp(18px,2vw,30px); filter:brightness(0) invert(1); opacity:.8 }
+  #wait { display:none } body.screen #wait { display:flex; position:fixed; inset:0; align-items:center; justify-content:center; color:#666; font-size:3vw; text-align:center }
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="img/logo.png" alt="INOVEX">
+  <div class="t">Academy · লাইভ অনুবাদ · Live translation</div>
+  <span class="dot" id="dot" title="connection"></span>
+</header>
+<div class="langbar">
+  <span id="langs"></span><span class="sp"></span>
+  <button id="srcBtn" title="Show what the trainer said">Aa</button>
+  <button id="minus">A−</button><button id="plus">A+</button>
+</div>
+<main>
+  <div id="noSession" class="card hidden">
+    <h2>প্রশিক্ষকের QR কোড স্ক্যান করুন</h2>
+    <p>Scan the QR code shown by the trainer to see the live translation.</p>
+    <p class="muted">This page needs the full link from the QR code.</p>
+  </div>
+  <div class="lines" id="lines"><div class="empty" id="empty">প্রশিক্ষক কথা বললে অনুবাদ এখানে দেখা যাবে।<br><small>The translation appears here when the trainer speaks.</small></div></div>
+</main>
+<div id="brand"><img src="img/logo.png" alt="INOVEX"><span>Academy · Live translation <span id="st">●</span></span></div>
+<div id="wait">অনুবাদ এখানে দেখা যাবে · Subtitles appear here</div>
+<div id="stage"></div>
+<button id="jump">↓ নতুন লাইন · New lines</button>
+<script type="module" src="js/watch.js"></script>
+</body>
+</html>

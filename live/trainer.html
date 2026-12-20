@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1C1C1C">
+<title>Trainer · INOVEX Live Translation</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/favicon-32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="stylesheet" href="css/app.css">
+<script src="js/coi.js"></script>
+</head>
+<body>
+<header class="top">
+  <img src="img/logo.png" alt="INOVEX">
+  <div class="t">Academy · Live translation · Trainer</div>
+  <span class="dot" id="netDot" title="Broadcast"></span>
+</header>
+<main>
+
+  <!-- 1. Models -->
+  <section class="card" id="cardModels">
+    <h2>1 · Prepare the translator</h2>
+    <p id="modelsIntro">The speech and translation models run on this phone. They download once (about <b>1.15 GB</b>, use Wi-Fi) and stay saved for next time.</p>
+    <div class="bar"><i id="dlBar"></i></div>
+    <p class="muted" id="dlText">Not downloaded yet.</p>
+    <div class="row">
+      <button class="btn big" id="btnLoad">Download and prepare</button>
+    </div>
+    <p class="muted" id="engineInfo"></p>
+  </section>
+
+  <!-- 2. Speed -->
+  <section class="card hidden" id="cardSpeed">
+    <h2>2 · Speed check</h2>
+    <p id="speedText" class="muted">Checking how fast this phone translates…</p>
+    <p id="speedVerdict"></p>
+  </section>
+
+  <!-- 3. Class -->
+  <section class="card hidden" id="cardClass">
+    <h2>3 · Class</h2>
+    <p class="muted">Main language you speak (English terms inside Arabic are fine):</p>
+    <div class="seg" id="mainLang">
+      <button data-v="ar">العربية</button><button data-v="en">English</button>
+    </div>
+    <p class="muted" style="margin-top:12px">Translate into:</p>
+    <div class="chips" id="targets"></div>
+    <p class="muted">Each extra language adds time per sentence.</p>
+    <div class="row" style="margin-top:12px">
+      <button class="btn big dark" id="btnStart">Start class</button>
+    </div>
+  </section>
+
+  <!-- 4. Live -->
+  <section class="card hidden" id="cardLive">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">Live</h2>
+      <span class="pill" id="statusPill">Starting…</span>
+    </div>
+    <div style="text-align:center">
+      <div class="qr" id="qr" title="Tap to enlarge"></div>
+      <p class="muted">Trainees scan this code. Tap it to show it full screen.<br>
+        <small class="code" id="watchUrl"></small></p>
+      <div class="row" style="justify-content:center">
+        <button class="btn ghost" id="btnCopy">Copy link</button>
+        <a class="btn ghost" id="btnScreen" target="_blank">Projector view</a>
+      </div>
+    </div>
+    <p class="muted" style="margin:14px 0 4px">Mic level <span id="micInfo"></span></p>
+    <div class="meter"><i id="lvl"></i><b id="thr"></b></div>
+    <p class="muted" id="perf"></p>
+    <div class="row" style="margin-top:10px">
+      <button class="btn red" id="btnStop">End class</button>
+    </div>
+  </section>
+
+  <div class="lines" id="lines"></div>
+
+  <!-- Advanced -->
+  <details class="card" id="adv">
+    <summary class="muted">Advanced</summary>
+    <p class="muted">Processing: <select id="engine"><option value="auto">Automatic (graphics chip if available)</option><option value="cpu">Processor only</option></select> (reloads)</p>
+    <p class="muted">Test without speaking: run an audio or video file through the translator (works during a class too).</p>
+    <input type="file" id="testFile" accept="audio/*,video/*">
+    <p class="muted" id="advInfo"></p>
+  </details>
+</main>
+
+<div class="qrfull" id="qrFull">
+  <img src="img/logo.png" alt="INOVEX" style="height:34px;margin-bottom:10px">
+  <h1>লাইভ অনুবাদ দেখতে স্ক্যান করুন</h1>
+  <p style="margin:0 0 6px">Scan to see the live translation · امسح الرمز لمشاهدة الترجمة</p>
+  <div class="qr" id="qrBig"></div>
+  <p class="muted">Tap to close</p>
+</div>
+
+<script type="module" src="js/trainer.js"></script>
+</body>
+</html>
