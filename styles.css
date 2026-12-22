@@ -666,3 +666,4 @@ textarea#taw { font: inherit; padding: 10px; border: 1px solid var(--line, #ccc)
 @media (max-width: 640px) { .ta-bar #tatime { font-size: 20px } .ta-gs button { width: 30px } }
 @media (max-width: 640px) { .ta-head { flex-wrap: wrap } .ta-head img { height: 34px } .ta-t { font-size: 17px } }
 .ta-links { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px }
+.ta-acts { display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end }

@@ -11,7 +11,7 @@
       ta_name: 'Full name', ta_mobile: 'Mobile (WhatsApp)', ta_cv: 'CV (PDF, Word or image, max 5 MB)', ta_send: 'Send me the code', ta_codeSent: 'We sent a 6-digit code to {e}. Enter it below.', ta_verify: 'Confirm', ta_ready: 'Ready to start?', ta_readyD: 'The 60-minute timer starts when you press Start and does not stop if you close the page.', ta_start: 'Start the test', ta_continue: 'Continue the test',
       ta_partA: 'Part A · PC-101 questions', ta_partB: 'Part B · Trainer scenarios', ta_partC: 'Part C · Written answers', ta_left: 'Time left', ta_answered: '{n} of {t} answered', ta_submit: 'Submit the test', ta_confirm: 'Submit now? {n} question(s) are not answered. You cannot change your answers after submitting.', ta_confirm0: 'Submit now? You cannot change your answers after submitting.', ta_writeHint: 'Write in English or Arabic. A clear, practical answer is better than a long one.',
       ta_done: 'Thank you, {n}', ta_doneD: 'Your assessment was received. Our team will review your written answers and CV and contact you.', ta_passed: 'Passed', ta_notPassed: 'Not passed', ta_scoreA: 'PC-101 questions', ta_scoreB: 'Trainer scenarios', ta_total: 'Total', ta_timeUp: 'Time is up — your answers were sent.', ta_saved: 'Saved', ta_resumeHint: 'Already started? Enter the same email and press Send me the code to continue (no CV needed).',
-      tapps: 'Trainer applicants', tapp_link: 'Applicant link', tapp_copy: 'Copy link', tapp_copied: 'Link copied', tapp_none: 'No applicants yet.', tapp_written: 'Written', tapp_decision: 'Decision', tapp_cv: 'CV', tapp_open: 'Open', tapp_status_code_sent: 'Code sent', tapp_status_verified: 'Verified', tapp_status_started: 'In progress', tapp_status_submitted: 'To review', tapp_status_reviewed: 'Reviewed',
+      tapp_edit: 'Edit', tapp_editT: 'Edit applicant', tapp_resend: 'Resend code', tapp_resent: 'A new code was sent to {e}.', tapp_sendRes: 'Send result', tapp_sendResT: 'Email the result to the applicant', tapp_resSent: 'Result emailed to {e}.', tapp_withWritten: 'Include the written-answers mark', tapp_withDecision: 'Include the decision (shortlisted / interview / accepted / not selected)', tapp_msg: 'Message to add (optional)', tapp_resLang: 'Email language', tapp_resendCode: 'Send a new code to the new email', tapp_delQ: 'Delete the application of {n}? This removes the answers too. Give a reason.', e_email_taken: 'Another application already uses this email.', e_tapp_not_done: 'The applicant has not submitted the test yet.', tapps: 'Trainer applicants', tapp_link: 'Applicant link', tapp_copy: 'Copy link', tapp_copied: 'Link copied', tapp_none: 'No applicants yet.', tapp_written: 'Written', tapp_decision: 'Decision', tapp_cv: 'CV', tapp_open: 'Open', tapp_status_code_sent: 'Code sent', tapp_status_verified: 'Verified', tapp_status_started: 'In progress', tapp_status_submitted: 'To review', tapp_status_reviewed: 'Reviewed',
       tapp_dec_: '—', tapp_dec_shortlisted: 'Shortlisted', tapp_dec_interview: 'Interview', tapp_dec_hired: 'Hired', tapp_dec_rejected: 'Rejected', tapp_notes: 'Notes', tapp_saveReview: 'Save review', tapp_byModule: 'PC-101 by module', tapp_answers: 'Answers', tapp_yourAns: 'Answer', tapp_correctAns: 'Correct', tapp_reset: 'Allow a new attempt', tapp_resetQ: 'Clear this applicant\'s answers so they can take the test again? Give a reason.', tapp_delete: 'Delete', tapp_deleteQ: 'Delete this applicant and their answers? Give a reason.', tapp_back: 'All applicants', tapp_scoreOf: 'score /{m}',
       e_tapp_done: 'This email has already completed the trainer assessment.', e_tapp_invalid: 'This test link is not valid any more. Start again from the applicant page.', e_cv_type: 'Upload the CV as PDF, Word or an image.', e_cv_big: 'The CV is too big (max 5 MB).', e_time_over: 'Time is over.', e_code_wait: 'Please wait a minute before asking for a new code.', e_tapp_none: 'No application found for this email. Fill in the form first.', ta_resend: 'Resend code', ta_resendIn: 'Resend code in {s}s', ta_resent: 'A new code was sent to {e}.', ta_changeEmail: 'Wrong email? Change it',
       st_name: 'Name', st_title: 'Job title', st_phone: 'Mobile', st_courses: 'Courses (trainers)', st_coursesD: 'Trainer: tick the courses this person is responsible for (all training groups, now and later).', st_invite: 'Email a confirmation code so the person creates their own password', st_edit: 'Edit', st_editT: 'Edit staff member', st_resend: 'Send sign-in email', st_pw: 'Password set', st_code: 'Signs in with an email code', st_nopw: 'Waiting for password', st_invited: 'Code sent {d}', st_sent: 'Sign-in email sent to {e}.', st_last: 'Last sign-in', e_trainer_course: 'Choose at least one course for a trainer.', st_emailFixed: 'The email can\'t be changed. To use another email, remove this person and add the new email.',
@@ -86,7 +86,7 @@
       ta_name: 'الاسم الكامل', ta_mobile: 'الجوال (واتساب)', ta_cv: 'السيرة الذاتية (PDF أو Word أو صورة، حتى 5 ميغابايت)', ta_send: 'أرسل لي الرمز', ta_codeSent: 'أرسلنا رمزاً من 6 أرقام إلى {e}. أدخله أدناه.', ta_verify: 'تأكيد', ta_ready: 'جاهز للبدء؟', ta_readyD: 'يبدأ مؤقت الـ 60 دقيقة عند الضغط على "ابدأ" ولا يتوقف إذا أغلقت الصفحة.', ta_start: 'ابدأ الاختبار', ta_continue: 'متابعة الاختبار',
       ta_partA: 'الجزء أ · أسئلة PC-101', ta_partB: 'الجزء ب · مواقف تدريبية', ta_partC: 'الجزء ج · إجابات كتابية', ta_left: 'الوقت المتبقي', ta_answered: 'أُجيب {n} من {t}', ta_submit: 'إرسال الاختبار', ta_confirm: 'إرسال الآن؟ هناك {n} سؤال بلا إجابة، ولا يمكن تعديل الإجابات بعد الإرسال.', ta_confirm0: 'إرسال الآن؟ لا يمكن تعديل الإجابات بعد الإرسال.', ta_writeHint: 'اكتب بالعربية أو الإنجليزية. الإجابة الواضحة العملية أفضل من الطويلة.',
       ta_done: 'شكراً لك يا {n}', ta_doneD: 'تم استلام تقييمك. سيراجع فريقنا إجاباتك الكتابية وسيرتك الذاتية ويتواصل معك.', ta_passed: 'ناجح', ta_notPassed: 'غير ناجح', ta_scoreA: 'أسئلة PC-101', ta_scoreB: 'المواقف التدريبية', ta_total: 'المجموع', ta_timeUp: 'انتهى الوقت — تم إرسال إجاباتك.', ta_saved: 'تم الحفظ', ta_resumeHint: 'بدأت من قبل؟ أدخل نفس البريد واضغط "أرسل لي الرمز" للمتابعة (دون سيرة ذاتية).',
-      tapps: 'المتقدمون للتدريب', tapp_link: 'رابط المتقدمين', tapp_copy: 'نسخ الرابط', tapp_copied: 'تم نسخ الرابط', tapp_none: 'لا يوجد متقدمون بعد.', tapp_written: 'الكتابي', tapp_decision: 'القرار', tapp_cv: 'السيرة', tapp_open: 'فتح', tapp_status_code_sent: 'أُرسل الرمز', tapp_status_verified: 'تم التحقق', tapp_status_started: 'قيد الاختبار', tapp_status_submitted: 'بانتظار المراجعة', tapp_status_reviewed: 'تمت المراجعة',
+      tapp_edit: 'تعديل', tapp_editT: 'تعديل بيانات المتقدم', tapp_resend: 'إعادة إرسال الرمز', tapp_resent: 'أُرسل رمز جديد إلى {e}.', tapp_sendRes: 'إرسال النتيجة', tapp_sendResT: 'إرسال النتيجة للمتقدم بالبريد', tapp_resSent: 'أُرسلت النتيجة إلى {e}.', tapp_withWritten: 'تضمين درجة الإجابات الكتابية', tapp_withDecision: 'تضمين القرار (قائمة مختصرة / مقابلة / مقبول / لم يُختر)', tapp_msg: 'رسالة إضافية (اختياري)', tapp_resLang: 'لغة البريد', tapp_resendCode: 'إرسال رمز جديد للبريد الجديد', tapp_delQ: 'حذف طلب {n}؟ سيتم حذف الإجابات أيضاً. اذكر السبب.', e_email_taken: 'يوجد طلب آخر بنفس البريد.', e_tapp_not_done: 'المتقدم لم يرسل الاختبار بعد.', tapps: 'المتقدمون للتدريب', tapp_link: 'رابط المتقدمين', tapp_copy: 'نسخ الرابط', tapp_copied: 'تم نسخ الرابط', tapp_none: 'لا يوجد متقدمون بعد.', tapp_written: 'الكتابي', tapp_decision: 'القرار', tapp_cv: 'السيرة', tapp_open: 'فتح', tapp_status_code_sent: 'أُرسل الرمز', tapp_status_verified: 'تم التحقق', tapp_status_started: 'قيد الاختبار', tapp_status_submitted: 'بانتظار المراجعة', tapp_status_reviewed: 'تمت المراجعة',
       tapp_dec_: '—', tapp_dec_shortlisted: 'قائمة مختصرة', tapp_dec_interview: 'مقابلة', tapp_dec_hired: 'تم التعيين', tapp_dec_rejected: 'مرفوض', tapp_notes: 'ملاحظات', tapp_saveReview: 'حفظ المراجعة', tapp_byModule: 'PC-101 حسب الوحدة', tapp_answers: 'الإجابات', tapp_yourAns: 'الإجابة', tapp_correctAns: 'الصحيحة', tapp_reset: 'السماح بمحاولة جديدة', tapp_resetQ: 'مسح إجابات هذا المتقدم ليعيد الاختبار؟ اذكر السبب.', tapp_delete: 'حذف', tapp_deleteQ: 'حذف هذا المتقدم وإجاباته؟ اذكر السبب.', tapp_back: 'كل المتقدمين', tapp_scoreOf: 'الدرجة /{m}',
       e_tapp_done: 'هذا البريد أكمل تقييم المدربين من قبل.', e_tapp_invalid: 'رابط الاختبار لم يعد صالحاً. ابدأ من جديد من صفحة المتقدمين.', e_cv_type: 'ارفع السيرة الذاتية بصيغة PDF أو Word أو صورة.', e_cv_big: 'السيرة الذاتية كبيرة (الحد 5 ميغابايت).', e_time_over: 'انتهى الوقت.', e_code_wait: 'انتظر دقيقة قبل طلب رمز جديد.', e_tapp_none: 'لا يوجد طلب بهذا البريد. عبّئ النموذج أولاً.', ta_resend: 'إعادة إرسال الرمز', ta_resendIn: 'إعادة الإرسال بعد {s} ث', ta_resent: 'أُرسل رمز جديد إلى {e}.', ta_changeEmail: 'البريد خاطئ؟ غيّره',
       st_name: 'الاسم', st_title: 'المسمى الوظيفي', st_phone: 'الجوال', st_courses: 'الدورات (للمدربين)', st_coursesD: 'المدرب: اختر الدورات التي يتولاها (جميع مجموعات التدريب حالياً ومستقبلاً).', st_invite: 'إرسال رمز تأكيد بالبريد لينشئ الشخص كلمة المرور بنفسه', st_edit: 'تعديل', st_editT: 'تعديل بيانات عضو الفريق', st_resend: 'إرسال بريد الدخول', st_pw: 'تم إنشاء كلمة المرور', st_code: 'يدخل برمز يصله بالبريد', st_nopw: 'بانتظار إنشاء كلمة المرور', st_invited: 'أُرسل الرمز {d}', st_sent: 'تم إرسال بريد الدخول إلى {e}.', st_last: 'آخر دخول', e_trainer_course: 'اختر دورة واحدة على الأقل للمدرب.', st_emailFixed: 'لا يمكن تغيير البريد. لاستخدام بريد آخر احذف الشخص وأضف البريد الجديد.',
@@ -823,6 +823,39 @@
   }
 
   /* ---------------------------------------------------------------- admin: trainer applicants */
+
+  /* admin actions on one trainer applicant (list row and detail page) */
+  const tappDone = x => x.status === 'submitted' || x.status === 'reviewed';
+  const tappBtns = x => `<span class="ta-acts"><a class="btn small ghost" href="#/admin-tapp/${encodeURIComponent(x.id)}">${t('tapp_open')}</a>
+    <button class="btn small ghost" data-ta="edit" data-id="${esc(x.id)}">✎ ${t('tapp_edit')}</button>
+    ${tappDone(x) ? `<button class="btn small ghost" data-ta="result" data-id="${esc(x.id)}">✉ ${t('tapp_sendRes')}</button>` : `<button class="btn small ghost" data-ta="code" data-id="${esc(x.id)}">↻ ${t('tapp_resend')}</button>`}
+    <button class="btn small danger" data-ta="del" data-id="${esc(x.id)}">🗑</button></span>`;
+  function tappWire(root, list, after) {
+    $$('[data-ta]', root).forEach(b => b.onclick = async () => {
+      const x = list.find(y => y.id === b.dataset.id); if (!x) return;
+      const kind = b.dataset.ta;
+      try {
+        if (kind === 'edit') {
+          const v = await C().dialog(t('tapp_editT'), [{ name: 'name', label: t('ta_name'), value: x.name, required: true }, { name: 'email', label: t('email'), type: 'email', value: x.email, required: true, ltr: true },
+            { name: 'mobile', label: t('ta_mobile'), value: x.mobile, required: true, ltr: true }, { name: 'lang', label: t('tapp_resLang'), type: 'select', value: x.lang || 'en', options: [['en', 'English'], ['ar', 'العربية']] }]
+            .concat(tappDone(x) ? [] : [{ name: 'resend', type: 'checkbox', label: t('tapp_resendCode'), value: true }]),
+            { submit: v => api('adminTappEdit', { id: x.id, name: v.name, email: v.email, mobile: v.mobile, lang: v.lang, resend: !!v.resend && v.email.trim().toLowerCase() !== x.email }) });
+          if (v) after(t('saved'));
+        } else if (kind === 'code') {
+          C().busy(b, true); const r = await api('adminTappResend', { id: x.id }); after(t('tapp_resent', { e: r.email }));
+        } else if (kind === 'result') {
+          const v = await C().dialog(t('tapp_sendResT') + ' — ' + x.email, [{ name: 'lang', label: t('tapp_resLang'), type: 'select', value: x.lang || 'en', options: [['en', 'English'], ['ar', 'العربية']] },
+            { name: 'withWritten', type: 'checkbox', label: t('tapp_withWritten'), value: x.writtenTotal !== null }, { name: 'withDecision', type: 'checkbox', label: t('tapp_withDecision'), value: !!x.decision },
+            { name: 'message', label: t('tapp_msg'), type: 'textarea', max: 2000 }],
+            { ok: t('tapp_sendRes'), submit: v => api('adminTappSendResult', { id: x.id, lang: v.lang, withWritten: !!v.withWritten, withDecision: !!v.withDecision, message: v.message }) });
+          if (v) after(t('tapp_resSent', { e: x.email }));
+        } else if (kind === 'del') {
+          const reason = prompt(t('tapp_delQ', { n: x.name })); if (!reason) return;
+          await api('adminTappDelete', { id: x.id, reason: reason }); after(t('saved'), true);
+        }
+      } catch (e) { toast(C().errText(e)); C().busy(b, false); }
+    });
+  }
   async function tappsTab(el) {
     el.innerHTML = t('loading');
     const r = await api('adminTapps'), link = location.origin + '/#/trainer-apply', linkAr = location.origin + '/ar/#/trainer-apply';
@@ -833,8 +866,9 @@
         <td>${x.mcq === null ? '—' : `<b>${x.mcq}</b>/${x.mcqTotal}`}</td><td>${x.scen === null ? '—' : `<b>${x.scen}</b>/${x.scenTotal}`}</td>
         <td>${x.score === null ? '—' : `<b>${x.score}</b>/${x.total} <span class="pill ${x.passed === 'YES' ? 'ok' : 'bad'}">${x.passed === 'YES' ? t('ta_passed') : t('ta_notPassed')}</span>`}</td>
         <td>${x.writtenTotal === null ? '—' : `${x.writtenTotal}/${x.writtenMax}`}</td><td>${esc(t('tapp_dec_' + (x.decision || '')))}</td>
-        <td>${x.cvUrl ? `<a href="${esc(x.cvUrl)}" target="_blank" rel="noopener">${t('tapp_cv')}</a>` : '—'}</td><td><a class="btn small ghost" href="#/admin-tapp/${encodeURIComponent(x.id)}">${t('tapp_open')}</a></td></tr>`).join('')}</table>` : `<p class="hint">${t('tapp_none')}</p>`}`;
+        <td>${x.cvUrl ? `<a href="${esc(x.cvUrl)}" target="_blank" rel="noopener">${t('tapp_cv')}</a>` : '—'}</td><td>${tappBtns(x)}</td></tr>`).join('')}</table>` : `<p class="hint">${t('tapp_none')}</p>`}`;
     $$('[data-cp]', el).forEach(b => b.onclick = () => { try { navigator.clipboard.writeText(b.dataset.cp); toast(t('tapp_copied')); } catch (e) { prompt('', b.dataset.cp); } });
+    tappWire(el, r.apps, m => { toast(m); tappsTab(el); });
   }
   async function tappDetail(id) {
     const { view, busy } = C();
@@ -855,7 +889,8 @@
         <label class="field"><span>${t('tapp_notes')}</span><textarea name="notes" rows="3">${esc(a.notes || '')}</textarea></label>
         ${a.reviewedBy ? `<p class="hint">${esc(a.reviewedBy)} · ${fd(a.reviewedAt)}</p>` : ''}<button class="btn gold">${t('tapp_saveReview')}</button></form>
       <h3>${t('tapp_answers')}</h3>${ansRows(d.mcq, t('ta_partA'))}${ansRows(d.scen, t('ta_partB'))}
-      <div class="toolbar" style="margin-top:18px"><button class="btn small ghost" id="trs">${t('tapp_reset')}</button><button class="btn small danger" id="tdl">${t('tapp_delete')}</button></div>`);
+      <div class="toolbar" style="margin-top:18px" id="tacts">${tappBtns(a).replace(/<a class="btn small ghost" href="#\/admin-tapp\/[^"]*">[^<]*<\/a>/, '')}<button class="btn small ghost" id="trs">${t('tapp_reset')}</button></div>`);
+    tappWire($('#tacts'), [a], (m, gone) => { flash(m); gone ? C().go('/admin/tapps') : tappDetail(id); });
     $('#tgf').onsubmit = async ev => {
       ev.preventDefault(); const f = ev.target, b = f.querySelector('button.gold'), scores = {};
       d.written.forEach(w => { scores[w.id] = f['s_' + w.id].value; });
@@ -864,7 +899,6 @@
     };
     const withReason = async (q, action, after) => { const reason = prompt(q); if (!reason) return; try { await api(action, { id: a.id, reason: reason }); after(); } catch (e) { toast(C().errText(e)); } };
     $('#trs').onclick = () => withReason(t('tapp_resetQ'), 'adminTappReset', () => { flash(t('saved')); tappDetail(id); });
-    $('#tdl').onclick = () => withReason(t('tapp_deleteQ'), 'adminTappDelete', () => { flash(t('saved')); C().go('/admin/tapps'); });
   }
 
   window.IA_OPS = { trainerApply, tappsTab, tappDetail, staffSetup, feedbackForm, mgmtForm, board, auditTab, rolesTab, settingsExtra, feedbackExtra, request, groupPanel, trainerHome, courseBanner, certPdfButton, parseList, quotePdf };
