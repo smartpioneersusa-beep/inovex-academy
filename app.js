@@ -144,6 +144,7 @@
       if (!p.length) return IA_PUBLIC.landing(H);
       if (p[0] === 'request') return IA_PUBLIC.request(H);
       if (p[0] === 'register' && p[1] && p[2]) return viewCompanyReg(decodeURIComponent(p[1]), p[2]);
+      if (p[0] === 'trainer-apply') return IA_OPS.trainerApply();
       if (p[0] === 'staff-setup') return IA_OPS.staffSetup(p[1] ? decodeURIComponent(p[1]) : '');
       if (p[0] === 'admin-login') return viewAdminLogin();
       if (p[0] === 'manager-login') return viewAdminLogin(true);
@@ -172,6 +173,7 @@
       if (p[0] === 'admin-att' && (S.user.admin || S.user.trainer) && p[1]) return viewRegister(decodeURIComponent(p[1]));
       if (p[0] === 'admin-req' && S.user.admin && p[1]) return p[1] === 'new' ? viewRequest('new') : IA_OPS.request(decodeURIComponent(p[1]));
       if (p[0] === 'admin-req-classic' && S.user.admin && p[1]) return viewRequest(decodeURIComponent(p[1]));
+      if (p[0] === 'admin-tapp' && S.user.admin && p[1]) return IA_OPS.tappDetail(decodeURIComponent(p[1]));
       if (p[0] === 'trainer' && S.user.trainer) return IA_OPS.trainerHome();
       if (p[0] === 'pvd') return viewPvdLead();
       if (p[0] === 'pvd-leads') return viewPvdLeads(p[1] === 'all');
@@ -859,7 +861,7 @@
       <div class="kpi"><b>${users.filter(x => state(x) === 'active').length}</b><span>${t('active')}</span></div>
       <div class="kpi"><b>${passedSet.size}</b><span>${t('passed')}</span></div>
       <div class="kpi"><b>${results.length}</b><span>${t('attempts')}</span></div></div>`;
-    const TABS = [['pipeline', t('pipelineTab') + (newReq ? ` (${newReq})` : '')], ['trainees', t('trainees')], ['results', t('results')], ['requests', t('requests') + (newReq ? ` (${newReq})` : '')], ['companies', t('companiesTab')], ['training', t('trainingTab')], ['certs', t('certificates')], ['codes', t('codesTab')], ['feedback', t('feedbackTab')], ['settings', t('settingsTab')], ['admins', t('admins')], ['audit', t('auditTab')]];
+    const TABS = [['pipeline', t('pipelineTab') + (newReq ? ` (${newReq})` : '')], ['trainees', t('trainees')], ['results', t('results')], ['requests', t('requests') + (newReq ? ` (${newReq})` : '')], ['companies', t('companiesTab')], ['training', t('trainingTab')], ['certs', t('certificates')], ['codes', t('codesTab')], ['feedback', t('feedbackTab')], ['settings', t('settingsTab')], ['tapps', t('tapps')], ['admins', t('admins')], ['audit', t('auditTab')]];
     view(`${msgBox()}<h1>${t('admin')}</h1>${kpi}<div class="tabs">${TABS.map(x => `<button data-tab="${x[0]}" class="${tab === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
       <div class="toolbar"><input id="q" placeholder="${t('search')}"><button class="btn small dark" id="csv">${t('exportCsv')}</button></div><div class="tablewrap" id="tb"></div>`);
     app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => viewAdmin(b.getAttribute('data-tab')));
@@ -871,6 +873,7 @@
       if (tab === 'pipeline') return IA_OPS.board($('#tb'), apps.filter(x => { const q = ($('#q').value || '').toLowerCase(); return !q || (x.company + ' ' + x.ref + ' ' + x.contact).toLowerCase().indexOf(q) >= 0; }));
       if (tab === 'audit') return IA_OPS.auditTab($('#tb')).catch(e => alertless(errText(e)));
       if (tab === 'admins') return IA_OPS.rolesTab($('#tb'), reload).catch(e => alertless(errText(e)));
+      if (tab === 'tapps') return IA_OPS.tappsTab($('#tb')).catch(e => alertless(errText(e)));
       const q = ($('#q').value || '').toLowerCase();
       const has = s => !q || String(s).toLowerCase().indexOf(q) >= 0;
       if (tab === 'trainees') {

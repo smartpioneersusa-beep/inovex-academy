@@ -648,3 +648,20 @@ details { margin: 8px 0 } details summary { cursor: pointer; font-weight: 600; p
 .qhr b[dir=rtl] { letter-spacing: 0; font-family: 'Cairo', 'IBM Plex Sans Arabic', sans-serif }
 .mgf textarea, .fb2 textarea { width: 100%; min-height: 60px }
 .okv b.mono { font-size: 14px }
+
+/* trainer applicants assessment */
+.card.ta { max-width: 760px; margin: 24px auto }
+.ta-head { display: flex; gap: 16px; align-items: center; border-bottom: 3px solid var(--gold, #C9A646); padding-bottom: 14px; margin-bottom: 16px }
+.ta-head img { height: 44px; width: auto; max-width: 38%; object-fit: contain } .ta-t { font-weight: 700; font-size: 20px }
+.ta-rules { background: #F7F4EA; border-radius: 10px; padding: 10px 16px; margin: 12px 0 } .ta-rules ul { margin: 6px 0; padding-inline-start: 20px } .ta-rules li { margin: 4px 0 }
+.ta-test { max-width: 900px; margin: 0 auto }
+.ta-bar { position: sticky; top: 0; z-index: 5; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; background: #1C1C1C; color: #fff; border-radius: 0 0 12px 12px; padding: 10px 16px; margin-bottom: 12px }
+.ta-bar .hint { color: #C3C7CB } .ta-bar #tatime { font-family: var(--mono, monospace); font-size: 24px; color: #C9A646 } .ta-bar #tatime.low { color: #ff7b7b } .ta-bar #tasub { margin-inline-start: auto }
+.ta-grid { display: grid; gap: 8px; margin-bottom: 12px } .ta-gs > div { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px }
+.ta-gs button { width: 34px; height: 30px; border: 1px solid var(--line, #ddd); background: #fff; border-radius: 6px; font: inherit; font-size: 13px; cursor: pointer }
+.ta-gs button.done { background: #E3F2E8; border-color: #8cc79f } .ta-gs button.cur { outline: 2px solid #C9A646; font-weight: 700 }
+.ta-score { display: flex; align-items: center; gap: 16px; margin: 14px 0 } .ta-score .big { font-family: var(--mono, monospace); font-size: 44px; font-weight: 700 } .ta-score .big small { font-size: 20px; color: #888 }
+.ta-ans { background: #F7F7F5; border: 1px solid var(--line, #ddd); border-radius: 8px; padding: 10px 12px; margin: 8px 0; white-space: normal }
+textarea#taw { font: inherit; padding: 10px; border: 1px solid var(--line, #ccc); border-radius: 8px }
+@media (max-width: 640px) { .ta-bar #tatime { font-size: 20px } .ta-gs button { width: 30px } }
+@media (max-width: 640px) { .ta-head { flex-wrap: wrap } .ta-head img { height: 34px } .ta-t { font-size: 17px } }

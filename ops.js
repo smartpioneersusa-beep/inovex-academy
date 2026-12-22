@@ -6,6 +6,14 @@
   /* ---------------------------------------------------------------- text */
   const TX = {
     en: {
+      ta_title: 'INOVEX Academy — Trainer Assessment', ta_sub: 'PC-101 Powder Coating · for trainer applicants', ta_intro: 'This assessment is part of your application to become an INOVEX Academy trainer. Fill in your details and upload your CV; we will email you a 6-digit code to start.',
+      ta_rules: 'Rules', ta_r1: 'One attempt only, timed: 60 minutes from when you press Start.', ta_r2: 'Part A: 32 PC-101 questions (pass mark 28). Part B: 8 trainer scenarios (pass mark 6). Part C: 3 written answers, marked by our team.', ta_r3: 'Your answers are saved as you go. When the time ends, the test is sent automatically.', ta_r4: 'Work on your own and do not share the questions.',
+      ta_name: 'Full name', ta_mobile: 'Mobile (WhatsApp)', ta_cv: 'CV (PDF, Word or image, max 5 MB)', ta_send: 'Send me the code', ta_codeSent: 'We sent a 6-digit code to {e}. Enter it below.', ta_verify: 'Confirm', ta_ready: 'Ready to start?', ta_readyD: 'The 60-minute timer starts when you press Start and does not stop if you close the page.', ta_start: 'Start the test', ta_continue: 'Continue the test',
+      ta_partA: 'Part A · PC-101 questions', ta_partB: 'Part B · Trainer scenarios', ta_partC: 'Part C · Written answers', ta_left: 'Time left', ta_answered: '{n} of {t} answered', ta_submit: 'Submit the test', ta_confirm: 'Submit now? {n} question(s) are not answered. You cannot change your answers after submitting.', ta_confirm0: 'Submit now? You cannot change your answers after submitting.', ta_writeHint: 'Write in English or Arabic. A clear, practical answer is better than a long one.',
+      ta_done: 'Thank you, {n}', ta_doneD: 'Your assessment was received. Our team will review your written answers and CV and contact you.', ta_passed: 'Passed', ta_notPassed: 'Not passed', ta_scoreA: 'PC-101 questions', ta_scoreB: 'Trainer scenarios', ta_total: 'Total', ta_timeUp: 'Time is up — your answers were sent.', ta_saved: 'Saved', ta_resumeHint: 'Already started? Enter the same email and press Send me the code to continue (no CV needed).',
+      tapps: 'Trainer applicants', tapp_link: 'Applicant link', tapp_copy: 'Copy link', tapp_copied: 'Link copied', tapp_none: 'No applicants yet.', tapp_written: 'Written', tapp_decision: 'Decision', tapp_cv: 'CV', tapp_open: 'Open', tapp_status_code_sent: 'Code sent', tapp_status_verified: 'Verified', tapp_status_started: 'In progress', tapp_status_submitted: 'To review', tapp_status_reviewed: 'Reviewed',
+      tapp_dec_: '—', tapp_dec_shortlisted: 'Shortlisted', tapp_dec_interview: 'Interview', tapp_dec_hired: 'Hired', tapp_dec_rejected: 'Rejected', tapp_notes: 'Notes', tapp_saveReview: 'Save review', tapp_byModule: 'PC-101 by module', tapp_answers: 'Answers', tapp_yourAns: 'Answer', tapp_correctAns: 'Correct', tapp_reset: 'Allow a new attempt', tapp_resetQ: 'Clear this applicant\'s answers so they can take the test again? Give a reason.', tapp_delete: 'Delete', tapp_deleteQ: 'Delete this applicant and their answers? Give a reason.', tapp_back: 'All applicants', tapp_scoreOf: 'score /{m}',
+      e_tapp_done: 'This email has already completed the trainer assessment.', e_tapp_invalid: 'This test link is not valid any more. Start again from the applicant page.', e_cv_type: 'Upload the CV as PDF, Word or an image.', e_cv_big: 'The CV is too big (max 5 MB).', e_time_over: 'Time is over.', e_code_wait: 'Please wait a minute before asking for a new code.',
       st_name: 'Name', st_title: 'Job title', st_phone: 'Mobile', st_courses: 'Courses (trainers)', st_coursesD: 'Trainer: tick the courses this person is responsible for (all training groups, now and later).', st_invite: 'Email a confirmation code so the person creates their own password', st_edit: 'Edit', st_editT: 'Edit staff member', st_resend: 'Send sign-in email', st_pw: 'Password set', st_code: 'Signs in with an email code', st_nopw: 'Waiting for password', st_invited: 'Code sent {d}', st_sent: 'Sign-in email sent to {e}.', st_last: 'Last sign-in', e_trainer_course: 'Choose at least one course for a trainer.', st_emailFixed: 'The email can\'t be changed. To use another email, remove this person and add the new email.',
       ss_title: 'Create your password', ss_sub: 'Enter the 6-digit code from the invitation email and choose a password. Next time, sign in with your email and this password.', ss_btn: 'Confirm and sign in', ss_link: 'Trainer or staff? First time here — create your password',
       salesT: 'Sales Reports link', salesRfq: 'Sales RFQ no.', salesEng: 'Sales engineer', salesSynced: 'Last synced', salesSync: 'Sync with Sales now',
@@ -73,6 +81,14 @@
       certPdf: 'Download PDF', loaderD: 'Daily emails run automatically on the first portal visit of the day. Install loader v2 in Apps Script for a fixed 7:00 run.'
     },
     ar: {
+      ta_title: 'أكاديمية INOVEX — تقييم المدربين', ta_sub: 'PC-101 الطلاء بالبودرة · للمتقدمين لوظيفة مدرب', ta_intro: 'هذا التقييم جزء من طلبك للانضمام كمدرب في أكاديمية INOVEX. أدخل بياناتك وارفع سيرتك الذاتية، وسنرسل لك رمزاً من 6 أرقام بالبريد للبدء.',
+      ta_rules: 'القواعد', ta_r1: 'محاولة واحدة فقط، ومدتها 60 دقيقة تبدأ عند الضغط على "ابدأ".', ta_r2: 'الجزء أ: 32 سؤالاً من PC-101 (النجاح 28). الجزء ب: 8 مواقف تدريبية (النجاح 6). الجزء ج: 3 إجابات كتابية يقيّمها فريقنا.', ta_r3: 'تُحفظ إجاباتك أولاً بأول، وعند انتهاء الوقت يُرسل الاختبار تلقائياً.', ta_r4: 'أجب بنفسك ولا تشارك الأسئلة مع أحد.',
+      ta_name: 'الاسم الكامل', ta_mobile: 'الجوال (واتساب)', ta_cv: 'السيرة الذاتية (PDF أو Word أو صورة، حتى 5 ميغابايت)', ta_send: 'أرسل لي الرمز', ta_codeSent: 'أرسلنا رمزاً من 6 أرقام إلى {e}. أدخله أدناه.', ta_verify: 'تأكيد', ta_ready: 'جاهز للبدء؟', ta_readyD: 'يبدأ مؤقت الـ 60 دقيقة عند الضغط على "ابدأ" ولا يتوقف إذا أغلقت الصفحة.', ta_start: 'ابدأ الاختبار', ta_continue: 'متابعة الاختبار',
+      ta_partA: 'الجزء أ · أسئلة PC-101', ta_partB: 'الجزء ب · مواقف تدريبية', ta_partC: 'الجزء ج · إجابات كتابية', ta_left: 'الوقت المتبقي', ta_answered: 'أُجيب {n} من {t}', ta_submit: 'إرسال الاختبار', ta_confirm: 'إرسال الآن؟ هناك {n} سؤال بلا إجابة، ولا يمكن تعديل الإجابات بعد الإرسال.', ta_confirm0: 'إرسال الآن؟ لا يمكن تعديل الإجابات بعد الإرسال.', ta_writeHint: 'اكتب بالعربية أو الإنجليزية. الإجابة الواضحة العملية أفضل من الطويلة.',
+      ta_done: 'شكراً لك يا {n}', ta_doneD: 'تم استلام تقييمك. سيراجع فريقنا إجاباتك الكتابية وسيرتك الذاتية ويتواصل معك.', ta_passed: 'ناجح', ta_notPassed: 'غير ناجح', ta_scoreA: 'أسئلة PC-101', ta_scoreB: 'المواقف التدريبية', ta_total: 'المجموع', ta_timeUp: 'انتهى الوقت — تم إرسال إجاباتك.', ta_saved: 'تم الحفظ', ta_resumeHint: 'بدأت من قبل؟ أدخل نفس البريد واضغط "أرسل لي الرمز" للمتابعة (دون سيرة ذاتية).',
+      tapps: 'المتقدمون للتدريب', tapp_link: 'رابط المتقدمين', tapp_copy: 'نسخ الرابط', tapp_copied: 'تم نسخ الرابط', tapp_none: 'لا يوجد متقدمون بعد.', tapp_written: 'الكتابي', tapp_decision: 'القرار', tapp_cv: 'السيرة', tapp_open: 'فتح', tapp_status_code_sent: 'أُرسل الرمز', tapp_status_verified: 'تم التحقق', tapp_status_started: 'قيد الاختبار', tapp_status_submitted: 'بانتظار المراجعة', tapp_status_reviewed: 'تمت المراجعة',
+      tapp_dec_: '—', tapp_dec_shortlisted: 'قائمة مختصرة', tapp_dec_interview: 'مقابلة', tapp_dec_hired: 'تم التعيين', tapp_dec_rejected: 'مرفوض', tapp_notes: 'ملاحظات', tapp_saveReview: 'حفظ المراجعة', tapp_byModule: 'PC-101 حسب الوحدة', tapp_answers: 'الإجابات', tapp_yourAns: 'الإجابة', tapp_correctAns: 'الصحيحة', tapp_reset: 'السماح بمحاولة جديدة', tapp_resetQ: 'مسح إجابات هذا المتقدم ليعيد الاختبار؟ اذكر السبب.', tapp_delete: 'حذف', tapp_deleteQ: 'حذف هذا المتقدم وإجاباته؟ اذكر السبب.', tapp_back: 'كل المتقدمين', tapp_scoreOf: 'الدرجة /{m}',
+      e_tapp_done: 'هذا البريد أكمل تقييم المدربين من قبل.', e_tapp_invalid: 'رابط الاختبار لم يعد صالحاً. ابدأ من جديد من صفحة المتقدمين.', e_cv_type: 'ارفع السيرة الذاتية بصيغة PDF أو Word أو صورة.', e_cv_big: 'السيرة الذاتية كبيرة (الحد 5 ميغابايت).', e_time_over: 'انتهى الوقت.', e_code_wait: 'انتظر دقيقة قبل طلب رمز جديد.',
       st_name: 'الاسم', st_title: 'المسمى الوظيفي', st_phone: 'الجوال', st_courses: 'الدورات (للمدربين)', st_coursesD: 'المدرب: اختر الدورات التي يتولاها (جميع مجموعات التدريب حالياً ومستقبلاً).', st_invite: 'إرسال رمز تأكيد بالبريد لينشئ الشخص كلمة المرور بنفسه', st_edit: 'تعديل', st_editT: 'تعديل بيانات عضو الفريق', st_resend: 'إرسال بريد الدخول', st_pw: 'تم إنشاء كلمة المرور', st_code: 'يدخل برمز يصله بالبريد', st_nopw: 'بانتظار إنشاء كلمة المرور', st_invited: 'أُرسل الرمز {d}', st_sent: 'تم إرسال بريد الدخول إلى {e}.', st_last: 'آخر دخول', e_trainer_course: 'اختر دورة واحدة على الأقل للمدرب.', st_emailFixed: 'لا يمكن تغيير البريد. لاستخدام بريد آخر احذف الشخص وأضف البريد الجديد.',
       ss_title: 'إنشاء كلمة المرور', ss_sub: 'أدخل الرمز المكوّن من 6 أرقام من بريد الدعوة واختر كلمة مرور. في المرات القادمة سجّل الدخول ببريدك وكلمة المرور هذه.', ss_btn: 'تأكيد وتسجيل الدخول', ss_link: 'مدرب أو من فريق العمل؟ أول مرة — أنشئ كلمة المرور',
       salesT: 'الربط مع تقارير المبيعات', salesRfq: 'رقم طلب العرض في المبيعات', salesEng: 'مهندس المبيعات', salesSynced: 'آخر مزامنة', salesSync: 'مزامنة مع المبيعات الآن',
@@ -684,5 +700,163 @@
     };
   }
 
-  window.IA_OPS = { staffSetup, feedbackForm, mgmtForm, board, auditTab, rolesTab, settingsExtra, feedbackExtra, request, groupPanel, trainerHome, courseBanner, certPdfButton, parseList, quotePdf };
+
+  /* ---------------------------------------------------------------- trainer applicants: public assessment link (#/trainer-apply) */
+  const TA_KEY = 'ia_tapp';
+  const taGet = () => { try { return JSON.parse(localStorage.getItem(TA_KEY) || 'null'); } catch (e) { return null; } };
+  const taSet = v => { try { v ? localStorage.setItem(TA_KEY, JSON.stringify(v)) : localStorage.removeItem(TA_KEY); } catch (e) {} };
+  const taHead = () => `<div class="ta-head"><img src="/img/inovex.png" alt="INOVEX"><div><div class="ta-t">${esc(t('ta_title'))}</div><div class="hint">${esc(t('ta_sub'))}</div></div></div>`;
+  const taErr = (box, e) => { box.innerHTML = `<div class="msg err">${esc(C().errText(e))}</div>`; };
+  function trainerApply() {
+    const { view, busy } = C();
+    const st = taGet();
+    if (st && st.id && st.token && st.stage !== 'form') return taIntro(st);
+    view(`<div class="card ta">${taHead()}<p>${esc(t('ta_intro'))}</p>
+      <div class="ta-rules"><b>${t('ta_rules')}</b><ul><li>${t('ta_r1')}</li><li>${t('ta_r2')}</li><li>${t('ta_r3')}</li><li>${t('ta_r4')}</li></ul></div>
+      <div id="tamsg"></div>
+      <form id="taf"><label class="field"><span>${t('ta_name')}</span><input name="name" required minlength="3" autocomplete="name"></label>
+      <label class="field"><span>${t('email')}</span><input name="email" type="email" required dir="ltr" autocomplete="email"></label>
+      <label class="field"><span>${t('ta_mobile')}</span><input name="mobile" type="tel" required dir="ltr" placeholder="+966 5x xxx xxxx" autocomplete="tel"></label>
+      <label class="field"><span>${t('ta_cv')}</span><input name="cv" type="file" accept=".pdf,.doc,.docx,image/jpeg,image/png"></label>
+      <p class="hint">${t('ta_resumeHint')}</p>
+      <button class="btn gold" style="width:100%">${t('ta_send')}</button></form>
+      <form id="tac" style="display:none"><p id="tacd"></p><label class="field"><span>${t('code')}</span><input class="code" name="code" inputmode="numeric" maxlength="6" required autocomplete="one-time-code"></label>
+      <button class="btn gold" style="width:100%">${t('ta_verify')}</button></form></div>`);
+    let email = '';
+    $('#taf').onsubmit = async ev => {
+      ev.preventDefault(); const f = ev.target, b = f.querySelector('button'), box = $('#tamsg'); box.innerHTML = '';
+      const file = f.cv.files[0];
+      if (file && file.size > 5 * 1024 * 1024) return taErr(box, new Error('cv_big'));
+      busy(b, true);
+      try {
+        const cv = file ? { name: file.name, type: file.type || (/\.docx$/i.test(file.name) ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : /\.doc$/i.test(file.name) ? 'application/msword' : 'application/pdf'), data: await C().fileB64(file) } : null;
+        email = f.email.value.trim();
+        await api('tappStart', { name: f.name.value, email: email, mobile: f.mobile.value, cv: cv, lang: C().S.lang });
+        f.style.display = 'none'; $('#tac').style.display = ''; $('#tacd').textContent = t('ta_codeSent', { e: email }); $('#tac [name=code]').focus();
+      } catch (e) { taErr(box, e); busy(b, false); }
+    };
+    $('#tac').onsubmit = async ev => {
+      ev.preventDefault(); const f = ev.target, b = f.querySelector('button'), box = $('#tamsg'); box.innerHTML = ''; busy(b, true);
+      try { const r = await api('tappVerify', { email: email, code: f.code.value }); const v = { id: r.id, token: r.token, name: r.app.name, stage: 'intro' }; taSet(v); taIntro(v, r.app); }
+      catch (e) { taErr(box, e); busy(b, false); }
+    };
+  }
+  function taIntro(st, app) {
+    const { view, busy } = C();
+    const started = app ? app.status === 'started' : st.stage === 'test';
+    view(`<div class="card ta">${taHead()}<h2>${t('ta_ready')}</h2><div class="ta-rules"><ul><li>${t('ta_r1')}</li><li>${t('ta_r2')}</li><li>${t('ta_r3')}</li><li>${t('ta_r4')}</li></ul></div>
+      <p class="hint">${t('ta_readyD')}</p><div id="tamsg"></div><button class="btn gold" id="tago" style="width:100%">${started ? t('ta_continue') : t('ta_start')}</button>
+      <div class="links"><a href="#" id="tanew">${t('back')}</a></div></div>`);
+    $('#tanew').onclick = e => { e.preventDefault(); taSet(null); trainerApply(); };
+    $('#tago').onclick = async () => {
+      const b = $('#tago'); busy(b, true);
+      try { const r = await api('tappBegin', { id: st.id, token: st.token }); if (r.done) return taResult(r.app); st.stage = 'test'; taSet(st); taTest(st, r); }
+      catch (e) { if (/tapp_invalid/.test(String(e.message || e))) taSet(null); taErr($('#tamsg'), e); busy(b, false); }
+    };
+  }
+  function taTest(st, Q) {
+    const { view } = C();
+    const items = Q.mcq.map((q, i) => ({ sec: 'A', k: i, q })).concat(Q.scen.map((q, i) => ({ sec: 'B', k: i, q }))).concat(Q.written.map((q, i) => ({ sec: 'C', k: i, q })));
+    const saved = (Q.saved && Q.saved.a) || {}, savedW = (Q.saved && Q.saved.w) || {};
+    let local = {}; try { local = JSON.parse(localStorage.getItem(TA_KEY + '_' + st.id) || '{}'); } catch (e) {}
+    const A = { mcq: (local.a && local.a.mcq) || saved.mcq || [], scen: (local.a && local.a.scen) || saved.scen || [] }, W = Object.assign({}, savedW, local.w || {});
+    const skew = Date.now() - new Date(Q.now).getTime(), end = new Date(Q.deadline).getTime() + skew;
+    let cur = 0, dirty = false, sending = false, timer = null, saver = null;
+    const rtl = C().S.lang === 'ar' || C().S.lang === 'ur';
+    const isDone = it => it.sec === 'A' ? A.mcq[it.k] !== undefined && A.mcq[it.k] !== null : it.sec === 'B' ? A.scen[it.k] !== undefined && A.scen[it.k] !== null : !!String(W[it.q.id] || '').trim();
+    const keep = () => { dirty = true; try { localStorage.setItem(TA_KEY + '_' + st.id, JSON.stringify({ a: A, w: W })); } catch (e) {} };
+    const secTitle = s => t(s === 'A' ? 'ta_partA' : s === 'B' ? 'ta_partB' : 'ta_partC');
+    view(`<div class="ta-test protect"><div class="ta-bar"><b id="tatime">60:00</b><span class="hint">${t('ta_left')}</span><span id="tacount" class="hint"></span><span id="tasaved" class="hint"></span><button class="btn small gold" id="tasub">${t('ta_submit')}</button></div>
+      <div class="ta-grid" id="tagrid"></div><div class="qcard" id="taq"></div></div>`);
+    const grid = () => { $('#tagrid').innerHTML = ['A', 'B', 'C'].map(s => `<div class="ta-gs"><span class="hint">${secTitle(s)}</span><div>${items.map((it, i) => it.sec === s ? `<button data-i="${i}" class="${i === cur ? 'cur' : ''} ${isDone(it) ? 'done' : ''}">${it.k + 1}</button>` : '').join('')}</div></div>`).join('');
+      $$('#tagrid [data-i]').forEach(b => b.onclick = () => { cur = Number(b.dataset.i); draw(); });
+      const n = items.filter(isDone).length; $('#tacount').textContent = t('ta_answered', { n: n, t: items.length }); };
+    const draw = () => {
+      const it = items[cur], q = it.q;
+      let body;
+      if (it.sec === 'C') body = `<div class="qtext">${esc(q.q)}</div><p class="hint">${t('ta_writeHint')}</p><textarea id="taw" rows="9" maxlength="4000" style="width:100%">${esc(W[q.id] || '')}</textarea>`;
+      else { const v = it.sec === 'A' ? A.mcq[it.k] : A.scen[it.k];
+        body = `<div class="qtext">${esc(q.q)}</div>${q.o.map((o, k) => `<button class="opt ${v === k ? 'sel' : ''}" data-k="${k}"><span class="l">${'ABCD'[k]}</span><span>${esc(o)}</span></button>`).join('')}`; }
+      $('#taq').innerHTML = `<div class="qhead"><span>${secTitle(it.sec)} · ${it.k + 1}/${items.filter(x => x.sec === it.sec).length}</span>${it.sec === 'A' ? `<span class="pill">${t('module')} ${q.m}</span>` : ''}</div>${body}
+        <div class="qnav"><button class="btn ghost" id="tap" ${cur === 0 ? 'disabled' : ''}>${rtl ? '→' : '←'} ${t('prev')}</button>${cur < items.length - 1 ? `<button class="btn dark" id="tan">${t('next')} ${rtl ? '←' : '→'}</button>` : `<button class="btn gold" id="tafin">${t('ta_submit')}</button>`}</div>`;
+      $$('#taq .opt').forEach(b => b.onclick = () => { (it.sec === 'A' ? A.mcq : A.scen)[it.k] = Number(b.dataset.k); keep(); draw(); });
+      const ta = $('#taw'); if (ta) ta.oninput = () => { W[q.id] = ta.value; keep(); grid(); };
+      $('#tap').onclick = () => { cur--; draw(); };
+      if ($('#tan')) $('#tan').onclick = () => { cur++; draw(); };
+      if ($('#tafin')) $('#tafin').onclick = () => submit(false);
+      grid();
+    };
+    const save = async () => { if (!dirty || sending) return; dirty = false; try { await api('tappSave', { id: st.id, token: st.token, answers: A, written: W }); $('#tasaved').textContent = '✓ ' + t('ta_saved'); } catch (e) { dirty = true; } };
+    const stop = () => { clearInterval(timer); clearInterval(saver); window.removeEventListener('hashchange', stop); };
+    const submit = async auto => {
+      if (sending) return;
+      if (!auto) { const left = items.filter(x => !isDone(x)).length; if (!confirm(left ? t('ta_confirm', { n: left }) : t('ta_confirm0'))) return; }
+      sending = true; C().busy($('#tasub'), true);
+      for (let i = 0; i < 3; i++) {
+        try { const r = await api('tappSubmit', { id: st.id, token: st.token, answers: A, written: W }); stop(); taSet(null); try { localStorage.removeItem(TA_KEY + '_' + st.id); } catch (e) {} return taResult(r.app, auto); }
+        catch (e) { if (i === 2) { sending = false; C().busy($('#tasub'), false); toast(C().errText(e)); } else await new Promise(r => setTimeout(r, 2000)); }
+      }
+    };
+    $('#tasub').onclick = () => submit(false);
+    const tick = () => { const ms = end - Date.now(), s = Math.max(0, Math.floor(ms / 1000)); const el = $('#tatime'); if (!el) return stop();
+      el.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); el.className = s < 300 ? 'low' : '';
+      if (ms <= 0) submit(true); };
+    timer = setInterval(tick, 1000); saver = setInterval(save, 45000); tick();
+    window.addEventListener('hashchange', stop);
+    draw();
+  }
+  function taResult(app, auto) {
+    const pass = app.passed === 'YES';
+    C().view(`<div class="card ta">${taHead()}${auto ? `<div class="msg">${t('ta_timeUp')}</div>` : ''}<h2>${esc(t('ta_done', { n: app.name }))}</h2>
+      <div class="ta-score ${pass ? 'ok' : 'bad'}"><div class="big">${app.score}<small>/${app.total}</small></div><span class="pill ${pass ? 'ok' : 'bad'}">${pass ? t('ta_passed') : t('ta_notPassed')}</span></div>
+      <table class="table"><tr><td>${t('ta_scoreA')}</td><td><b>${app.mcq}/${app.mcqTotal}</b> <span class="hint">(≥ ${app.mcqPass})</span></td></tr><tr><td>${t('ta_scoreB')}</td><td><b>${app.scen}/${app.scenTotal}</b> <span class="hint">(≥ ${app.scenPass})</span></td></tr></table>
+      <p>${t('ta_doneD')}</p></div>`);
+  }
+
+  /* ---------------------------------------------------------------- admin: trainer applicants */
+  async function tappsTab(el) {
+    el.innerHTML = t('loading');
+    const r = await api('adminTapps'), link = location.origin + '/#/trainer-apply', linkAr = location.origin + '/ar/#/trainer-apply';
+    const st = x => `<span class="pill ${x.status === 'submitted' ? 'gold' : x.status === 'reviewed' ? 'ok' : ''}">${esc(t('tapp_status_' + x.status))}</span>`;
+    el.innerHTML = `<div class="toolbar" style="flex-wrap:wrap"><b>${t('tapp_link')}:</b> <span class="mono">${esc(link)}</span> <button class="btn small ghost" data-cp="${esc(link)}">${t('tapp_copy')} EN</button> <button class="btn small ghost" data-cp="${esc(linkAr)}">${t('tapp_copy')} AR</button></div>
+      ${r.apps.length ? `<table class="table"><tr><th>${t('created')}</th><th>${t('ta_name')}</th><th>${t('status')}</th><th>PC-101</th><th>${t('ta_scoreB')}</th><th>${t('ta_total')}</th><th>${t('tapp_written')}</th><th>${t('tapp_decision')}</th><th>${t('tapp_cv')}</th><th></th></tr>
+      ${r.apps.map(x => `<tr><td>${fd(x.time)}</td><td><b>${esc(x.name)}</b><div class="mono hint">${esc(x.email)} · ${esc(x.mobile)}</div></td><td>${st(x)}</td>
+        <td>${x.mcq === null ? '—' : `<b>${x.mcq}</b>/${x.mcqTotal}`}</td><td>${x.scen === null ? '—' : `<b>${x.scen}</b>/${x.scenTotal}`}</td>
+        <td>${x.score === null ? '—' : `<b>${x.score}</b>/${x.total} <span class="pill ${x.passed === 'YES' ? 'ok' : 'bad'}">${x.passed === 'YES' ? t('ta_passed') : t('ta_notPassed')}</span>`}</td>
+        <td>${x.writtenTotal === null ? '—' : `${x.writtenTotal}/${x.writtenMax}`}</td><td>${esc(t('tapp_dec_' + (x.decision || '')))}</td>
+        <td>${x.cvUrl ? `<a href="${esc(x.cvUrl)}" target="_blank" rel="noopener">${t('tapp_cv')}</a>` : '—'}</td><td><a class="btn small ghost" href="#/admin-tapp/${encodeURIComponent(x.id)}">${t('tapp_open')}</a></td></tr>`).join('')}</table>` : `<p class="hint">${t('tapp_none')}</p>`}`;
+    $$('[data-cp]', el).forEach(b => b.onclick = () => { try { navigator.clipboard.writeText(b.dataset.cp); toast(t('tapp_copied')); } catch (e) { prompt('', b.dataset.cp); } });
+  }
+  async function tappDetail(id) {
+    const { view, busy } = C();
+    view(t('loading'));
+    let d;
+    try { d = await api('adminTapp', { id: id }); } catch (e) { return view(`<div class="card"><div class="msg err">${esc(C().errText(e))}</div><a class="btn ghost" href="#/admin/tapps">${t('tapp_back')}</a></div>`); }
+    const a = d.app, pass = a.passed === 'YES';
+    const by = Object.keys(d.byModule || {}).map(m => { const v = d.byModule[m], p = v[1] ? v[0] / v[1] : 0; return `<div class="mbar ${p < .7 ? 'low' : ''}"><span>${esc(m)}. ${esc((d.moduleNames || {})[m] || '')}</span><div class="meter"><i style="width:${Math.round(p * 100)}%"></i></div><b>${v[0]}/${v[1]}</b></div>`; }).join('');
+    const ansRows = (list, title) => `<details><summary><b>${title}</b> — ${list.filter(x => x.ok).length}/${list.length}</summary><table class="table">${list.map(x => `<tr><td>${x.k + 1}</td><td>${esc(x.q)}<div class="hint">${t('tapp_yourAns')}: <span style="color:var(--${x.ok ? 'ok' : 'bad'})">${esc(x.given || '—')}</span>${x.ok ? '' : ` · ${t('tapp_correctAns')}: ${esc(x.correct)}`}</div></td><td>${x.ok ? '✓' : '✗'}</td></tr>`).join('')}</table></details>`;
+    view(`${C().msgBox()}<div class="crumbs"><a href="#/admin/tapps">${t('tapp_back')}</a></div><h1>${esc(a.name)}</h1>
+      <p class="mono">${esc(a.email)} · ${esc(a.mobile)} · ${esc(a.id)} · ${(a.lang || 'en').toUpperCase()}${a.cvUrl ? ` · <a href="${esc(a.cvUrl)}" target="_blank" rel="noopener">${t('tapp_cv')}${a.cvName ? ' (' + esc(a.cvName) + ')' : ''}</a>` : ''}</p>
+      <div class="kpis"><div class="kpi"><b>${a.mcq === null ? '—' : a.mcq + '/' + a.mcqTotal}</b><span>${t('ta_scoreA')} (≥ ${a.mcqPass})</span></div><div class="kpi"><b>${a.scen === null ? '—' : a.scen + '/' + a.scenTotal}</b><span>${t('ta_scoreB')} (≥ ${a.scenPass})</span></div>
+      <div class="kpi"><b>${a.score === null ? '—' : a.score + '/' + a.total}</b><span>${a.score === null ? esc(t('tapp_status_' + a.status)) : pass ? t('ta_passed') : t('ta_notPassed')}</span></div><div class="kpi"><b>${a.writtenTotal === null ? '—' : a.writtenTotal + '/' + a.writtenMax}</b><span>${t('tapp_written')}</span></div></div>
+      ${by ? `<h3>${t('tapp_byModule')}</h3><div class="card">${by}</div>` : ''}
+      <h3>${t('ta_partC')}</h3><form id="tgf" class="card">${d.written.map(w => `<div class="field"><b>${esc(w.id)}. ${esc(w.q)}</b>${w.qLang !== w.q ? `<div class="hint">${esc(w.qLang)}</div>` : ''}
+        <div class="ta-ans" dir="auto">${esc(w.answer || '—').replace(/\n/g, '<br>')}</div><label class="field" style="max-width:220px"><span>${esc(t('tapp_scoreOf', { m: w.max }))}</span><input name="s_${esc(w.id)}" type="number" min="0" max="${w.max}" step="1" value="${esc(w.score)}"></label></div>`).join('')}
+        <label class="field"><span>${t('tapp_decision')}</span><select name="decision">${['', 'shortlisted', 'interview', 'hired', 'rejected'].map(v => `<option value="${v}" ${a.decision === v ? 'selected' : ''}>${esc(t('tapp_dec_' + v))}</option>`).join('')}</select></label>
+        <label class="field"><span>${t('tapp_notes')}</span><textarea name="notes" rows="3">${esc(a.notes || '')}</textarea></label>
+        ${a.reviewedBy ? `<p class="hint">${esc(a.reviewedBy)} · ${fd(a.reviewedAt)}</p>` : ''}<button class="btn gold">${t('tapp_saveReview')}</button></form>
+      <h3>${t('tapp_answers')}</h3>${ansRows(d.mcq, t('ta_partA'))}${ansRows(d.scen, t('ta_partB'))}
+      <div class="toolbar" style="margin-top:18px"><button class="btn small ghost" id="trs">${t('tapp_reset')}</button><button class="btn small danger" id="tdl">${t('tapp_delete')}</button></div>`);
+    $('#tgf').onsubmit = async ev => {
+      ev.preventDefault(); const f = ev.target, b = f.querySelector('button.gold'), scores = {};
+      d.written.forEach(w => { scores[w.id] = f['s_' + w.id].value; });
+      busy(b, true);
+      try { await api('adminTappGrade', { id: a.id, scores: scores, decision: f.decision.value, notes: f.notes.value }); flash(t('saved')); tappDetail(id); } catch (e) { toast(C().errText(e)); busy(b, false); }
+    };
+    const withReason = async (q, action, after) => { const reason = prompt(q); if (!reason) return; try { await api(action, { id: a.id, reason: reason }); after(); } catch (e) { toast(C().errText(e)); } };
+    $('#trs').onclick = () => withReason(t('tapp_resetQ'), 'adminTappReset', () => { flash(t('saved')); tappDetail(id); });
+    $('#tdl').onclick = () => withReason(t('tapp_deleteQ'), 'adminTappDelete', () => { flash(t('saved')); C().go('/admin/tapps'); });
+  }
+
+  window.IA_OPS = { trainerApply, tappsTab, tappDetail, staffSetup, feedbackForm, mgmtForm, board, auditTab, rolesTab, settingsExtra, feedbackExtra, request, groupPanel, trainerHome, courseBanner, certPdfButton, parseList, quotePdf };
 })();
