@@ -247,7 +247,7 @@
         if (!ok) { fallback = true; try { f.requestSubmit(); } finally { fallback = false; } return; }
         lead("quote_form", d.interest);
         out.className = "out show"; out.textContent = t.ok + " ";
-        out.appendChild(linkChip(t.wa, "https://wa.me/" + CFG.whatsapp + "?text=" + encodeURIComponent(t.hi + d.name + (d.interestLabel ? " – " + d.interestLabel : ""))));
+        var w = linkChip(t.wa, "https://wa.me/" + CFG.whatsapp + "?text=" + encodeURIComponent(t.hi + d.name + (d.interestLabel ? " – " + d.interestLabel : ""))); w.style.cssText = "text-decoration:underline;font-weight:700"; out.appendChild(w);
         f.reset();
       });
     }, true);
