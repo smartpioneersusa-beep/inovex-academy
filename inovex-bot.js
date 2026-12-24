@@ -188,7 +188,7 @@
           (d.interestLabel ? (lang === "ar" ? " بخصوص: " : " about: ") + d.interestLabel : "") +
           (isParts ? (lang === "ar" ? ". سأرسل صورة لوحة البيانات." : ". I will send the nameplate photo.") : "");
         chips([linkChip(isParts ? t.sendPhoto : t.contWa, waLink(waTxt), "wa"), chip(t.back, menu)]);
-        try { if (ok && window.gtag) gtag("event", "generate_lead", { method: "inovex_bot", interest: d.interest }); } catch (e) {}
+        try { if (ok) (window.gtag || function () { (window.dataLayer = window.dataLayer || []).push(arguments); })("event", "generate_lead", { method: "inovex_bot", interest: d.interest }); } catch (e) {} // pages with Tag Manager only (Academy) have no gtag()
       });
     };
     body.appendChild(f); body.scrollTop = body.scrollHeight;
