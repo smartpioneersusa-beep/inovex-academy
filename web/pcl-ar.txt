@@ -27,7 +27,8 @@
 #ixpl .xp-dark a:not(.xp-b){color:#E3C866}
 #ixpl span[dir=ltr]{white-space:nowrap}#ixpl .xp-tw{overflow-x:auto}#ixpl table{width:100%;border-collapse:collapse;margin-top:18px}#ixpl th,#ixpl td{padding:13px 12px 13px 0;border-top:1px solid var(--ln);text-align:start;vertical-align:top;font-size:16px;line-height:1.55}#ixpl[dir=rtl] th,#ixpl[dir=rtl] td{padding:13px 0 13px 12px}
 #ixpl details{border-top:1px solid var(--ln);padding:15px 0}#ixpl summary{cursor:pointer;font-weight:700;font-size:18px}#ixpl details p{margin:10px 0 0;color:var(--mut)}
-@media(max-width:767px){#ixpl{width:100vw;margin-inline:calc(50% - 50vw)}#ixpl .xp-parts,#ixpl .xp-two{grid-template-columns:minmax(0,1fr)}#ixpl .xp-w{padding:38px 20px}}
+#ixpl{width:100vw;margin-inline:calc(50% - 50vw)}
+@media(max-width:767px){#ixpl .xp-parts,#ixpl .xp-two{grid-template-columns:minmax(0,1fr)}#ixpl .xp-w{padding:38px 20px}}
 </style>
 <div id="ixpl" lang="ar" dir="rtl">
 <div class="xp-w"><p><a href="/powder-coating-lines" lang="en" hreflang="en">English</a></p>
