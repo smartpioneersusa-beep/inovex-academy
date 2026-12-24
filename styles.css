@@ -390,6 +390,7 @@ details.issue { margin: 0 0 14px } details.issue summary { list-style: none; dis
 .lp-mail { color: var(--ink); font-size: 14px; font-weight: 700 }
 .lp-band-cta { justify-items: end } html[dir=rtl] .lp-band-cta { justify-items: start }
 .lp-videos { grid-template-columns: repeat(2, 1fr) } .vid video { object-fit: contain; background: #000 }
+.lp-videos > .vid:first-child:nth-last-child(odd) { grid-column: 1 / -1 }
 @media (max-width: 760px) { .lp-videos { grid-template-columns: 1fr } }
 
 /* audit fixes: compact header on phones, no sideways scroll */

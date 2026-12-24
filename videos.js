@@ -2,6 +2,8 @@
    One entry per video: an MP4 in the "videos" folder (src + poster) or a YouTube ID (youtube: '...').
    Leave the list empty to show "coming soon" tiles. */
 window.ACADEMY_VIDEOS = [
+  { src: '/videos/academy-5.mp4', poster: '/videos/academy-5.jpg', uploaded: '2026-12-17', duration: 'PT35S', portrait: true,
+    title: { en: 'PC-101 first cohort — thank you, GGC-UNIDAR', ar: 'الدفعة الأولى من دورة PC-101 — شكرًا GGC-UNIDAR', ur: 'PC-101 کا پہلا بیچ — شکریہ GGC-UNIDAR', hi: 'PC-101 का पहला बैच — धन्यवाद GGC-UNIDAR' } },
   { src: '/videos/academy-1.mp4', poster: '/videos/academy-1.jpg',
     title: { en: 'WAGNER automatic powder booth in production', ar: 'كابينة بودرة WAGNER الآلية أثناء الإنتاج', ur: 'WAGNER خودکار پاؤڈر بوتھ پیداوار میں', hi: 'उत्पादन में WAGNER स्वचालित पाउडर बूथ' } },
   { src: '/videos/academy-2.mp4', poster: '/videos/academy-2.jpg',
