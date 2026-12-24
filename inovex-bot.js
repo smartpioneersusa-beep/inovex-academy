@@ -188,11 +188,16 @@
           (d.interestLabel ? (lang === "ar" ? " بخصوص: " : " about: ") + d.interestLabel : "") +
           (isParts ? (lang === "ar" ? ". سأرسل صورة لوحة البيانات." : ". I will send the nameplate photo.") : "");
         chips([linkChip(isParts ? t.sendPhoto : t.contWa, waLink(waTxt), "wa"), chip(t.back, menu)]);
-        try { if (ok) (window.gtag || function () { (window.dataLayer = window.dataLayer || []).push(arguments); })("event", "generate_lead", { method: "inovex_bot", interest: d.interest }); } catch (e) {} // pages with Tag Manager only (Academy) have no gtag()
+        if (ok) lead("inovex_bot", d.interest);
       });
     };
     body.appendChild(f); body.scrollTop = body.scrollHeight;
     setTimeout(function () { var n = f.querySelector("input[name=name]"); if (n) n.focus(); }, 50);
+  }
+
+  // Counts a lead in Analytics. Pages with Tag Manager only (Academy) have no gtag().
+  function lead(method, interest) {
+    try { (window.gtag || function () { (window.dataLayer = window.dataLayer || []).push(arguments); })("event", "generate_lead", { method: method, interest: interest }); } catch (e) {}
   }
 
   function send(d, cb) {
@@ -209,5 +214,51 @@
   window.addEventListener("hashchange", vis); vis();
   btn.onclick = function () { box.classList.toggle("open"); if (!opened) { opened = true; menu(); } };
   render();
+  // ---------- Website forms (inovex-group.com) ----------
+  // 1) Home page quote form (#qf): sends the request to the INOVEX Leads sheet + info@ email.
+  //    If sending fails, the page's own "open in email / copy" message is shown instead.
+  function quoteForm() {
+    var f = document.getElementById("qf"); if (!f || CFG.site !== "website") return;
+    var g = function (id) { return document.getElementById(id); }, out = g("qout"), tel = g("f-tel"), b = f.querySelector("button[type=submit]");
+    if (!out || !tel || !b || !g("f-name") || !g("f-mail") || !g("f-int")) return;
+    var Q = {
+      en: { b: "Send my request", s: "Sending…", need: "Please add your name, a phone number and a valid email address.", ok: "Thank you! Your request reached our team. We usually reply within one working day.", wa: "Continue on WhatsApp", hi: "Hello, I sent a request on your website as " },
+      ar: { b: "أرسل طلبي", s: "جارٍ الإرسال…", need: "يرجى إدخال الاسم ورقم الهاتف وبريد إلكتروني صحيح.", ok: "شكرًا لك! وصل طلبك إلى فريقنا، ونرد عادةً خلال يوم عمل واحد.", wa: "تابع عبر واتساب", hi: "مرحبًا، أرسلت طلبًا عبر موقعكم باسم " },
+      ur: { b: "میری درخواست بھیجیں", s: "بھیجا جا رہا ہے…", need: "براہِ کرم اپنا نام، فون نمبر اور درست ای میل درج کریں۔", ok: "شکریہ! آپ کی درخواست ہماری ٹیم کو مل گئی ہے۔ ہم عام طور پر ایک کاروباری دن میں جواب دیتے ہیں۔", wa: "واٹس ایپ پر جاری رکھیں", hi: "السلام علیکم، میں نے آپ کی ویب سائٹ پر درخواست بھیجی ہے، نام: " },
+      zh: { b: "发送我的询价", s: "正在发送…", need: "请填写姓名、电话和有效的电子邮件地址。", ok: "谢谢！我们的团队已收到您的询价，通常在一个工作日内回复。", wa: "在 WhatsApp 上继续", hi: "您好，我在贵公司网站提交了询价，姓名：" }
+    };
+    var old = b.innerHTML, busy = false, fallback = false;
+    var label = function (k) { b.innerHTML = ["en", "ar", "ur", "zh"].map(function (l) { return '<span class="' + l + '" lang="' + l + '">' + Q[l][k] + "</span>"; }).join(""); };
+    label("b"); tel.required = true; tel.type = "tel";
+    var hp = el("input", { name: "website", tabindex: "-1", autocomplete: "off", "aria-hidden": "true", style: "position:absolute;top:0;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none;clip-path:inset(50%)" }); f.style.position = "relative"; f.appendChild(hp);
+    f.addEventListener("submit", function (e) {
+      if (fallback) return;                                        // let the page's own handler run
+      e.preventDefault(); e.stopImmediatePropagation(); if (busy) return;
+      var l = document.documentElement.getAttribute("data-lang"), t = Q[l] || Q.en; if (!Q[l]) l = "en";
+      var v = function (id) { var x = g(id); return x ? x.value.trim() : ""; };
+      out.className = "out show";
+      if (!v("f-name") || v("f-tel").replace(/\D/g, "").length < 7 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("f-mail"))) { out.textContent = t.need; return; }
+      if (hp.value) return;
+      busy = true; b.disabled = true; label("s"); out.className = "out"; out.textContent = "";
+      var sel = g("f-int"), opt = sel.options[sel.selectedIndex], keys = ["machines", "lines", "fab", "filters", "parts", "academy", "imc"];
+      var d = { name: v("f-name"), company: v("f-co"), phone: v("f-tel"), email: v("f-mail"), message: v("f-msg"), interest: keys[sel.selectedIndex] || "general", interestLabel: opt ? opt.text : "", site: "website", lang: l, page: location.href.slice(0, 300) };
+      send(d, function (ok) {
+        busy = false; b.disabled = false; label("b");
+        if (!ok) { fallback = true; try { f.requestSubmit(); } finally { fallback = false; } return; }
+        lead("quote_form", d.interest);
+        out.className = "out show"; out.textContent = t.ok + " ";
+        out.appendChild(linkChip(t.wa, "https://wa.me/" + CFG.whatsapp + "?text=" + encodeURIComponent(t.hi + d.name + (d.interestLabel ? " – " + d.interestLabel : ""))));
+        f.reset();
+      });
+    }, true);
+  }
+  // 2) Coating questionnaire (/ccp): counts a lead once, when the page shows "sent".
+  function questionnaire() {
+    var q = document.getElementById("inx-q-form"); if (!q) return;
+    var done = false, chk = function () { if (!done && document.querySelector(".q-sent")) { done = true; mo.disconnect(); lead("questionnaire", "lines"); } };
+    var mo = new MutationObserver(chk); mo.observe(document.body, { attributes: true, attributeFilter: ["class"], subtree: true });
+  }
+  try { quoteForm(); } catch (e) {}
+  try { questionnaire(); } catch (e) {}
   window.INOVEXBot = { open: function () { if (!box.classList.contains("open")) btn.click(); }, setLang: function (l) { lang = l === "ar" ? "ar" : "en"; render(); menu(); } };
 })();
