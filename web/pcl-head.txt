@@ -1,0 +1,5 @@
+<link rel="alternate" hreflang="en" href="https://www.inovex-group.com/powder-coating-lines">
+<link rel="alternate" hreflang="ar" href="https://www.inovex-group.com/powder-coating-lines-ar">
+<link rel="alternate" hreflang="x-default" href="https://www.inovex-group.com/powder-coating-lines">
+<style>#siteWrapper .page-section,#siteWrapper .content-wrapper,#siteWrapper .sqs-block{padding:0!important;max-width:none!important;margin:0!important;min-height:0!important}</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","serviceType":"Powder coating line design, manufacture and installation","name":"Powder coating lines made in Saudi Arabia","provider":{"@type":"Organization","name":"INOVEX Middle East","url":"https://www.inovex-group.com/","telephone":"+966533009892","email":"info@inovex-group.com"},"areaServed":["Saudi Arabia","GCC"],"url":"https://www.inovex-group.com/powder-coating-lines"}</script>
