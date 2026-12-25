@@ -16,6 +16,9 @@
 
   var C = { ink: "#1D1E21", gold: "#8B6A1F", gold2: "#C9A24A", paper: "#F0EEE9", line: "#D9D4C7" };
   var lang = (document.documentElement.lang || navigator.language || "en").toLowerCase().indexOf("ar") === 0 ? "ar" : "en";
+  // L-2652-12: on the powder coating lines pages the bot opens on that topic (Arabic page → Arabic unless the visitor chose otherwise).
+  var linesPage = /^\/powder-coating-lines(-ar)?\/?$/.test(location.pathname);
+  if (/^\/powder-coating-lines-ar\/?$/.test(location.pathname)) lang = "ar";
   try { var saved = localStorage.getItem("inovexBotLang"); if (saved === "ar" || saved === "en") lang = saved; } catch (e) {}
 
   // ---------- Content (facts from inovex-group.com and academy.inovex-group.com only) ----------
@@ -54,7 +57,7 @@
   var TOPICS = {
     en: [
       { id: "machines", l: "WAGNER powder coating machines", a: "We are WAGNER's Strategic Partner in the GCC and Middle East. In stock in Riyadh: WAGNER manual powder coating machines, and automatic guns with reciprocator (for dedicated booths) or without (for any booth). We also supply liquid equipment: airspray, airless, AirCoat and electrostatic." },
-      { id: "lines", l: "Complete coating line", a: "We manufacture complete powder and liquid lines in Saudi Arabia with WAGNER Germany: pre-treatment, drying and curing ovens, conveyor, manual or automatic booths, application equipment, filtration and QC. Scope: site survey → layout & fixed quotation → manufacture in KSA → install & commission → training and IMC care. We also relocate and reinstall existing lines.", extra: { l: "Project questionnaire (10 min)", url: "https://www.inovex-group.com/ccp" } },
+      { id: "lines", l: "Complete coating line", a: "We manufacture complete powder and liquid lines in Saudi Arabia with WAGNER Germany: pre-treatment, drying and curing ovens, conveyor, manual or automatic booths, application equipment, filtration and QC. Scope: site survey → layout & fixed quotation → manufacture in KSA → install & commission → training and IMC care. We also relocate and reinstall existing lines.", extra: { l: "Project questionnaire (10 min)", url: "https://www.inovex-group.com/ccp" }, page: { l: "Powder coating lines page", url: "https://www.inovex-group.com/powder-coating-lines" } },
       { id: "filters", l: "Air filters", a: "Industrial and commercial air filters, made in Riyadh and sized to your booth. Tell us the booth size and filter type and we will quote." },
       { id: "parts", l: "Spare parts", a: "Genuine WAGNER spare parts and wear items, held in stock in Riyadh. Send the part number or a photo of the nameplate and we will check availability." },
       { id: "academy", l: "Training (INOVEX Academy)", a: "INOVEX Academy trains every position on the line — Basic, Professional or Customized — at our Academy in Riyadh or at your factory, in Arabic or English. Courses are authorised by Wagner Group, with Al Qemma Training Institute, and include online course books and verifiable certificates. Group programs from 5 trainees.", extra: { l: "Open the Academy", url: "https://academy.inovex-group.com/#/request" } },
@@ -63,7 +66,7 @@
     ],
     ar: [
       { id: "machines", l: "ماكينات WAGNER للطلاء بالبودرة", a: "نحن الشريك الاستراتيجي لـ WAGNER في الخليج والشرق الأوسط. متوفر في الرياض: ماكينات WAGNER اليدوية للطلاء بالبودرة، ومسدسات آلية مع رافعة ترددية للكبائن المخصصة أو بدونها لأي كابينة. ونورّد أيضًا معدات الطلاء السائل: الرش الهوائي واللاهوائي وAirCoat والكهروستاتيكي." },
-      { id: "lines", l: "خط طلاء متكامل", a: "نصنّع خطوط البودرة والسائل المتكاملة في المملكة مع WAGNER الألمانية: معالجة مسبقة، وأفران تجفيف ومعالجة، وناقل، وكبائن يدوية أو آلية، ومعدات رش، وفلترة وضبط جودة. المراحل: مسح ميداني ← مخطط وعرض سعر ثابت ← تصنيع في المملكة ← تركيب وتشغيل ← تدريب وعناية IMC. وننقل الخطوط القائمة ونعيد تركيبها.", extra: { l: "استبيان المشروع (10 دقائق)", url: "https://www.inovex-group.com/ccp" } },
+      { id: "lines", l: "خط طلاء متكامل", a: "نصنّع خطوط البودرة والسائل المتكاملة في المملكة مع WAGNER الألمانية: معالجة مسبقة، وأفران تجفيف ومعالجة، وناقل، وكبائن يدوية أو آلية، ومعدات رش، وفلترة وضبط جودة. المراحل: مسح ميداني ← مخطط وعرض سعر ثابت ← تصنيع في المملكة ← تركيب وتشغيل ← تدريب وعناية IMC. وننقل الخطوط القائمة ونعيد تركيبها.", extra: { l: "استبيان المشروع (10 دقائق)", url: "https://www.inovex-group.com/ccp" }, page: { l: "صفحة خطوط الطلاء بالبودرة", url: "https://www.inovex-group.com/powder-coating-lines-ar" } },
       { id: "filters", l: "فلاتر الهواء", a: "فلاتر هواء صناعية وتجارية مصنوعة في الرياض بمقاس كابينتك. أرسل لنا مقاس الكابينة ونوع الفلتر ونرسل لك عرض السعر." },
       { id: "parts", l: "قطع الغيار", a: "قطع غيار WAGNER الأصلية وقطع الاستهلاك متوفرة في الرياض. أرسل رقم القطعة أو صورة لوحة البيانات ونتحقق من التوفر." },
       { id: "academy", l: "التدريب (أكاديمية انوفيكس)", a: "تدرّب أكاديمية انوفيكس جميع مناصب الخط — أساسي أو احترافي أو مخصص — في أكاديميتنا بالرياض أو في مصنعك، بالعربية أو الإنجليزية. الدورات معتمدة من مجموعة WAGNER بالتعاون مع معهد القمة للتدريب، وتشمل كتبًا إلكترونية وشهادات قابلة للتحقق. البرامج الجماعية من 5 متدربين.", extra: { l: "افتح الأكاديمية", url: "https://academy.inovex-group.com/#/request" } },
@@ -119,7 +122,7 @@
     box.innerHTML = "";
     var hd = el("div", { "class": "ixb-hd" }, '<div><b>' + esc(t.title) + '</b><small>' + esc(t.sub) + '</small></div><span class="sp"></span>');
     var lg = el("button", { "class": "ixb-lg", type: "button" }, lang === "ar" ? "EN" : "عربي");
-    lg.onclick = function () { lang = lang === "ar" ? "en" : "ar"; try { localStorage.setItem("inovexBotLang", lang); } catch (e) {} render(); menu(); };
+    lg.onclick = function () { lang = lang === "ar" ? "en" : "ar"; try { localStorage.setItem("inovexBotLang", lang); } catch (e) {} render(); start(); };
     var x = el("button", { "class": "ixb-x", type: "button", "aria-label": "Close" }, "✕");
     x.onclick = function () { box.classList.remove("open"); };
     hd.appendChild(lg); hd.appendChild(x);
@@ -141,10 +144,17 @@
       .concat([chip(t.other, function () { say(t.other, "me"); current = { id: "other", l: t.other }; form(); }), linkChip(t.wa, waLink(""), "wa")]));
   }
 
+  function start() {
+    if (!linesPage) return menu();
+    var t = T[lang], tp = TOPICS[lang].filter(function (x) { return x.id === "lines"; })[0];
+    body.innerHTML = ""; say(t.hello); pick(tp);
+  }
+
   function pick(tp) {
     var t = T[lang]; current = tp; say(tp.l, "me"); say(tp.a);
     var list = [chip(t.quote, form, "pri"), linkChip(t.wa, waLink((lang === "ar" ? "استفسار عن: " : "Enquiry about: ") + tp.l), "wa")];
     if (tp.extra) list.push(linkChip(tp.extra.l, tp.extra.url));
+    if (tp.page && tp.page.url.replace(/^https?:\/\/[^\/]+/, "") !== location.pathname.replace(/\/$/, "")) list.push(linkChip(tp.page.l, tp.page.url)); // L-2652-11
     list.push(chip(t.back, menu));
     chips(list);
   }
@@ -212,7 +222,7 @@
     btn.style.display = ok ? "" : "none"; if (!ok) box.classList.remove("open");
   }
   window.addEventListener("hashchange", vis); vis();
-  btn.onclick = function () { box.classList.toggle("open"); if (!opened) { opened = true; menu(); } };
+  btn.onclick = function () { box.classList.toggle("open"); if (!opened) { opened = true; start(); } };
   render();
   // ---------- Website forms (inovex-group.com) ----------
   // 1) Home page quote form (#qf): sends the request to the INOVEX Leads sheet + info@ email.
@@ -260,5 +270,5 @@
   }
   try { quoteForm(); } catch (e) {}
   try { questionnaire(); } catch (e) {}
-  window.INOVEXBot = { open: function () { if (!box.classList.contains("open")) btn.click(); }, setLang: function (l) { lang = l === "ar" ? "ar" : "en"; render(); menu(); } };
+  window.INOVEXBot = { open: function () { if (!box.classList.contains("open")) btn.click(); }, setLang: function (l) { lang = l === "ar" ? "ar" : "en"; render(); start(); } };
 })();
